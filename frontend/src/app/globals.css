@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Custom design system tokens (Tailwind v4 @theme) */
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-urgent-low: #16a34a;
+  --color-urgent-medium: #eab308;
+  --color-urgent-high: #f97316;
+  --color-urgent-critical: #dc2626;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --radius-card: 0.75rem;
+}
+
+body {
+  background: var(--color-surface-muted);
+  color: #0f172a;
+}

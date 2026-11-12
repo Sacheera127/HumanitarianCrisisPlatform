@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+publish/
+secrets.json
+# Uncomment once you stop using the connection string directly:
+# appsettings.json
+# appsettings.*.json
