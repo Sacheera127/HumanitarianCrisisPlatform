@@ -1,5 +1,6 @@
 using CrisisPlatform.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace CrisisPlatform.Api.Infrastructure;
 
@@ -29,19 +30,75 @@ public class AppDbContext : DbContext
     public DbSet<PartnerAssistanceRequest> PartnerAssistanceRequests => Set<PartnerAssistanceRequest>();
     public DbSet<Expenditure> Expenditures => Set<Expenditure>();
 
+    private static string ToSnakeCase(string str) =>
+        string.Concat(str.Select((x, i) => i > 0 && char.IsUpper(x) ? "_" + x : x.ToString())).ToLower();
+
+    private static RequestStatus ParseRequestStatus(string? val) =>
+        (val ?? "").Replace("_", "") switch {
+            var s when string.Equals(s, "submitted", StringComparison.OrdinalIgnoreCase) => RequestStatus.Submitted,
+            var s when string.Equals(s, "underreview", StringComparison.OrdinalIgnoreCase) => RequestStatus.UnderReview,
+            var s when string.Equals(s, "verified", StringComparison.OrdinalIgnoreCase) => RequestStatus.Verified,
+            var s when string.Equals(s, "assigned", StringComparison.OrdinalIgnoreCase) => RequestStatus.Assigned,
+            var s when string.Equals(s, "inprogress", StringComparison.OrdinalIgnoreCase) => RequestStatus.InProgress,
+            var s when string.Equals(s, "fulfilled", StringComparison.OrdinalIgnoreCase) => RequestStatus.Fulfilled,
+            var s when string.Equals(s, "closed", StringComparison.OrdinalIgnoreCase) => RequestStatus.Closed,
+            var s when string.Equals(s, "rejected", StringComparison.OrdinalIgnoreCase) => RequestStatus.Rejected,
+            var s when string.Equals(s, "merged", StringComparison.OrdinalIgnoreCase) => RequestStatus.Merged,
+            _ => RequestStatus.Submitted
+        };
+
+    private static AiDecision ParseAiDecision(string? val) =>
+        (val ?? "") switch {
+            var s when string.Equals(s, "pending", StringComparison.OrdinalIgnoreCase) => AiDecision.Pending,
+            var s when string.Equals(s, "approved", StringComparison.OrdinalIgnoreCase) => AiDecision.Approved,
+            var s when string.Equals(s, "modified", StringComparison.OrdinalIgnoreCase) => AiDecision.Modified,
+            var s when string.Equals(s, "rejected", StringComparison.OrdinalIgnoreCase) => AiDecision.Rejected,
+            var s when string.Equals(s, "deferred", StringComparison.OrdinalIgnoreCase) => AiDecision.Deferred,
+            _ => AiDecision.Pending
+        };
+
+    private static JobStatus ParseJobStatus(string? val) =>
+        (val ?? "") switch {
+            var s when string.Equals(s, "pending", StringComparison.OrdinalIgnoreCase) => JobStatus.Pending,
+            var s when string.Equals(s, "processing", StringComparison.OrdinalIgnoreCase) => JobStatus.Processing,
+            var s when string.Equals(s, "done", StringComparison.OrdinalIgnoreCase) => JobStatus.Done,
+            var s when string.Equals(s, "dead", StringComparison.OrdinalIgnoreCase) => JobStatus.Dead,
+            _ => JobStatus.Pending
+        };
+
     protected override void OnModelCreating(ModelBuilder b)
     {
+        var reqStatusConverter = new ValueConverter<RequestStatus, string>(
+            v => ToSnakeCase(v.ToString()),
+            v => ParseRequestStatus(v)
+        );
+
+        var reqStatusNullableConverter = new ValueConverter<RequestStatus?, string?>(
+            v => v == null ? null : ToSnakeCase(v.ToString()!),
+            v => string.IsNullOrEmpty(v) ? null : ParseRequestStatus(v)
+        );
+
+        var aiDecisionConverter = new ValueConverter<AiDecision, string>(
+            v => ToSnakeCase(v.ToString()),
+            v => ParseAiDecision(v)
+        );
+
+        var jobStatusConverter = new ValueConverter<JobStatus, string>(
+            v => ToSnakeCase(v.ToString()),
+            v => ParseJobStatus(v)
+        );
+
         b.Entity<User>().HasIndex(u => u.Email).IsUnique();
         b.Entity<AssistanceRequest>().HasIndex(r => r.ReferenceCode).IsUnique();
         b.Entity<AssistanceRequest>().HasIndex(r => r.Status);
-        b.Entity<AssistanceRequest>().Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
-        b.Entity<RequestHistory>().Property(r => r.FromStatus).HasConversion<string>().HasMaxLength(20);
-        b.Entity<RequestHistory>().Property(r => r.ToStatus).HasConversion<string>().HasMaxLength(20);
-        b.Entity<AiRecommendation>().Property(r => r.Decision).HasConversion<string>().HasMaxLength(20);
+        b.Entity<AssistanceRequest>().Property(r => r.Status).HasConversion(reqStatusConverter).HasMaxLength(20);
+        b.Entity<RequestHistory>().Property(r => r.FromStatus).HasConversion(reqStatusNullableConverter).HasMaxLength(20);
+        b.Entity<RequestHistory>().Property(r => r.ToStatus).HasConversion(reqStatusNullableConverter).HasMaxLength(20);
+        b.Entity<AiRecommendation>().Property(r => r.Decision).HasConversion(aiDecisionConverter).HasMaxLength(20);
         b.Entity<AiRecommendation>().HasIndex(r => new { r.RequestId, r.Type });
         b.Entity<Notification>().HasIndex(n => n.IdempotencyKey).IsUnique();
         b.Entity<OutboxJob>().HasIndex(j => j.DedupeKey).IsUnique();
-        b.Entity<OutboxJob>().Property(j => j.Status).HasConversion<string>().HasMaxLength(20);
+        b.Entity<OutboxJob>().Property(j => j.Status).HasConversion(jobStatusConverter).HasMaxLength(20);
         b.Entity<AuditEvent>().HasIndex(a => new { a.EntityType, a.EntityId });
         b.Entity<VolunteerProfile>().HasIndex(v => v.UserId).IsUnique();
         b.Entity<Campaign>().Property(c => c.GoalAmount).HasPrecision(18, 2);

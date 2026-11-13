@@ -75,7 +75,7 @@ public class AiEngine : IAiEngine
         var wanted = map.GetValueOrDefault(req.Category, new[] { "food" });
         var ranked = pool.Where(r => wanted.Contains(r.Category)).Select(r =>
         {
-            var km = Geo.DistanceKm(req.Lat, req.Lng, r.Lat, r.Lng); var eta = Geo.EtaMinutes(km);
+            var km = r.Lat.HasValue && r.Lng.HasValue ? Geo.DistanceKm(req.Lat, req.Lng, r.Lat.Value, r.Lng.Value) : 25.0; var eta = Geo.EtaMinutes(km);
             var coverage = Math.Min(1, r.QuantityAvailable / (double)Math.Max(1, needed));
             var expiring = r.ExpiresAt.HasValue && (r.ExpiresAt.Value - DateTime.UtcNow).TotalDays < 14;
             var pressure = r.QuantityAvailable / (double)Math.Max(1, r.QuantityTotal);
@@ -113,7 +113,7 @@ public class AiEngine : IAiEngine
         {
             var have = v.Skills.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var matched = need.Where(have.Contains).ToList(); var fit = need.Length == 0 ? 1 : matched.Count / (double)need.Length;
-            var km = v.Lat.HasValue && v.Lng.HasValue ? Geo.DistanceKm(task.Lat, task.Lng, v.Lat.Value, v.Lng.Value) : 999; var inRange = km <= v.MaxTravelKm;
+            var km = v.Lat.HasValue && v.Lng.HasValue && task.Lat.HasValue && task.Lng.HasValue ? Geo.DistanceKm(task.Lat.Value, task.Lng.Value, v.Lat.Value, v.Lng.Value) : 999; var inRange = km <= v.MaxTravelKm;
             var f = new List<Factor> { new("Skill match", 50, Math.Round(50 * fit), matched.Count > 0 ? string.Join(", ", matched) : "none"), new("Within travel range", 20, inRange ? 20 : 0, $"{km:F1} km / max {v.MaxTravelKm}"), new("Proximity", 20, Math.Round(20 * Math.Max(0, 1 - km / 50))), new("Experience", 10, Math.Min(10, v.CompletedTasks)) };
             return new VolunteerMatch(v.Id, v.User?.FullName ?? $"Volunteer #{v.Id}", v.Skills, Math.Round(km, 1), inRange, Math.Round(fit, 2), f.Sum(x => x.Contribution), f);
         }).OrderByDescending(m => m.Score).ToList();

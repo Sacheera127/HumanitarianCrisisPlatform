@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 export interface MapMarker {
   lat: number;
@@ -16,35 +18,9 @@ export interface MapCircle {
   color?: string;
 }
 
-declare global {
-  interface Window {
-    L?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  }
-}
-
-let leafletPromise: Promise<void> | null = null;
-function loadLeaflet() {
-  if (typeof window === "undefined") return Promise.resolve();
-  if (window.L) return Promise.resolve();
-  if (!leafletPromise) {
-    leafletPromise = new Promise((resolve, reject) => {
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      document.head.appendChild(css);
-      const s = document.createElement("script");
-      s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error("Map library failed to load"));
-      document.head.appendChild(s);
-    });
-  }
-  return leafletPromise;
-}
-
 /**
- * Leaflet + OpenStreetMap tiles (external mapping provider). Supports markers,
- * circles (operational areas) and click-to-pick location.
+ * Leaflet + OpenStreetMap tiles.
+ * Supports markers, circles (operational areas) and click-to-pick location.
  */
 export default function CrisisMap({
   center,
@@ -64,52 +40,109 @@ export default function CrisisMap({
   height?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
-  const layerRef = useRef<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const mapRef = useRef<L.Map | null>(null);
+  const layerRef = useRef<L.LayerGroup | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
 
   useEffect(() => {
-    let cancelled = false;
-    loadLeaflet()
-      .then(() => {
-        if (cancelled || !ref.current || mapRef.current) return;
-        const L = window.L;
-        const map = L.map(ref.current).setView([center.lat, center.lng], zoom);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }).addTo(map);
-        map.on("click", (e: { latlng: { lat: number; lng: number } }) => onPickRef.current?.(Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5))));
-        mapRef.current = map;
-        layerRef.current = L.layerGroup().addTo(map);
-      })
-      .catch((e) => {
-        if (ref.current) ref.current.innerHTML = `<div class="flex h-full items-center justify-center text-sm text-slate-500">${e.message} — map unavailable, coordinates can still be entered manually.</div>`;
-      });
+    if (!ref.current || mapRef.current) return;
+
+    // Default icon fix for leaflet
+    delete (L.Icon.Default.prototype as any)._getIconUrl;
+    L.Icon.Default.mergeOptions({
+      iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+      iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+      shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+    });
+
+    const map = L.map(ref.current).setView([center.lat, center.lng], zoom);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 18,
+    }).addTo(map);
+
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      onPickRef.current?.(Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5)));
+    });
+
+    mapRef.current = map;
+    layerRef.current = L.layerGroup().addTo(map);
+
     return () => {
-      cancelled = true;
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [center.lat, center.lng, zoom]);
 
   useEffect(() => {
-    const L = window.L;
     const map = mapRef.current;
     const layer = layerRef.current;
-    if (!L || !map || !layer) return;
+    if (!map || !layer) return;
+
     layer.clearLayers();
-    for (const c of circles) {
-      L.circle([c.lat, c.lng], { radius: c.radiusKm * 1000, color: c.color ?? "#dc2626", weight: 1, fillOpacity: 0.06 }).bindPopup(c.label).addTo(layer);
+
+    const validCircles = (circles ?? []).filter(
+      (c) => c && c.lat != null && c.lng != null && !isNaN(c.lat) && !isNaN(c.lng)
+    );
+    for (const c of validCircles) {
+      L.circle([c.lat, c.lng], {
+        radius: (c.radiusKm || 10) * 1000,
+        color: c.color ?? "#dc2626",
+        weight: 1,
+        fillOpacity: 0.08,
+      })
+        .bindPopup(c.label)
+        .addTo(layer);
     }
-    for (const m of markers) {
-      L.circleMarker([m.lat, m.lng], { radius: 7, color: "#fff", weight: 1.5, fillColor: m.color ?? "#1d4ed8", fillOpacity: 0.95 }).bindPopup(m.label).addTo(layer);
+
+    const validMarkers = (markers ?? []).filter(
+      (m) => m && m.lat != null && m.lng != null && !isNaN(m.lat) && !isNaN(m.lng)
+    );
+    for (const m of validMarkers) {
+      L.circleMarker([m.lat, m.lng], {
+        radius: 8,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: m.color ?? "#1d4ed8",
+        fillOpacity: 0.95,
+      })
+        .bindPopup(m.label)
+        .addTo(layer);
     }
-    if (picked) {
+
+    if (picked && picked.lat != null && picked.lng != null) {
       L.marker([picked.lat, picked.lng]).bindPopup("Selected location").addTo(layer);
+    }
+
+    // Auto-fit to markers if available and no user pick
+    if (!picked && (validMarkers.length > 0 || validCircles.length > 0)) {
+      const allPoints: [number, number][] = [
+        ...validMarkers.map((m) => [m.lat, m.lng] as [number, number]),
+        ...validCircles.map((c) => [c.lat, c.lng] as [number, number]),
+      ];
+      if (allPoints.length > 0) {
+        try {
+          const bounds = L.latLngBounds(allPoints);
+          map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+        } catch {}
+      }
     }
   }, [markers, circles, picked]);
 
   useEffect(() => {
-    if (mapRef.current && picked) mapRef.current.panTo([picked.lat, picked.lng]);
+    if (mapRef.current && picked && picked.lat != null && picked.lng != null) {
+      mapRef.current.panTo([picked.lat, picked.lng]);
+    }
   }, [picked]);
 
-  return <div ref={ref} style={{ height }} className="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100" aria-label="Interactive map" />;
+  return (
+    <div
+      ref={ref}
+      style={{ height }}
+      className="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900"
+      aria-label="Interactive map"
+    />
+  );
 }

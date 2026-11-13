@@ -168,8 +168,8 @@ public class Resource
     public int? OrganisationId { get; set; }
     public int? CrisisId { get; set; }
     [MaxLength(140)] public string WarehouseName { get; set; } = "";
-    public double Lat { get; set; }
-    public double Lng { get; set; }
+    public double? Lat { get; set; }
+    public double? Lng { get; set; }
     public DateTime? ExpiresAt { get; set; }
     public bool ColdChain { get; set; }
     [Timestamp] public byte[]? RowVersion { get; set; }
@@ -211,8 +211,8 @@ public class VolunteerTask
     [MaxLength(2000)] public string Description { get; set; } = "";
     [MaxLength(200)] public string RequiredSkills { get; set; } = "";
     public int? RequestId { get; set; }
-    public double Lat { get; set; }
-    public double Lng { get; set; }
+    public double? Lat { get; set; }
+    public double? Lng { get; set; }
     public int? VolunteerId { get; set; }
     [MaxLength(20)] public string Status { get; set; } = "open";
     public int? AiRecommendationId { get; set; }
