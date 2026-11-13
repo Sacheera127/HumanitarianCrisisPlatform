@@ -4,6 +4,7 @@ import { loadPublicData } from "@/lib/public-data";
 import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
+import PartnerLogoSlider from "@/components/partner-logo-slider";
 
 export const dynamic = "force-dynamic";
 
@@ -185,6 +186,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ========================================================
+          AUTO-SCROLLING LOGO SLIDER CAROUSEL (ELEMENTOR & CSS)
+          National Relief Partners: Sri Lanka Red Cross, DMC, Suwa Seriya, Police, etc.
+          ======================================================== */}
+      <PartnerLogoSlider />
 
       {/* ========================================================
           SYSTEM FUNCTIONS & SEPARATE PAGES DIRECTORY
