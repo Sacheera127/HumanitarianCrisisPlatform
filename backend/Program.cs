@@ -1,20 +1,131 @@
-using CrisisManagement.Api.Data;
+using System.Text;
+using System.Threading.RateLimiting;
+using CrisisPlatform.Api.Application.Ai;
+using CrisisPlatform.Api.Application.Services;
+using CrisisPlatform.Api.Domain;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using CrisisPlatform.Api.Infrastructure;
+using CrisisPlatform.Api.Infrastructure.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Polly;
+using Polly.Extensions.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// ---------------------------------------------------------------- Persistence (SQL Server)
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
-builder.Services.AddCors(o => o.AddPolicy("Frontend", p =>
-    p.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod()));
+// ---------------------------------------------------------------- Repository / Unit of Work
+builder.Services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
+// ---------------------------------------------------------------- Application services (DI)
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<RequestService>();
+builder.Services.AddScoped<AllocationService>();
+builder.Services.AddScoped<ShelterService>();
+builder.Services.AddScoped<VolunteerService>();
+builder.Services.AddScoped<DonationService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<MetricsService>();
+builder.Services.AddScoped<MappingService>();
+
+// AI: Strategy + Factory — external provider only when configured, heuristic always registered as fallback
+builder.Services.AddSingleton<HeuristicAiProvider>();
+builder.Services.AddHttpClient<OpenAiProvider>(c => { c.Timeout = TimeSpan.FromSeconds(8); })
+    .AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError()
+        .WaitAndRetryAsync(2, i => TimeSpan.FromMilliseconds(200 * Math.Pow(2, i))))
+    .AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError()
+        .CircuitBreakerAsync(3, TimeSpan.FromSeconds(30)));
+builder.Services.AddSingleton<IAiEngine, AiEngine>();
+
+// Mapping (Nominatim) with retry + circuit breaker
+builder.Services.AddHttpClient("nominatim", c =>
+{
+    c.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+    c.Timeout = TimeSpan.FromSeconds(4);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("HumanitarianCrisisPlatform/1.0 (coursework)");
+})
+.AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError().WaitAndRetryAsync(2, i => TimeSpan.FromMilliseconds(150 * i)))
+.AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(3, TimeSpan.FromSeconds(30)));
+
+// Notification channels (Strategy)
+builder.Services.AddSingleton<INotificationChannel, SimulatedEmailChannel>();
+builder.Services.AddSingleton<INotificationChannel, SimulatedSmsChannel>();
+
+// Event-driven outbox worker (asynchronous processing of request analysis + notification delivery)
+builder.Services.AddHostedService<OutboxWorker>();
+
+// ---------------------------------------------------------------- Auth: JWT + RBAC policies
+var jwt = builder.Configuration.GetSection("Jwt");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = jwt["Issuer"],
+        ValidateAudience = true, ValidAudience = jwt["Audience"],
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt["Secret"]!)),
+        ValidateLifetime = true, ClockSkew = TimeSpan.FromMinutes(1)
+    };
+});
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy(Policies.Staff, p => p.RequireRole(Roles.Staff));
+    o.AddPolicy(Policies.Decision, p => p.RequireRole(Roles.Coordinator, Roles.CaseManager, Roles.Admin));
+    o.AddPolicy(Policies.Logistics, p => p.RequireRole(Roles.LogisticsManager, Roles.Coordinator, Roles.Admin, Roles.PartnerOfficer));
+    o.AddPolicy(Policies.Shelter, p => p.RequireRole(Roles.ShelterAdmin, Roles.Coordinator, Roles.Admin));
+    o.AddPolicy(Policies.VolunteerMgmt, p => p.RequireRole(Roles.VolunteerCoordinator, Roles.Coordinator, Roles.Admin));
+    o.AddPolicy(Policies.AdminOnly, p => p.RequireRole(Roles.Admin));
+});
+
+// ---------------------------------------------------------------- Abuse protection
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "ip",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("submit", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "ip",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? new[] { "http://localhost:3000" })
+    .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+
+builder.Services.AddControllers().AddJsonOptions(o =>
+{
+    // enums as snake_case strings (e.g. "under_review"), case-insensitive on input — matches the web client
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower));
+    o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+});
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-app.UseCors("Frontend");
+// ---------------------------------------------------------------- Seed
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DbSeeder.SeedAsync(db);
+}
+
+app.UseMiddleware<CrisisPlatform.Api.Api.ErrorHandlingMiddleware>();
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseCors();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
-app.MapGet("/api/health", async (AppDbContext db) =>
-    Results.Ok(new { status = "ok", database = await db.Database.CanConnectAsync() }));
+app.MapGet("/api/health", () => Results.Ok(new { ok = true }));
 
 app.Run();
+
+public partial class Program { }

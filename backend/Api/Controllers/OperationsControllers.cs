@@ -1,0 +1,196 @@
+using CrisisPlatform.Api.Application.Common;
+using CrisisPlatform.Api.Application.Services;
+using CrisisPlatform.Api.Domain;
+using CrisisPlatform.Api.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace CrisisPlatform.Api.Api.Controllers;
+
+public record AllocateResourceDto(int Quantity, int? RequestId, int? ShelterId, bool AllowPartial = false, string? Note = null, int? AiRecommendationId = null);
+public record AllocationStatusDto(string Status);
+public record AllocateShelterDto(int People, int? RequestId, int? UserId);
+public record CheckoutDto(int AllocationId);
+public record TaskAssignDto(int VolunteerId, int? AiRecommendationId, string? Note);
+public record TaskStatusDto(string Status);
+public record DonationDto(string Kind, int? CampaignId, decimal? Amount, string? ItemDescription, int? ItemQuantity, string Category = "general");
+public record ReviewDto(string Decision, string? Note);
+
+[Route("api/resources"), Authorize(Policy = Policies.Staff)]
+public class ResourcesController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly AllocationService _alloc;
+    public ResourcesController(AppDbContext db, AllocationService alloc) { _db = db; _alloc = alloc; }
+    [HttpGet] public async Task<IActionResult> List(CancellationToken ct) => Ok(await _db.Resources.AsNoTracking().OrderBy(r => r.Category).ThenBy(r => r.Name).ToListAsync(ct));
+    [HttpPost, Authorize(Policy = Policies.Logistics)] public async Task<IActionResult> Create(Resource r, CancellationToken ct) { r.Id = 0; r.QuantityAvailable = r.QuantityTotal; r.OrganisationId = Me.OrganisationId; _db.Resources.Add(r); await _db.SaveChangesAsync(ct); return Created(r); }
+    /// <summary>Allocate stock. 409 with AI alternatives when short; allowPartial accepts what is available.</summary>
+    [HttpPost("{id:int}/allocate"), Authorize(Policy = Policies.Logistics)]
+    public async Task<IActionResult> Allocate(int id, AllocateResourceDto d, CancellationToken ct) => Created(await _alloc.AllocateAsync(Me, id, d.Quantity, d.RequestId, d.ShelterId, d.AllowPartial, d.Note, d.AiRecommendationId, ct));
+    /// <summary>Replenish stock.</summary>
+    [HttpPatch("{id:int}"), Authorize(Policy = Policies.Logistics)]
+    public async Task<IActionResult> Replenish(int id, [FromBody] System.Text.Json.JsonElement b, CancellationToken ct) { var r = await _db.Resources.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Resource not found"); var add = b.GetProperty("replenish").GetInt32(); if (add < 1) throw new ValidationException("replenish must be >= 1"); r.QuantityTotal += add; r.QuantityAvailable += add; await _db.SaveChangesAsync(ct); return Ok(r); }
+}
+
+[Route("api/allocations"), Authorize(Policy = Policies.Logistics)]
+public class AllocationsController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly AllocationService _alloc;
+    public AllocationsController(AppDbContext db, AllocationService alloc) { _db = db; _alloc = alloc; }
+    [HttpGet, Authorize(Policy = Policies.Staff)] public async Task<IActionResult> List(CancellationToken ct) => Ok(await _db.ResourceAllocations.AsNoTracking().OrderByDescending(a => a.CreatedAt).Take(100).Select(a => new { a.Id, a.ResourceId, a.RequestId, a.ShelterId, a.Quantity, a.Status, a.Note, a.CreatedAt, ResourceName = _db.Resources.Where(r => r.Id == a.ResourceId).Select(r => r.Name).FirstOrDefault(), Unit = _db.Resources.Where(r => r.Id == a.ResourceId).Select(r => r.Unit).FirstOrDefault(), ReferenceCode = _db.AssistanceRequests.Where(r => r.Id == a.RequestId).Select(r => r.ReferenceCode).FirstOrDefault(), ShelterName = _db.Shelters.Where(s => s.Id == a.ShelterId).Select(s => s.Name).FirstOrDefault() }).ToListAsync(ct));
+    [HttpPatch("{id:int}")] public async Task<IActionResult> Status(int id, AllocationStatusDto d, CancellationToken ct) => Ok(await _alloc.UpdateStatusAsync(Me, id, d.Status, ct));
+}
+
+[Route("api/shelters")]
+public class SheltersController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly ShelterService _svc;
+    public SheltersController(AppDbContext db, ShelterService svc) { _db = db; _svc = svc; }
+    [HttpGet, AllowAnonymous] public async Task<IActionResult> List(CancellationToken ct) => Ok(await _db.Shelters.AsNoTracking().ToListAsync(ct));
+    [HttpPost, Authorize(Policy = Policies.Shelter)] public async Task<IActionResult> Create(Shelter s, CancellationToken ct) { s.Id = 0; s.Occupancy = 0; s.OrganisationId = Me.OrganisationId; _db.Shelters.Add(s); await _db.SaveChangesAsync(ct); return Created(s); }
+    [HttpGet("{id:int}"), Authorize(Policy = Policies.Shelter)]
+    public async Task<IActionResult> Get(int id, CancellationToken ct) => Ok(new { shelter = await _db.Shelters.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Shelter not found"), allocations = await _db.ShelterAllocations.Where(a => a.ShelterId == id).OrderByDescending(a => a.CreatedAt).Select(a => new { a.Id, a.People, a.Status, a.RequestId, a.CreatedAt, PersonName = _db.Users.Where(u => u.Id == a.UserId).Select(u => u.FullName).FirstOrDefault() }).ToListAsync(ct) });
+    [HttpPatch("{id:int}"), Authorize(Policy = Policies.Shelter)]
+    public async Task<IActionResult> Patch(int id, [FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        var s = await _db.Shelters.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Shelter not found");
+        if (b.TryGetProperty("capacity", out var c)) s.Capacity = c.GetInt32(); if (b.TryGetProperty("status", out var st)) s.Status = st.GetString()!;
+        if (b.TryGetProperty("facilities", out var f)) s.Facilities = f.GetString() ?? ""; if (b.TryGetProperty("hasMedical", out var m)) s.HasMedical = m.GetBoolean(); if (b.TryGetProperty("wheelchairAccessible", out var w)) s.WheelchairAccessible = w.GetBoolean();
+        await _db.SaveChangesAsync(ct); return Ok(s);
+    }
+    /// <summary>Transactional, row-locked allocation that prevents over-allocation.</summary>
+    [HttpPost("{id:int}/allocate"), Authorize(Policy = Policies.Shelter)] public async Task<IActionResult> Allocate(int id, AllocateShelterDto d, CancellationToken ct) => Created(await _svc.AllocateAsync(Me, id, d.People, d.RequestId, d.UserId, ct));
+    [HttpPost("{id:int}/checkout"), Authorize(Policy = Policies.Shelter)] public async Task<IActionResult> Checkout(int id, CheckoutDto d, CancellationToken ct) { await _svc.CheckoutAsync(Me, id, d.AllocationId, ct); return Ok(new { checkedOut = true }); }
+}
+
+[Route("api/volunteers"), Authorize]
+public class VolunteersController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly VolunteerService _svc;
+    public VolunteersController(AppDbContext db, VolunteerService svc) { _db = db; _svc = svc; }
+    [HttpGet, Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Roster(CancellationToken ct) => Ok(await _db.VolunteerProfiles.AsNoTracking().Include(v => v.User).Select(v => new { v.Id, Name = v.User!.FullName, Email = v.User!.Email, Phone = v.User!.Phone, v.Skills, v.Languages, v.Availability, v.MaxTravelKm, v.Verified, v.CompletedTasks }).ToListAsync(ct));
+    [HttpPost("{id:int}/verify"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> Verify(int id, CancellationToken ct) { var v = await _db.VolunteerProfiles.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Volunteer not found"); v.Verified = true; await _db.SaveChangesAsync(ct); return Ok(v); }
+    [HttpGet("tasks")] public async Task<IActionResult> Tasks(CancellationToken ct) => Ok(await _db.VolunteerTasks.AsNoTracking().OrderByDescending(t => t.CreatedAt).Select(t => new { t.Id, t.Title, t.Description, t.RequiredSkills, t.RequestId, t.Lat, t.Lng, t.VolunteerId, t.Status, t.CreatedAt, VolunteerName = _db.VolunteerProfiles.Where(v => v.Id == t.VolunteerId).Select(v => v.User!.FullName).FirstOrDefault() }).ToListAsync(ct));
+    [HttpGet("profile"), Authorize(Roles = "volunteer")] public async Task<IActionResult> MyProfile(CancellationToken ct) { var p = await _db.VolunteerProfiles.AsNoTracking().FirstOrDefaultAsync(v => v.UserId == Me.Id, ct); return Ok(new { profile = p, tasks = p == null ? new List<VolunteerTask>() : await _db.VolunteerTasks.AsNoTracking().Where(t => t.VolunteerId == p.Id).ToListAsync(ct) }); }
+    [HttpPut("profile"), Authorize(Roles = "volunteer")]
+    public async Task<IActionResult> UpsertProfile([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        var p = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == Me.Id, ct) ?? _db.VolunteerProfiles.Add(new VolunteerProfile { UserId = Me.Id }).Entity;
+        if (b.TryGetProperty("skills", out var s)) p.Skills = s.GetString() ?? ""; if (b.TryGetProperty("languages", out var l)) p.Languages = l.GetString() ?? "en";
+        if (b.TryGetProperty("availability", out var a)) p.Availability = a.GetString() ?? "available"; if (b.TryGetProperty("maxTravelKm", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.Number) p.MaxTravelKm = k.GetDouble();
+        if (b.TryGetProperty("lat", out var la) && la.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lat = la.GetDouble(); if (b.TryGetProperty("lng", out var ln) && ln.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lng = ln.GetDouble();
+        await _db.SaveChangesAsync(ct); return Ok(p);
+    }
+    [HttpPost("tasks"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> CreateTask(VolunteerTask t, CancellationToken ct) { t.Id = 0; t.Status = "open"; _db.VolunteerTasks.Add(t); await _db.SaveChangesAsync(ct); return Created(t); }
+    [HttpPost("tasks/{id:int}/assign"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> Assign(int id, TaskAssignDto d, CancellationToken ct) => Ok(await _svc.AssignAsync(Me, id, d.VolunteerId, d.AiRecommendationId, d.Note, ct));
+    [HttpPost("tasks/{id:int}/status")] public async Task<IActionResult> Status(int id, TaskStatusDto d, CancellationToken ct) => Ok(await _svc.SetStatusAsync(Me, id, d.Status, ct));
+}
+
+[Route("api/donations"), Authorize]
+public class DonationsController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly DonationService _svc;
+    public DonationsController(AppDbContext db, DonationService svc) { _db = db; _svc = svc; }
+    [HttpGet] public async Task<IActionResult> List(CancellationToken ct) { var staff = new[] { Roles.Admin, Roles.Coordinator, Roles.LogisticsManager, Roles.PartnerOfficer }.Contains(Me.Role); return Ok(await _db.Donations.AsNoTracking().Where(d => staff || d.DonorId == Me.Id).OrderByDescending(d => d.CreatedAt).ToListAsync(ct)); }
+    [HttpPost] public async Task<IActionResult> Record(DonationDto d, CancellationToken ct) => Created(await _svc.RecordAsync(Me, d.Kind, d.CampaignId, d.Amount, d.ItemDescription, d.ItemQuantity, d.Category, ct));
+    [HttpPost("{id:int}/review"), Authorize(Roles = "admin,coordinator")] public async Task<IActionResult> Review(int id, ReviewDto d, CancellationToken ct) { await _svc.ReviewAsync(Me, id, d.Decision, d.Note, ct); return Ok(new { id, reviewStatus = d.Decision }); }
+    [HttpGet("/api/campaigns"), AllowAnonymous] public async Task<IActionResult> Campaigns(CancellationToken ct) => Ok(await _db.Campaigns.AsNoTracking().Select(c => new { c.Id, c.Name, c.CrisisId, c.GoalAmount, c.RaisedAmount, c.SpentAmount, Currency = "USD", Expenditures = _db.Expenditures.Where(e => e.CampaignId == c.Id).OrderByDescending(e => e.CreatedAt).ToList() }).ToListAsync(ct));
+    [HttpPost("/api/expenditures"), Authorize(Roles = "admin,coordinator,logistics_manager")]
+    public async Task<IActionResult> Expenditure([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        var c = await _db.Campaigns.FindAsync(new object[] { b.GetProperty("campaignId").GetInt32() }, ct) ?? throw new NotFoundException("Campaign not found");
+        var e = new Expenditure { CampaignId = c.Id, Amount = b.GetProperty("amount").GetDecimal(), Purpose = b.GetProperty("purpose").GetString() ?? "", Category = b.TryGetProperty("category", out var cat) ? cat.GetString() ?? "general" : "general", RecordedById = Me.Id };
+        c.SpentAmount += e.Amount; _db.Expenditures.Add(e); await _db.SaveChangesAsync(ct); return Created(e);
+    }
+}
+
+[Route("api")]
+public class ReportingController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly MetricsService _metrics; private readonly MappingService _map; private readonly OutboxWorker? _worker;
+    public ReportingController(AppDbContext db, MetricsService metrics, MappingService map, IEnumerable<IHostedService> hosted) { _db = db; _metrics = metrics; _map = map; _worker = hosted.OfType<OutboxWorker>().FirstOrDefault(); }
+
+    /// <summary>Operational KPIs: unresolved cases, response time, utilisation, occupancy, AI override frequency, forecasts.</summary>
+    [HttpGet("metrics"), Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Metrics(CancellationToken ct) => Ok(await _metrics.OperationalAsync(ct));
+    [HttpGet("audit"), Authorize(Roles = "admin,coordinator,case_manager")]
+    public async Task<IActionResult> Audit([FromQuery] bool ai = false, [FromQuery] string? entityType = null, [FromQuery] int? entityId = null, CancellationToken ct = default)
+    { var q = _db.AuditEvents.AsNoTracking().AsQueryable(); if (ai) q = q.Where(a => a.EntityType == "ai_recommendation"); if (entityType != null) q = q.Where(a => a.EntityType == entityType); if (entityId != null) q = q.Where(a => a.EntityId == entityId);
+      var rows = await q.OrderByDescending(a => a.CreatedAt).Take(300).Select(a => new { a.Id, a.ActorId, a.ActorRole, a.Action, a.EntityType, a.EntityId, a.DetailsJson, a.IpAddress, a.CreatedAt, ActorName = _db.Users.Where(u => u.Id == a.ActorId).Select(u => u.FullName).FirstOrDefault() ?? "system" }).ToListAsync(ct);
+      return Ok(rows.Select(a => new { a.Id, a.ActorId, a.ActorRole, a.Action, a.EntityType, a.EntityId, details = J.P(a.DetailsJson), a.IpAddress, a.CreatedAt, a.ActorName })); }
+    [HttpGet("notifications"), Authorize] public async Task<IActionResult> Notifications(CancellationToken ct) => Ok(await _db.Notifications.AsNoTracking().Where(n => n.UserId == Me.Id).OrderByDescending(n => n.CreatedAt).Take(100).ToListAsync(ct));
+    [HttpGet("crises"), AllowAnonymous] public async Task<IActionResult> Crises(CancellationToken ct) => Ok(await _db.CrisisEvents.AsNoTracking().Select(c => new { c.Id, c.Name, c.Type, c.Severity, c.Status, c.Country, c.Region, c.CenterLat, c.CenterLng, c.RadiusKm, c.StartedAt, Areas = new object[0] }).ToListAsync(ct));
+    [HttpPost("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CreateCrisis(CrisisEvent c, CancellationToken ct) { c.Id = 0; _db.CrisisEvents.Add(c); await _db.SaveChangesAsync(ct); return Created(c); }
+    [HttpPatch("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CrisisStatus([FromBody] System.Text.Json.JsonElement b, CancellationToken ct) { var c = await _db.CrisisEvents.FindAsync(new object[] { b.GetProperty("id").GetInt32() }, ct) ?? throw new NotFoundException("Crisis not found"); c.Status = b.GetProperty("status").GetString()!; await _db.SaveChangesAsync(ct); return Ok(c); }
+    [HttpGet("alerts"), AllowAnonymous] public async Task<IActionResult> Alerts(CancellationToken ct) => Ok(await _db.PublicAlerts.AsNoTracking().Where(a => a.Verified).OrderByDescending(a => a.CreatedAt).Take(50).ToListAsync(ct));
+    /// <summary>Publish a verified emergency announcement and broadcast it idempotently to all citizens.</summary>
+    [HttpPost("alerts"), Authorize(Policy = Policies.Decision)]
+    public async Task<IActionResult> PublishAlert(PublicAlert a, [FromServices] NotificationService notify, CancellationToken ct)
+    {
+        a.Id = 0; a.Verified = true; a.CreatedById = Me.Id; _db.PublicAlerts.Add(a); await _db.SaveChangesAsync(ct);
+        foreach (var cid in await _db.Users.Where(u => u.Role == Roles.Citizen).Select(u => u.Id).ToListAsync(ct))
+            await notify.NotifyAsync(cid, $"alert:{a.Id}:{cid}", $"Emergency alert: {a.Title}", a.Body, a.Severity == "danger" ? new[] { "in_app", "email", "sms" } : new[] { "in_app", "email" }, ct);
+        return Created(a);
+    }
+    [HttpGet("public/summary"), AllowAnonymous] public async Task<IActionResult> Summary(CancellationToken ct) => Ok(new { openRequests = await _db.AssistanceRequests.CountAsync(r => r.Status != RequestStatus.Closed && r.Status != RequestStatus.Rejected && r.Status != RequestStatus.Merged && r.Status != RequestStatus.Fulfilled, ct), peopleServed = await _db.AssistanceRequests.Where(r => r.Status == RequestStatus.Fulfilled || r.Status == RequestStatus.Closed).SumAsync(r => (int?)r.PeopleAffected, ct) ?? 0, volunteers = await _db.VolunteerProfiles.CountAsync(ct) });
+    [HttpPost("notifications/read"), Authorize] public async Task<IActionResult> MarkRead(CancellationToken ct) { await _db.Notifications.Where(n => n.UserId == Me.Id && !n.Read).ExecuteUpdateAsync(s => s.SetProperty(n => n.Read, true), ct); return Ok(new { read = true }); }
+    [HttpPost("auth/logout"), AllowAnonymous] public IActionResult Logout() => Ok(new { loggedOut = true });
+    [HttpGet("partner-requests"), Authorize(Policy = Policies.Staff)] public async Task<IActionResult> PartnerRequests(CancellationToken ct) => Ok(await _db.PartnerAssistanceRequests.AsNoTracking().OrderByDescending(p => p.CreatedAt).Select(p => new { p.Id, p.FromOrganisationId, p.ToOrganisationId, p.ResourceCategory, p.Quantity, p.Reason, p.Status, p.CreatedAt, FromName = _db.Organisations.Where(o => o.Id == p.FromOrganisationId).Select(o => o.Name).FirstOrDefault(), ToName = _db.Organisations.Where(o => o.Id == p.ToOrganisationId).Select(o => o.Name).FirstOrDefault() }).ToListAsync(ct));
+    [HttpPost("partner-requests"), Authorize(Policy = Policies.Logistics)]
+    public async Task<IActionResult> CreatePartnerRequest([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        if (Me.OrganisationId is null) throw new ValidationException("Your account is not linked to an organisation");
+        var p = new PartnerAssistanceRequest { FromOrganisationId = Me.OrganisationId.Value, ToOrganisationId = b.GetProperty("toOrganisationId").GetInt32(), ResourceCategory = b.GetProperty("resourceCategory").GetString() ?? "", Quantity = b.GetProperty("quantity").GetInt32(), Reason = b.GetProperty("reason").GetString() ?? "", RequestedById = Me.Id };
+        _db.PartnerAssistanceRequests.Add(p); await _db.SaveChangesAsync(ct); return Created(p);
+    }
+    [HttpPatch("partner-requests/{id:int}"), Authorize(Policy = Policies.Logistics)]
+    public async Task<IActionResult> RespondPartner(int id, [FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        var p = await _db.PartnerAssistanceRequests.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Not found");
+        if (Me.Role != Roles.Admin && p.ToOrganisationId != Me.OrganisationId) throw new ForbiddenException("Only the receiving organisation can respond");
+        p.Status = b.GetProperty("status").GetString()!; await _db.SaveChangesAsync(ct); return Ok(p);
+    }
+    [HttpGet("map/geocode"), Authorize] public async Task<IActionResult> Geocode([FromQuery] string q, CancellationToken ct) => Ok(await _map.GeocodeAsync(q, ct));
+    [HttpGet("map/route"), Authorize] public IActionResult Route([FromQuery] double fromLat, [FromQuery] double fromLng, [FromQuery] double toLat, [FromQuery] double toLng) => Ok(_map.Route(fromLat, fromLng, toLat, toLng));
+    [HttpGet("integrations"), Authorize(Roles = "admin,coordinator")]
+    public async Task<IActionResult> Integrations([FromServices] CrisisPlatform.Api.Application.Ai.IAiEngine ai, CancellationToken ct) => Ok(new
+    {
+        summary = await _db.IntegrationLogs.AsNoTracking().GroupBy(l => l.Service).Select(g => new { service = g.Key, total = g.Count(), failures = g.Count(x => !x.Success), fallbacks = g.Count(x => x.UsedFallback), avgMs = (int)g.Average(x => x.DurationMs) }).ToListAsync(ct),
+        recent = await _db.IntegrationLogs.AsNoTracking().OrderByDescending(l => l.Id).Take(30).ToListAsync(ct),
+        breakers = new Dictionary<string, object>(), channels = new { email = "simulated", sms = "simulated", push = "simulated" }, ai = ai.Name, mapping = "nominatim (fallback: gazetteer)"
+    });
+    [HttpGet("jobs"), Authorize(Roles = "admin,coordinator")]
+    public async Task<IActionResult> Jobs(CancellationToken ct) => Ok(new
+    {
+        stats = (await _db.OutboxJobs.AsNoTracking().GroupBy(j => j.Status).Select(g => new { g.Key, c = g.Count() }).ToListAsync(ct)).ToDictionary(x => x.Key.ToString().ToLowerInvariant(), x => x.c),
+        recent = await _db.OutboxJobs.AsNoTracking().OrderByDescending(j => j.Id).Take(50).ToListAsync(ct)
+    });
+    /// <summary>Manual worker tick (useful in tests/demos; the hosted service runs continuously).</summary>
+    [HttpPost("jobs/process"), Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Process(CancellationToken ct) => Ok(new { processed = _worker is null ? 0 : await _worker.ProcessBatchAsync(ct) });
+}
+
+[Route("api/admin"), Authorize]
+public class AdminController : ApiControllerBase
+{
+    private readonly AppDbContext _db; private readonly AuditService _audit;
+    public AdminController(AppDbContext db, AuditService audit) { _db = db; _audit = audit; }
+    [HttpGet("users"), Authorize(Roles = "admin,coordinator")] public async Task<IActionResult> Users(CancellationToken ct) => Ok(await _db.Users.AsNoTracking().OrderByDescending(u => u.CreatedAt).Select(u => new { u.Id, u.Email, u.FullName, u.Role, u.IsActive, u.OrganisationId, u.CreatedAt, u.Phone, u.PreferredLanguage, OrganisationName = u.Organisation != null ? u.Organisation.Name : null }).ToListAsync(ct));
+    [HttpPost("users"), Authorize(Policy = Policies.AdminOnly)]
+    public async Task<IActionResult> CreateUser([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        var email = b.GetProperty("email").GetString()!.ToLowerInvariant(); if (await _db.Users.AnyAsync(u => u.Email == email, ct)) throw new ConflictException("Email already in use");
+        var role = b.GetProperty("role").GetString()!; if (!Roles.All.Contains(role)) throw new ValidationException("Invalid role");
+        var u = new User { Email = email, FullName = b.GetProperty("fullName").GetString() ?? "", Role = role, PasswordHash = BCrypt.Net.BCrypt.HashPassword(b.GetProperty("password").GetString()!), OrganisationId = b.TryGetProperty("organisationId", out var o) && o.ValueKind == System.Text.Json.JsonValueKind.Number ? o.GetInt32() : null };
+        _db.Users.Add(u); await _db.SaveChangesAsync(ct); await _audit.LogAsync(Me, "admin.user_create", "user", u.Id, new { role }, ct); return Created(new { u.Id, u.Email, u.Role, u.FullName });
+    }
+    [HttpPost("organisations"), Authorize(Policy = Policies.AdminOnly)] public async Task<IActionResult> CreateOrg(Organisation o, CancellationToken ct) { o.Id = 0; _db.Organisations.Add(o); await _db.SaveChangesAsync(ct); return Created(o); }
+    [HttpPatch("users/{id:int}"), Authorize(Policy = Policies.AdminOnly)]
+    public async Task<IActionResult> Update(int id, [FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
+    {
+        if (id == Me.Id) throw new ConflictException("You cannot modify your own role/status");
+        var u = await _db.Users.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("User not found");
+        if (b.TryGetProperty("role", out var r)) { var role = r.GetString()!; if (!Roles.All.Contains(role)) throw new ValidationException("Invalid role"); u.Role = role; }
+        if (b.TryGetProperty("isActive", out var a)) u.IsActive = a.GetBoolean();
+        await _db.SaveChangesAsync(ct); await _audit.LogAsync(Me, "admin.user_update", "user", id, new { u.Role, u.IsActive }, ct); return Ok(new { u.Id, u.Role, u.IsActive });
+    }
+    [HttpGet("organisations"), Authorize] public async Task<IActionResult> Orgs(CancellationToken ct) => Ok(await _db.Organisations.AsNoTracking().ToListAsync(ct));
+}
