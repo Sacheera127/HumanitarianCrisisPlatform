@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export default function PublicFooter() {
   return (
@@ -7,17 +8,14 @@ export default function PublicFooter() {
         <div className="grid gap-8 lg:grid-cols-4 sm:grid-cols-2">
           {/* Col 1: Brand & Description */}
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <div
-                className="h-10 w-10 rounded-xl grid place-items-center text-xl font-bold shadow-xs"
-                style={{ backgroundColor: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-              >
-                🛡️
-              </div>
-              <span className="text-xl font-black tracking-tight">
-                <span style={{ color: "#ff8c42" }}>SL</span>
-                <span className="text-slate-800">-DMS</span>
-              </span>
+            <div className="mb-3">
+              <Image
+                src="/images/sl-dms-logo.jpg"
+                alt="Sri Lankan Disaster Management System - SL-DMS"
+                width={170}
+                height={55}
+                className="h-12 w-auto object-contain"
+              />
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
               Sri Lanka National Disaster Management & Emergency Response System. Coordinated assistance, real-time alerts, and transparent humanitarian relief.

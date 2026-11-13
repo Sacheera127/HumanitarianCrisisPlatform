@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 
 interface PublicNavProps {
@@ -20,41 +21,69 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.04)]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between">
+    <header className="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-[0_2px_15px_rgba(0,0,0,0.04)]">
+      {/* ── Top Trilingual Header Column (Sinhala, Tamil & English Centered in Low Dark Color) ── */}
+      <div className="bg-slate-100/90 border-b border-slate-200/80 py-1.5 px-4">
+        <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-1.5">
 
-          {/* ── Brand Logo ── */}
-          <Link href="/" className="flex items-center gap-3 shrink-0 group">
-            <div
-              className="h-10 w-10 rounded-xl grid place-items-center text-xl font-bold shadow-xs transition-transform group-hover:scale-105"
-              style={{ backgroundColor: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-            >
-              🛡️
-            </div>
-            <div className="leading-tight">
-              <span className="text-2xl font-black tracking-tight" style={{ letterSpacing: "-0.5px" }}>
-                <span style={{ color: "#ff8c42" }}>SL</span>
-                <span className="text-slate-800">-DMS</span>
-              </span>
-              <span
-                className="block text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: "#ff8c42" }}
-              >
-                Sri Lanka
-              </span>
-            </div>
+          {/* Left: Emergency Hotlines Teaser */}
+          <div className="hidden lg:flex items-center gap-3 text-xs font-bold shrink-0">
+            <a href="tel:119" className="inline-flex items-center gap-1 text-rose-600 hover:underline">
+              <span>🚨</span> Police: 119
+            </a>
+            <span className="text-slate-300">|</span>
+            <a href="tel:1990" className="inline-flex items-center gap-1 text-emerald-600 hover:underline">
+              <span>🚑</span> Suwa Seriya: 1990
+            </a>
+            <span className="text-slate-300">|</span>
+            <a href="tel:117" className="inline-flex items-center gap-1 text-amber-700 hover:underline">
+              <span>📞</span> DMC: 117
+            </a>
+          </div>
+
+          {/* Center: Trilingual Title in low dark color column */}
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-center text-xs sm:text-[12.5px] font-medium text-slate-700">
+            <span className="font-bold text-slate-800">ශ්‍රී ලංකා ආපදා කළමනාකරණ පද්ධතිය</span>
+            <span className="text-slate-400 hidden sm:inline">•</span>
+            <span className="text-slate-600 font-semibold">இலங்கை அனர்த்த முகாமைத்துவ கட்டமைப்பு</span>
+            <span className="text-slate-400 hidden sm:inline">•</span>
+            <span className="font-bold text-slate-700">Sri Lanka Disaster Management System</span>
+          </div>
+
+          {/* Right: Islandwide 24/7 status */}
+          <div className="hidden lg:flex items-center text-[11px] font-semibold text-slate-500 shrink-0">
+            <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> 24/7 National Emergency
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Main Navigation Bar (Spacious, Clear & Beautiful) ── */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-18 sm:h-20 items-center justify-between gap-4">
+
+          {/* ── Official Brand Logo with generous right margin ── */}
+          <Link href="/" className="flex items-center shrink-0 mr-4 sm:mr-8 group py-1">
+            <Image
+              src="/images/sl-dms-logo.jpg"
+              alt="Sri Lankan Disaster Management System - SL-DMS"
+              width={180}
+              height={58}
+              priority
+              className="h-12 sm:h-14 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+            />
           </Link>
 
-          {/* ── Desktop Nav Links — Centered ── */}
-          <nav className="hidden lg:flex items-center gap-8 text-[15px] font-semibold">
+          {/* ── Desktop Nav Links — Centered with ample space (Never collides with logo) ── */}
+          <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 flex-1 text-[15px] font-semibold">
             {navLinks.map((link) => {
               const active = activePage === link.key;
               return (
                 <Link
                   key={link.key}
                   href={link.href}
-                  className="relative py-2 transition-colors duration-150"
+                  className="relative py-2 transition-colors duration-150 whitespace-nowrap"
                   style={{
                     color: active ? "#ff8c42" : "#475569",
                   }}
@@ -77,31 +106,52 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
             })}
           </nav>
 
-          {/* ── Right side: 119/1990 Emergency Badges + Sign In + Request Help ── */}
-          <div className="flex items-center gap-3">
-            {/* Quick Emergency Hotlines */}
-            <div className="hidden xl:flex items-center gap-2 mr-1">
+          {/* ── Right side: AI Advisor + Sign In + Request Help ── */}
+          <div className="flex items-center gap-2.5 shrink-0 ml-auto lg:ml-0">
+            {/* Quick Emergency Hotlines (shown on wide screens) */}
+            <div className="hidden 2xl:flex items-center gap-1.5 mr-1">
               <a
                 href="tel:119"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition shadow-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition shadow-xs"
                 title="Call 119 Police Emergency"
               >
-                <span>🚨</span>
-                <span>119 Police</span>
+                <span>🚨 119</span>
               </a>
               <a
                 href="tel:1990"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs"
                 title="Call 1990 Suwa Seriya Ambulance"
               >
-                <span>🚑</span>
-                <span>1990 Ambulance</span>
+                <span>🚑 1990</span>
               </a>
             </div>
 
+            {/* AI Advisor Button */}
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("open-ai-assistant"));
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap"
+              style={{
+                backgroundColor: "rgba(255,140,66,0.12)",
+                color: "#ff8c42",
+                border: "1px solid rgba(255,140,66,0.3)",
+              }}
+              title="Open AI Disaster Assistant & Early Warning Advisor"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff8c42]"></span>
+              </span>
+              <span>AI Advisor</span>
+            </button>
+
             <Link
               href="/login"
-              className="hidden sm:inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold transition duration-150"
+              className="hidden sm:inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 whitespace-nowrap"
               style={{
                 color: "#ff8c42",
                 border: "1.5px solid #ff8c42",
@@ -119,7 +169,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
             <Link
               href="/portal/new"
-              className="inline-flex items-center rounded-lg px-5 py-2 text-sm font-semibold text-white shadow-xs hover:shadow-md transition duration-150"
+              className="inline-flex items-center rounded-lg px-4 sm:px-5 py-2 text-sm font-semibold text-white shadow-xs hover:shadow-md transition duration-150 whitespace-nowrap"
               style={{
                 backgroundColor: "#ff8c42",
               }}
@@ -133,11 +183,11 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               Request Help
             </Link>
 
-            {/* Mobile menu button */}
+            {/* Mobile menu hamburger button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden ml-1 p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+              className="lg:hidden ml-1 p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -155,6 +205,13 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
       {/* ── Mobile menu ── */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-100 bg-white shadow-lg">
+          {/* Trilingual Title for Mobile */}
+          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 text-center text-xs text-slate-600 font-medium">
+            <div className="font-bold text-slate-800">ශ්‍රී ලංකා ආපදා කළමනාකරණ පද්ධතිය</div>
+            <div className="text-[11px] text-slate-600">இலங்கை அனர்த்த முகாமைத்துவ கட்டமைப்பு</div>
+            <div className="text-[11px] text-slate-500 font-semibold">Sri Lanka Disaster Management System</div>
+          </div>
+
           <div className="px-4 py-3 space-y-1">
             {navLinks.map((link) => {
               const active = activePage === link.key;
@@ -175,8 +232,29 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
             })}
           </div>
 
+          {/* AI Advisor Button on Mobile */}
+          <div className="px-4 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("open-ai-assistant"));
+                }
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition shadow-xs"
+              style={{
+                backgroundColor: "rgba(255,140,66,0.12)",
+                color: "#ff8c42",
+                border: "1px solid rgba(255,140,66,0.3)",
+              }}
+            >
+              <span>🤖 Open AI Disaster Advisor & Area Alerts</span>
+            </button>
+          </div>
+
           {/* Mobile Hotlines */}
-          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs">
+          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs mt-2">
             <span className="font-semibold text-slate-600">Hotlines:</span>
             <div className="flex gap-3 font-bold">
               <a href="tel:119" className="text-rose-600">🚨 119</a>
