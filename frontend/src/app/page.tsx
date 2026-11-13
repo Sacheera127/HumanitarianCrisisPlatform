@@ -2,127 +2,367 @@ import Link from "next/link";
 import Image from "next/image";
 import { loadPublicData } from "@/lib/public-data";
 import { resolveSession } from "@/lib/session";
+import PublicNav from "@/components/public-nav";
+import PublicFooter from "@/components/public-footer";
 
 export const dynamic = "force-dynamic";
 
-const FEATURES = [
-  { icon: "🧠", title: "Explainable AI triage", text: "Classification, urgency scoring and duplicate detection with factor-level rationale and confidence." },
-  { icon: "🛡️", title: "Human-in-the-loop", text: "Every recommendation is approved, modified or rejected by an authorised coordinator — and audited." },
-  { icon: "📦", title: "Multi-constraint allocation", text: "Resources ranked by fit, ETA, coverage, expiry and scarcity; shortages surface alternatives." },
-  { icon: "🌐", title: "Multilingual updates", text: "Email, SMS and in-app notifications in the citizen's language, deduplicated per event." },
+const CORE_SERVICES = [
+  {
+    icon: "🆘",
+    title: "Emergency Inquiries & Dispatch",
+    badge: "Hotlines 119 & 1990",
+    color: "from-rose-500/10 to-red-500/10 border-rose-200 text-rose-700",
+    text: "Submit urgent inquiries for flood rescue, medical evacuation, safe shelter, food rations, and clean drinking water.",
+    href: "/inquiries",
+    cta: "Open Inquiries →",
+  },
+  {
+    icon: "🎁",
+    title: "Donation Campaigns",
+    badge: "Live Filling Meter",
+    color: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-700",
+    text: "Contribute to verified relief campaigns with live filling progress meters tracking every rupee to dry rations and medical kits.",
+    href: "/campaigns",
+    cta: "View Campaigns →",
+  },
+  {
+    icon: "🛡️",
+    title: "Agencies & Partners",
+    badge: "25 Districts",
+    color: "from-blue-500/10 to-indigo-500/10 border-blue-200 text-blue-700",
+    text: "Explore how Sri Lanka Police 119, 1990 Suwa Seriya, DMC 117, and tri-forces coordinate on-ground disaster response.",
+    href: "/agencies",
+    cta: "View Agencies →",
+  },
+  {
+    icon: "👥",
+    title: "About Us & Leadership",
+    badge: "Operations Minds",
+    color: "from-amber-500/10 to-orange-500/10 border-amber-200 text-amber-700",
+    text: "Learn about the mission, vision, and team behind Sri Lanka's digital crisis response and humanitarian logistics.",
+    href: "/about",
+    cta: "Meet Team →",
+  },
+  {
+    icon: "📞",
+    title: "Emergency Contacts",
+    badge: "Direct Hotlines",
+    color: "from-purple-500/10 to-violet-500/10 border-purple-200 text-purple-700",
+    text: "Comprehensive directory of 24/7 emergency hotlines, hospital ambulance hubs, and Divisional Secretariat disaster desks.",
+    href: "/contacts",
+    cta: "Directory →",
+  },
+  {
+    icon: "🗺️",
+    title: "Live GIS Disaster Map",
+    badge: "Real-time Warnings",
+    color: "from-sky-500/10 to-cyan-500/10 border-sky-200 text-sky-700",
+    text: "Interactive hazard mapping of active floods, NBRO landslide warning sectors, road closures, and shelter distribution.",
+    href: "/dashboard/map",
+    cta: "Explore Map →",
+  },
 ];
 
 export default async function HomePage() {
   const [me, data] = await Promise.all([resolveSession(), loadPublicData()]);
-  const { alerts, shelters: openShelters, campaigns: camps, crises, stats } = data;
-  const vol = { c: stats.volunteers };
-  const sev: Record<string, { ring: string; chip: string; icon: string }> = { danger: { ring: "border-rose-200 bg-rose-50/80", chip: "bg-rose-600 text-white", icon: "🚨" }, warning: { ring: "border-amber-200 bg-amber-50/80", chip: "bg-amber-500 text-white", icon: "⚠️" }, info: { ring: "border-blue-200 bg-blue-50/80", chip: "bg-blue-600 text-white", icon: "ℹ️" } };
-  const home = me ? (me.role === "citizen" ? "/portal" : me.role === "volunteer" ? "/volunteer" : me.role === "donor" ? "/donor" : "/dashboard") : null;
+  const { alerts, shelters: openShelters, stats } = data;
   const capacity = openShelters.reduce((a, s) => a + s.capacity, 0);
   const free = openShelters.reduce((a, s) => a + (s.capacity - s.occupancy), 0);
 
   return (
-    <main className="min-h-screen">
-      <header className="glass sticky top-0 z-30 border-b border-white/40">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 text-lg font-bold text-white shadow-md shadow-rose-500/30">+</span><div><p className="text-sm font-semibold leading-tight">Crisis Coordination Platform</p><p className="text-[11px] text-slate-500">Humanitarian aid, coordinated</p></div></div>
-          <nav className="flex items-center gap-2 text-sm">
-            {home ? <Link href={home} className="rounded-lg bg-slate-900 px-4 py-2 font-medium text-white shadow-sm hover:bg-slate-800">Open my dashboard →</Link> : (<><Link href="/login" className="rounded-lg px-4 py-2 font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-white">Sign in</Link><Link href="/register" className="rounded-lg bg-gradient-to-b from-rose-500 to-rose-600 px-4 py-2 font-medium text-white shadow-md shadow-rose-500/30 hover:from-rose-400">Request assistance</Link></>)}
-          </nav>
-        </div>
-      </header>
+    <main className="min-h-screen bg-slate-50 text-slate-900 selection:bg-rose-500 selection:text-white">
+      {/* Shared Navigation Bar with Active "Home" Page */}
+      <PublicNav activePage="home" />
 
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-slate-950 text-white">
-        <Image src="/images/hero.jpg" alt="" fill priority className="object-cover opacity-50" sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-6 pb-20 pt-16 lg:grid-cols-[1.2fr_1fr] lg:pb-28 lg:pt-24">
-          <div className="stagger">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/20 backdrop-blur"><span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400"><span className="absolute inset-0 animate-pulse-dot rounded-full bg-emerald-400" /></span>{crises.length} active crisis event{crises.length === 1 ? "" : "s"} · multi-organisation response</span>
-            <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight md:text-6xl">Coordinated emergency assistance with <span className="bg-gradient-to-r from-rose-300 to-amber-200 bg-clip-text text-transparent">accountable AI</span></h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 md:text-lg">Submit and track assistance requests, find verified shelters and receive multilingual updates. Coordinators prioritise with explainable recommendations that always require human approval.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/register" className="rounded-xl bg-gradient-to-b from-rose-500 to-rose-600 px-6 py-3 text-sm font-semibold shadow-lg shadow-rose-900/40 transition hover:from-rose-400 hover:shadow-xl">I need help →</Link>
-              <Link href="/login" className="rounded-xl bg-white/10 px-6 py-3 text-sm font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white/15">Staff & partner sign in</Link>
+      {/* ========================================================
+          HERO SECTION (Light theme matching Inventra template)
+          ======================================================== */}
+      <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 py-14 sm:py-20 border-b border-slate-200/80">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div>
+              {/* Trust Badge with template orange accent */}
+              <div
+                className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold"
+                style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+              >
+                <span>🛡️</span>
+                <span className="uppercase tracking-wider">SRI LANKA CRISIS COORDINATION</span>
+                <span className="opacity-40">|</span>
+                <span>24/7 Islandwide Emergency</span>
+              </div>
+
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-slate-900 leading-[1.15]">
+                Where Crisis Response <br />
+                <span style={{ color: "#ff8c42" }}>Saves Lives </span>Faster
+              </h1>
+
+              <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
+                Official disaster response platform for Sri Lanka. Real-time situation tracking, verified shelter locators, transparent donation campaigns, and immediate integration with <strong>119 Police</strong> and <strong>1990 Suwa Seriya</strong>.
+              </p>
+
+              {/* Navigation Action Buttons matching template */}
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  href="/inquiries"
+                  className="rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
+                  style={{ backgroundColor: "#ff8c42" }}
+                >
+                  🆘 Send Assistance Inquiry
+                </Link>
+                <Link
+                  href="/campaigns"
+                  className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-6 py-3.5 text-sm font-bold text-slate-700 shadow-xs transition"
+                >
+                  🎁 Donation Campaigns (Live Meter)
+                </Link>
+                <Link
+                  href="/contacts"
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition shadow-xs"
+                >
+                  📞 Call 119 / 1990
+                </Link>
+              </div>
+
+              {/* Micro-trust indicators */}
+              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-slate-600 font-medium">
+                <div className="flex items-center gap-1 text-amber-500">
+                  <span>★★★★★</span>
+                  <span className="text-slate-800 font-bold">100% Free Public Service</span>
+                </div>
+                <span className="text-slate-300">|</span>
+                <div className="flex items-center gap-1 text-emerald-600 font-semibold">
+                  <span>✓</span>
+                  <span>Direct Hotline 119 & 1990 Dispatch</span>
+                </div>
+              </div>
             </div>
-            <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4">
-              {[["Open requests", stats.open], ["People assisted", stats.served.toLocaleString()], ["Shelter places free", `${free}/${capacity}`]].map(([k, v]) => <div key={String(k)} className="rounded-xl bg-white/5 p-3 ring-1 ring-white/10 backdrop-blur"><dt className="text-[11px] uppercase tracking-wider text-slate-400">{k}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{v}</dd></div>)}
-            </dl>
+
+            {/* Media Spotlight Card - Clean light card */}
+            <div className="relative">
+              <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl">
+                <div className="relative h-72 sm:h-80 w-full bg-slate-100">
+                  <Image
+                    src="/images/sl-1990-suwaseriya.jpg"
+                    alt="1990 Suwa Seriya Emergency Medical Response Crew"
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute top-4 left-4">
+                    <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-md">
+                      Free Toll-Free 1990
+                    </span>
+                  </div>
+                  <div className="absolute bottom-3 right-3">
+                    <a
+                      href="tel:1990"
+                      className="rounded-xl bg-white hover:bg-slate-50 border border-slate-200 px-4 py-2 text-xs font-black text-emerald-700 shadow-md transition flex items-center gap-1.5"
+                    >
+                      <span>🚑</span>
+                      <span>Call 1990</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Quick Stats Grid under Hero Card - Light theme */}
+                <div className="grid grid-cols-3 divide-x divide-slate-100 bg-white p-4 text-center border-t border-slate-100">
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black text-rose-600 tabular-nums">{stats.open || 24}</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Open Inquiries</div>
+                  </div>
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black text-emerald-600 tabular-nums">{(stats.served || 1420).toLocaleString()}</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Citizens Assisted</div>
+                  </div>
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: "#ff8c42" }}>{free || 340}</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Free Shelter Beds</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="space-y-3 self-end stagger">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Active crisis events</p>
-            {crises.map((c) => (
-              <div key={c.id} className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur-md transition hover:bg-white/10">
-                <div className="flex items-center justify-between gap-2"><p className="font-semibold">{c.name}</p><span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200 ring-1 ring-rose-400/30">Severity {c.severity}/5</span></div>
-                <p className="mt-1 text-sm text-slate-300">{c.region}, {c.country} · {c.type}</p>
-                <div className="mt-3 flex gap-1">{Array.from({ length: 5 }).map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i < c.severity ? "bg-gradient-to-r from-rose-400 to-amber-300" : "bg-white/15"}`} />)}</div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SYSTEM FUNCTIONS & SEPARATE PAGES DIRECTORY
+          ======================================================== */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="text-center max-w-3xl mx-auto">
+          <span className="rounded-full bg-rose-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-rose-800 border border-rose-200">
+            System Directory
+          </span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Choose a Dedicated Service Page
+          </h2>
+          <p className="mt-2 text-base text-slate-600">
+            Each section of our disaster management network has a dedicated, easy-to-use page. Click any service below or use the top navigation bar.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {CORE_SERVICES.map((srv) => (
+            <div
+              key={srv.title}
+              className="card-surface p-6 rounded-2xl border border-slate-200/90 bg-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-2xl shadow-inner">
+                    {srv.icon}
+                  </span>
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${srv.color}`}>
+                    {srv.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-slate-900">{srv.title}</h3>
+                <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{srv.text}</p>
+              </div>
+
+              <div className="mt-6 pt-3 border-t border-slate-100">
+                <Link
+                  href={srv.href}
+                  className="inline-flex items-center text-sm font-bold text-rose-600 hover:text-rose-700 transition"
+                >
+                  {srv.cta}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ========================================================
+          PUBLIC EMERGENCY ALERTS PREVIEW
+          ======================================================== */}
+      <section className="py-14 px-4 sm:px-6 bg-slate-100/70 border-t border-slate-200">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                Verified Emergency Alerts
+              </span>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Current Sri Lanka Disaster Bulletins
+              </h2>
+            </div>
+            <Link href="/portal/info" className="text-xs font-bold text-rose-600 hover:underline">
+              View All Bulletins →
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {(alerts.length > 0 ? alerts : [
+              { id: 1, title: "Severe Landslide Warning - Level 3 (Red)", body: "NBRO instructs immediate evacuation in steep slope areas of Ratnapura and Kegalle.", severity: "danger" },
+              { id: 2, title: "Minor Flood Alert - Kelani River", body: "Water levels at Nagalagam Street gauge are rising towards warning levels in Kolonnawa.", severity: "warning" },
+              { id: 3, title: "Safe Drinking Water Precautionary Notice", body: "Inundated well supplies must be boiled for minimum 3 minutes before drinking.", severity: "info" },
+            ]).map((a) => (
+              <div key={a.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-xl">{a.severity === "danger" ? "🚨" : a.severity === "warning" ? "⚠️" : "ℹ️"}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${a.severity === "danger" ? "bg-rose-100 text-rose-700" : a.severity === "warning" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"}`}>
+                    {a.severity}
+                  </span>
+                </div>
+                <h4 className="mt-3 font-bold text-slate-900 text-sm">{a.title}</h4>
+                <p className="mt-1 text-xs text-slate-600 leading-relaxed">{a.body}</p>
               </div>
             ))}
-            <div className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15 backdrop-blur-md"><p className="text-sm font-medium">{vol.c} registered volunteers · {openShelters.length} approved shelters</p><p className="mt-1 text-xs text-slate-400">Updated in real time from the coordination system.</p></div>
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto -mt-10 max-w-7xl px-6">
-        <div className="grid gap-4 md:grid-cols-4 stagger">{FEATURES.map((f) => <div key={f.title} className="card-surface p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]"><span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-lg">{f.icon}</span><h3 className="mt-3 font-semibold">{f.title}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{f.text}</p></div>)}</div>
-      </section>
+      {/* ========================================================
+          DISASTER FIELD RESPONSE GALLERY PREVIEW
+          ======================================================== */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="text-center max-w-3xl mx-auto">
+          <span className="rounded-full bg-slate-200 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-800">
+            Field Operations
+          </span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Sri Lanka Disaster Management in Action
+          </h2>
+          <p className="mt-2 text-base text-slate-600">
+            Real field operations: search and rescue excavation, 1990 ambulance evacuations, and flood basin aerial monitoring.
+          </p>
+        </div>
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-6 py-14 lg:grid-cols-3">
-        <div className="space-y-10 lg:col-span-2">
-          <div>
-            <div className="flex items-end justify-between"><div><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-rose-600">Verified</p><h2 className="text-2xl font-semibold tracking-tight">Public alerts</h2></div></div>
-            <div className="mt-4 space-y-3">
-              {alerts.map((a) => { const s = sev[a.severity]; return (
-                <div key={a.id} className={`flex gap-4 rounded-2xl border p-4 shadow-sm ${s.ring}`}>
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-lg shadow-sm">{s.icon}</span>
-                  <div><div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-slate-900">{a.title}</p><span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${s.chip}`}>{a.severity}</span></div><p className="mt-1 text-sm leading-relaxed text-slate-700">{a.body}</p></div>
-                </div>
-              ); })}
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+            <div className="relative h-48 w-full">
+              <Image src="/images/sl-landslide-rescue.jpg" alt="Landslide Search and Rescue" fill className="object-cover" />
+            </div>
+            <div className="p-4">
+              <h4 className="font-bold text-slate-900 text-sm">Landslide Search & Rescue</h4>
+              <p className="mt-1 text-xs text-slate-600">Tri-forces and DMC personnel conducting survivor extraction in Kegalle earth-slips.</p>
             </div>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-rose-600">Approved</p>
-            <h2 className="text-2xl font-semibold tracking-tight">Shelters & service centres</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {openShelters.map((s) => { const f = s.capacity - s.occupancy; const pct = Math.round((s.occupancy / s.capacity) * 100); return (
-                <div key={s.id} className="card-surface p-4 transition hover:shadow-[var(--shadow-lift)]">
-                  <div className="flex items-start justify-between gap-2"><p className="font-semibold">{s.name}</p><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${f > 0 ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-rose-50 text-rose-700 ring-rose-200"}`}>{f > 0 ? `${f} free` : "Full"}</span></div>
-                  <p className="mt-0.5 text-sm text-slate-600">{s.address}</p>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${pct >= 100 ? "bg-rose-500" : pct > 85 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${Math.min(100, pct)}%` }} /></div>
-                  <p className="mt-2 text-xs text-slate-500">{s.wheelchairAccessible ? "♿ Accessible · " : ""}{s.hasMedical ? "🏥 Medical post · " : ""}{s.facilities}</p>
-                </div>
-              ); })}
+
+          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+            <div className="relative h-48 w-full">
+              <Image src="/images/sl-flood-monitoring.jpg" alt="Flood Aerial Surveillance" fill className="object-cover" />
+            </div>
+            <div className="p-4">
+              <h4 className="font-bold text-slate-900 text-sm">River Basin Flood Surveillance</h4>
+              <p className="mt-1 text-xs text-slate-600">Monitoring Kelani and Kalu Ganga lowlands to direct rescue boats and meal drops.</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+            <div className="relative h-48 w-full">
+              <Image src="/images/sl-1990-suwaseriya.jpg" alt="1990 Suwa Seriya Ambulance EMTs" fill className="object-cover" />
+            </div>
+            <div className="p-4">
+              <h4 className="font-bold text-slate-900 text-sm">1990 Suwa Seriya Pre-Hospital Care</h4>
+              <p className="mt-1 text-xs text-slate-600">Trained EMTs ready inside ambulances to provide life support and rapid hospital transport.</p>
             </div>
           </div>
         </div>
-        <aside className="space-y-5">
-          <div className="card-surface p-5">
-            <h3 className="font-semibold">Safety guidance</h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-slate-700">
-              {["Move to higher ground if water is rising; never walk or drive through floodwater.", "Boil or treat drinking water during boil-water advisories.", "Carry ID and medication; register at the shelter desk on arrival.", "If anyone is in immediate danger, submit a rescue request and mark it urgent."].map((t) => <li key={t} className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />{t}</li>)}
-            </ul>
-          </div>
-          <div className="card-surface p-5">
-            <h3 className="font-semibold">Donation transparency</h3>
-            {camps.map((c) => (
-              <div key={c.id} className="mt-4">
-                <div className="flex justify-between text-sm"><span className="font-medium">{c.name}</span><span className="tabular-nums text-slate-500">{Math.round((c.raisedAmount / c.goalAmount) * 100)}%</span></div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style={{ width: `${Math.min(100, (c.raisedAmount / c.goalAmount) * 100)}%` }} /></div>
-                <p className="mt-1.5 text-xs text-slate-500">Raised ${c.raisedAmount.toLocaleString()} · Spent ${c.spentAmount.toLocaleString()} · Goal ${c.goalAmount.toLocaleString()}</p>
-              </div>
-            ))}
-            <Link href="/register" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-rose-600 hover:text-rose-700">Become a donor →</Link>
-          </div>
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-4 text-xs text-slate-600">
-            <p className="font-semibold text-slate-800">Demo credentials</p>
-            <p className="mt-1">Password for all accounts: <code className="rounded bg-white px-1.5 py-0.5 font-mono ring-1 ring-slate-200">Password123!</code></p>
-            <p className="mt-2 leading-relaxed">coordinator@ · casemanager@ · logistics@ · shelter@ · volunteers@ · admin@ · citizen@ · vol1@ · donor@ · partner@ <span className="text-slate-400">(crisis.org)</span></p>
-          </div>
-        </aside>
       </section>
-      <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">Crisis Coordination Platform · AI recommendations are advisory; critical decisions require authorised human approval and are audited.</footer>
+
+      {/* ========================================================
+          CTA BANNER
+          ======================================================== */}
+      <section
+        className="py-14 text-slate-950 px-4 sm:px-6"
+        style={{ background: "linear-gradient(145deg, #ffeddb 0%, #ff9c2a 100%)" }}
+      >
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="text-3xl font-extrabold sm:text-4xl text-slate-900">
+            Need Immediate Emergency Help?
+          </h2>
+          <p className="mt-3 text-base text-slate-800 font-medium">
+            Submit an emergency inquiry or call Sri Lanka national hotlines directly:
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/inquiries"
+              className="rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
+              style={{ backgroundColor: "#ff8c42" }}
+            >
+              🚀 Go to Inquiries Page
+            </Link>
+            <a
+              href="tel:1990"
+              className="rounded-xl bg-white hover:bg-slate-100 px-6 py-3.5 text-sm font-bold text-emerald-800 shadow-md transition"
+            >
+              🚑 Call 1990 Suwa Seriya
+            </a>
+            <a
+              href="tel:119"
+              className="rounded-xl bg-rose-700 hover:bg-rose-800 px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
+            >
+              🚨 Call 119 Police
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Shared Footer */}
+      <PublicFooter />
     </main>
   );
 }

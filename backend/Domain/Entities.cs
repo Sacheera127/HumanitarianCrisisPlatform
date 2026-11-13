@@ -25,6 +25,8 @@ public class Organisation
     [MaxLength(160)] public string Name { get; set; } = "";
     [MaxLength(40)] public string Type { get; set; } = "ngo";
     [MaxLength(80)] public string Country { get; set; } = "";
+    [MaxLength(120)] public string? ContactEmail { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class User
@@ -51,10 +53,13 @@ public class CrisisEvent
     [MaxLength(20)] public string Status { get; set; } = "active";
     [MaxLength(80)] public string Country { get; set; } = "";
     [MaxLength(120)] public string Region { get; set; } = "";
+    public string? Description { get; set; }
     public double CenterLat { get; set; }
     public double CenterLng { get; set; }
     public double RadiusKm { get; set; } = 25;
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
+    public int? CreatedById { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class AssistanceRequest
@@ -141,6 +146,7 @@ public class Shelter
     public bool FamilyFriendly { get; set; } = true;
     [MaxLength(500)] public string Facilities { get; set; } = "";
     [MaxLength(20)] public string Status { get; set; } = "open";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     [Timestamp] public byte[]? RowVersion { get; set; }
 }
 
@@ -172,6 +178,7 @@ public class Resource
     public double? Lng { get; set; }
     public DateTime? ExpiresAt { get; set; }
     public bool ColdChain { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     [Timestamp] public byte[]? RowVersion { get; set; }
 }
 
@@ -202,6 +209,7 @@ public class VolunteerProfile
     public double? Lat { get; set; }
     public double? Lng { get; set; }
     public int CompletedTasks { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class VolunteerTask
@@ -227,6 +235,9 @@ public class Campaign
     public decimal GoalAmount { get; set; }
     public decimal RaisedAmount { get; set; }
     public decimal SpentAmount { get; set; }
+    [MaxLength(10)] public string Currency { get; set; } = "USD";
+    [MaxLength(20)] public string Status { get; set; } = "active";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
 public class Donation

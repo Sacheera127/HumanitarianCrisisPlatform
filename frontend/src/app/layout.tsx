@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Crisis Coordination Platform",
-  description: "AI-assisted humanitarian crisis management and aid coordination with human-in-the-loop governance.",
+  title: "Sri Lanka Disaster Management & Emergency Response System | 119 · 1990",
+  description: "Official emergency coordination, early disaster alerts, shelter locator, and citizen assistance inquiry portal for Sri Lanka. Emergency Hotlines: Police 119, Suwa Seriya Ambulance 1990.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
