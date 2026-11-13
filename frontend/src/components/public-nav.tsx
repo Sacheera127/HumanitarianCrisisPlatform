@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useGoogleCitizen } from "@/lib/google-auth";
 
 interface PublicNavProps {
   activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "about" | "contacts";
@@ -10,6 +11,20 @@ interface PublicNavProps {
 
 export default function PublicNav({ activePage = "home" }: PublicNavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const { user: citizenUser, logout } = useGoogleCitizen();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const navLinks = [
     { href: "/", label: "Home", key: "home" },
@@ -21,7 +36,10 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-[0_2px_15px_rgba(0,0,0,0.04)]">
+    <header
+      className="sticky top-0 z-50 bg-white border-b border-slate-200/90 shadow-[0_2px_15px_rgba(0,0,0,0.04)]"
+      suppressHydrationWarning
+    >
       {/* ── Top Trilingual Header Column (Sinhala, Tamil & English Centered in Low Dark Color) ── */}
       <div className="bg-slate-100/90 border-b border-slate-200/80 py-1.5 px-4">
         <div className="mx-auto max-w-7xl flex flex-col md:flex-row items-center justify-between gap-1.5">
@@ -106,7 +124,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
             })}
           </nav>
 
-          {/* ── Right side: AI Advisor + Sign In + Request Help ── */}
+          {/* ── Right side: AI Advisor + [User Profile with Name & Photo OR Sign In] + Request Help ── */}
           <div className="flex items-center gap-2.5 shrink-0 ml-auto lg:ml-0">
             {/* Quick Emergency Hotlines (shown on wide screens) */}
             <div className="hidden 2xl:flex items-center gap-1.5 mr-1">
@@ -149,26 +167,117 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               <span>AI Advisor</span>
             </button>
 
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 whitespace-nowrap"
-              style={{
-                color: "#ff8c42",
-                border: "1.5px solid #ff8c42",
-                backgroundColor: "transparent",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "rgba(255,140,66,0.08)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "transparent";
-              }}
-            >
-              Sign In
-            </Link>
+            {/* ── Right Side Corner: Logged in User with Photo & Name, or Sign In Button ── */}
+            {citizenUser ? (
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="flex items-center gap-2 p-1 pl-1.5 sm:px-3 sm:py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition shadow-xs cursor-pointer group"
+                  title={`${citizenUser.fullName} (${citizenUser.email})`}
+                >
+                  <img
+                    src={citizenUser.picture}
+                    alt={citizenUser.fullName}
+                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="hidden sm:flex flex-col text-left mr-0.5">
+                    <span className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[110px] md:max-w-[140px]">
+                      {citizenUser.fullName}
+                    </span>
+                    <span className="text-[10px] font-semibold text-emerald-600 leading-none">
+                      Citizen Verified ✓
+                    </span>
+                  </div>
+                  <svg
+                    className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${
+                      userDropdownOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {/* Dropdown Menu for Logged In User */}
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white p-3 shadow-xl border border-slate-200 z-50 animate-fade-in">
+                    <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                      <img
+                        src={citizenUser.picture}
+                        alt={citizenUser.fullName}
+                        className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ff8c42]"
+                        referrerPolicy="no-referrer"
+                      />
+                      <div className="truncate">
+                        <p className="text-xs font-bold text-slate-900 truncate">{citizenUser.fullName}</p>
+                        <p className="text-[11px] text-slate-500 font-mono truncate">{citizenUser.email}</p>
+                        <span className="inline-block mt-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 border border-emerald-200">
+                          Citizen (Inquiries Only)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="py-2 space-y-1 text-xs">
+                      <Link
+                        href="/inquiries"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-orange-50 hover:text-[#ff8c42] transition font-semibold"
+                      >
+                        <span>📝</span>
+                        <span>Send Disaster Inquiry</span>
+                      </Link>
+                      <Link
+                        href="/portal"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
+                      >
+                        <span>📋</span>
+                        <span>My Submitted Inquiries</span>
+                      </Link>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setUserDropdownOpen(false);
+                        }}
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold transition cursor-pointer"
+                      >
+                        <span>🚪</span>
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 whitespace-nowrap"
+                style={{
+                  color: "#ff8c42",
+                  border: "1.5px solid #ff8c42",
+                  backgroundColor: "transparent",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = "rgba(255,140,66,0.08)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "transparent";
+                }}
+              >
+                Sign In
+              </Link>
+            )}
 
             <Link
-              href="/portal/new"
+              href="/inquiries"
               className="inline-flex items-center rounded-lg px-4 sm:px-5 py-2 text-sm font-semibold text-white shadow-xs hover:shadow-md transition duration-150 whitespace-nowrap"
               style={{
                 backgroundColor: "#ff8c42",
@@ -263,24 +372,53 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
             </div>
           </div>
 
-          <div className="px-4 pb-4 pt-2 flex gap-3">
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold"
-              style={{ color: "#ff8c42", border: "1.5px solid #ff8c42" }}
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/portal/new"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold text-white"
-              style={{ backgroundColor: "#ff8c42" }}
-            >
-              Request Help
-            </Link>
-          </div>
+          {/* Mobile Profile / Sign In Section */}
+          {citizenUser ? (
+            <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={citizenUser.picture}
+                  alt={citizenUser.fullName}
+                  className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
+                  referrerPolicy="no-referrer"
+                />
+                <div>
+                  <p className="text-xs font-bold text-slate-900">{citizenUser.fullName}</p>
+                  <p className="text-[10px] text-slate-500 font-mono">{citizenUser.email}</p>
+                  <span className="text-[9px] font-bold text-emerald-600">Citizen Verified ✓</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  setMobileMenuOpen(false);
+                }}
+                className="text-xs font-bold text-rose-600 hover:underline px-2 py-1"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <div className="px-4 pb-4 pt-2 flex gap-3">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold"
+                style={{ color: "#ff8c42", border: "1.5px solid #ff8c42" }}
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/inquiries"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold text-white"
+                style={{ backgroundColor: "#ff8c42" }}
+              >
+                Request Help
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>
