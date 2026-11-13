@@ -3,7 +3,10 @@ import Image from "next/image";
 
 export default function PublicFooter() {
   return (
-    <footer className="bg-[#f8f9fa] text-slate-700 pt-14 pb-8 px-4 sm:px-6 border-t border-slate-200">
+    <footer
+      className="bg-[#f8f9fa] text-slate-700 pt-14 pb-8 px-4 sm:px-6 border-t border-slate-200"
+      suppressHydrationWarning
+    >
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-8 lg:grid-cols-4 sm:grid-cols-2">
           {/* Col 1: Brand & Description */}

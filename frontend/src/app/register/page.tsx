@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ApiError, authenticate } from "@/lib/api-client";
 import { Alert, Button, Field, inputCls } from "@/components/ui";
 import AuthPanel from "@/components/auth-panel";
+import GoogleAuthButton from "@/components/google-auth-button";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -41,7 +42,36 @@ export default function RegisterPage() {
       <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-800">← Public information</Link>
       <h1 className="mt-3 text-2xl font-semibold tracking-tight">Create an account</h1>
       <p className="mt-1 text-sm text-slate-500">Affected people, volunteers and donors can self-register. Staff accounts are created by administrators.</p>
-      <form onSubmit={submit} className="card-surface mt-6 p-6" noValidate>
+
+      {/* ── 1-Click Google Registration for Citizens (Send Inquiries) ── */}
+      <div className="mt-6 p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+        <div className="mb-3">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Public Citizen Access
+          </span>
+          <h3 className="mt-1.5 text-sm font-bold text-slate-900">
+            Fast Registration to Send Inquiries
+          </h3>
+          <p className="text-xs text-slate-500">
+            1-click Google access for citizens needing flood, medical, or shelter relief aid.
+          </p>
+        </div>
+        <GoogleAuthButton label="Sign up with Google" redirectTo="/inquiries" />
+      </div>
+
+      {/* ── Divider ── */}
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-slate-200"></div>
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-slate-50 px-3 font-semibold text-slate-500">
+            Or register manually
+          </span>
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="card-surface p-6" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><p className="mb-1.5 text-[13px] font-medium text-slate-700">I am a…</p><div className="grid grid-cols-3 gap-2">{([["citizen","🙋","Need help"],["volunteer","🦺","Volunteer"],["donor","💛","Donor"]] as const).map(([v,i,l]) => <button type="button" key={v} onClick={() => set("role", v)} className={`rounded-xl border p-3 text-center text-xs font-medium transition ${f.role === v ? "border-rose-500 bg-rose-50 text-rose-700 shadow-sm" : "border-slate-200 hover:border-slate-300"}`}><span className="block text-lg">{i}</span>{l}</button>)}</div></div>
           <Field label="Preferred language"><select className={inputCls} value={f.preferredLanguage} onChange={(e) => set("preferredLanguage", e.target.value)}><option value="en">English</option><option value="si">සිංහල (Sinhala)</option><option value="ta">தமிழ் (Tamil)</option><option value="es">Español</option><option value="fr">Français</option><option value="ar">العربية</option></select></Field>
