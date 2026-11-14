@@ -89,3 +89,39 @@ select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w
 .stagger > *:nth-child(6) { animation-delay: 200ms; }
 .stagger > *:nth-child(7) { animation-delay: 240ms; }
 .stagger > *:nth-child(8) { animation-delay: 280ms; }
+
+/* ========================================================
+   Auto-Scrolling Logo Slider Carousel (Elementor & CSS style)
+   ======================================================== */
+@keyframes logoScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.logo-slider-track {
+  display: flex;
+  width: max-content;
+  animation: logoScroll 34s linear infinite;
+  will-change: transform;
+}
+
+.logo-slider-track:hover {
+  animation-play-state: paused;
+}
+
+/* Gradient edge masks for seamless Elementor-style continuous fade */
+.logo-slider-mask {
+  mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-slider-track {
+    animation-duration: 90s;
+  }
+}
+

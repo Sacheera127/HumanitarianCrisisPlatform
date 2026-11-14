@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
 
 interface PublicNavProps {
-  activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "about" | "contacts";
+  activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts";
 }
 
 export default function PublicNav({ activePage = "home" }: PublicNavProps) {
@@ -31,7 +31,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
     { href: "/inquiries", label: "Inquiries", key: "inquiries" },
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },
-    { href: "/about", label: "About", key: "about" },
+    { href: "/news", label: "News", key: "news" },
     { href: "/contacts", label: "Contacts", key: "contacts" },
   ];
 
@@ -96,7 +96,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
           {/* ── Desktop Nav Links — Centered with ample space (Never collides with logo) ── */}
           <nav className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 flex-1 text-[15px] font-semibold">
             {navLinks.map((link) => {
-              const active = activePage === link.key;
+              const active = activePage === link.key || (activePage === "about" && link.key === "news");
               return (
                 <Link
                   key={link.key}
@@ -323,7 +323,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
           <div className="px-4 py-3 space-y-1">
             {navLinks.map((link) => {
-              const active = activePage === link.key;
+              const active = activePage === link.key || (activePage === "about" && link.key === "news");
               return (
                 <Link
                   key={link.key}

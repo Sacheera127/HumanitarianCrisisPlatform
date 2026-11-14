@@ -40,7 +40,7 @@ export default function PublicFooter() {
               <li><Link href="/inquiries" className="hover:text-slate-900 transition">Emergency Inquiries</Link></li>
               <li><Link href="/campaigns" className="hover:text-slate-900 transition">Donation Campaigns</Link></li>
               <li><Link href="/agencies" className="hover:text-slate-900 transition">Agencies & Districts</Link></li>
-              <li><Link href="/about" className="hover:text-slate-900 transition">About Us & Team</Link></li>
+              <li><Link href="/news" className="hover:text-slate-900 transition">Disaster News & Archive</Link></li>
               <li><Link href="/contacts" className="hover:text-slate-900 transition">Emergency Contacts Directory</Link></li>
             </ul>
           </div>
