@@ -63,11 +63,31 @@ const DEFAULT_CAMPAIGNS = [
   },
 ];
 
+/** Hardcoded Red Cross campaign tile — always appended to the grid regardless of API data. */
+const RED_CROSS_CAMPAIGN = {
+  id: 9999,
+  name: "Sri Lankan Red Cross Society Relief Fund",
+  image: "/images/sl-tsunami-recovery.jpg",
+  goalAmount: 6000000,
+  raisedAmount: 4250000,
+  spentAmount: 3100000,
+  category: "Humanitarian Aid",
+  badge: "Red Cross Verified",
+  description:
+    "Sri Lanka Red Cross Society multi-disaster humanitarian relief across all 25 districts — providing first aid, emergency blood bank support, restoring family links, and psychosocial care for affected communities.",
+  supplies: [
+    "First aid kits & community health volunteer training",
+    "Emergency blood bank collection & cold-chain transport",
+    "Restoring Family Links (RFL) tracing services",
+    "Psychosocial support & community resilience programs",
+  ],
+};
+
 export default async function CampaignsPage() {
   const data = await loadPublicData();
   const { campaigns: apiCampaigns } = data;
 
-  const displayCampaigns = (apiCampaigns.length > 0 ? apiCampaigns : DEFAULT_CAMPAIGNS).map((c, idx) => {
+  const baseCampaigns = (apiCampaigns.length > 0 ? apiCampaigns : DEFAULT_CAMPAIGNS).map((c, idx) => {
     const fallback = DEFAULT_CAMPAIGNS[idx % DEFAULT_CAMPAIGNS.length];
     return {
       ...fallback,
@@ -79,6 +99,9 @@ export default async function CampaignsPage() {
       supplies: (c as { supplies?: string[] }).supplies || fallback.supplies,
     };
   });
+
+  /* Append the Red Cross tile so it always appears as the last card */
+  const displayCampaigns = [...baseCampaigns, RED_CROSS_CAMPAIGN];
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 selection:bg-rose-500 selection:text-white">
