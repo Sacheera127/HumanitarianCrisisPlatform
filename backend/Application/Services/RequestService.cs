@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CrisisPlatform.Api.Application.Services;
 
 public record SubmitRequestDto(string Category, string Title, string Description, int PeopleAffected, int SelfReportedUrgency, string LocationText, double Lat, double Lng, bool HasVulnerablePersons, bool MedicalEmergency, string? EvidenceUrl, string? Language, int? CrisisId);
+public record CreateAssistanceRequestDto(string Category, string Title, string Description, int PeopleAffected, int SelfReportedUrgency, string LocationText, double Lat, double Lng, bool HasVulnerablePersons, bool MedicalEmergency, string? EvidenceUrl, string? Language, int? CrisisId);
 
 public class RequestService
 {

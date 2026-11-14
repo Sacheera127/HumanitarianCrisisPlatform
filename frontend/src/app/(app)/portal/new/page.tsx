@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { api, ApiError } from "@/lib/api-client";
@@ -18,19 +18,68 @@ export default function NewRequestPage() {
   const set = (k: string, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
   const picked = f.lat && f.lng ? { lat: Number(f.lat), lng: Number(f.lng) } : null;
 
-  async function locate() {
-    if (!navigator.geolocation) return setGeoNote("Geolocation not supported; click the map instead.");
-    navigator.geolocation.getCurrentPosition(async (p) => {
-      set("lat", p.coords.latitude.toFixed(5)); set("lng", p.coords.longitude.toFixed(5));
-      try { const r = await api<{ displayName: string }>(`/api/map/geocode?lat=${p.coords.latitude}&lng=${p.coords.longitude}`); if (r.displayName && !f.locationText) set("locationText", r.displayName.slice(0, 200)); setGeoNote("Location captured from your device."); } catch { setGeoNote("Location captured."); }
-    }, () => setGeoNote("Could not access device location; click the map or search your address."));
-  }
+  // Automatic real-time location fetch immediately when component mounts
+  useEffect(() => {
+    // 1. Immediately check if location is already available from storage
+    try {
+      const cachedLat = localStorage.getItem("hcm_live_lat");
+      const cachedLng = localStorage.getItem("hcm_live_lng");
+      if (cachedLat && cachedLng) {
+        set("lat", cachedLat);
+        set("lng", cachedLng);
+        setGeoNote("Live coordinates applied from automatic tracker.");
+      }
+    } catch {
+      // ignore
+    }
+
+    // 2. Automatically prompt and fetch current position
+    if (typeof window !== "undefined" && "geolocation" in navigator) {
+      setGeoNote("Acquiring real-time device coordinates automatically…");
+      navigator.geolocation.getCurrentPosition(
+        async (p) => {
+          const latStr = p.coords.latitude.toFixed(5);
+          const lngStr = p.coords.longitude.toFixed(5);
+          set("lat", latStr);
+          set("lng", lngStr);
+          try {
+            const r = await api<{ displayName: string }>(`/api/map/geocode?lat=${p.coords.latitude}&lng=${p.coords.longitude}`);
+            if (r.displayName && !f.locationText) {
+              set("locationText", r.displayName.slice(0, 200));
+            }
+            setGeoNote("Real-time GPS coordinates captured automatically.");
+          } catch {
+            setGeoNote("Real-time GPS coordinates captured automatically.");
+          }
+        },
+        () => {
+          setGeoNote("Automatic location unavailable; click your location on the map or enter address.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+  }, []);
+
   async function searchAddress() {
     if (!f.locationText) return;
     try {
       const r = await api<{ lat: number; lng: number; displayName: string; source: string } | null>(`/api/map/geocode?q=${encodeURIComponent(f.locationText)}`);
       if (r) { set("lat", r.lat.toFixed(5)); set("lng", r.lng.toFixed(5)); setGeoNote(`Found: ${r.displayName} (${r.source})`); } else setGeoNote("Address not found; please click your location on the map.");
     } catch (e) { setGeoNote((e as Error).message); }
+  }
+
+  function locate() {
+    if (typeof window === "undefined" || !("geolocation" in navigator)) return;
+    setGeoNote("Acquiring real-time device coordinates…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        set("lat", p.coords.latitude.toFixed(5));
+        set("lng", p.coords.longitude.toFixed(5));
+        setGeoNote("GPS coordinates updated.");
+      },
+      () => setGeoNote("Unable to retrieve device location."),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
   function validate() {
     const e: Record<string, string> = {};
