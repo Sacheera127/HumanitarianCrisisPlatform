@@ -929,7 +929,7 @@ export default function NewsPage() {
                 ගංවතුර, නායයෑම් හෝ මාර්ග අවහිරතා — GPS සහිතව ක්ෂණිකව වාර්තා කරන්න.
               </p>
             </div>
-            <Link href="/portal/new" className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 w-fit cursor-pointer" style={{ backgroundColor: "#ff8c42" }}>
+            <Link href="/inquiries" className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 w-fit cursor-pointer" style={{ backgroundColor: "#ff8c42" }}>
               <span>🚨 Report Incident Now</span>
               <span>→</span>
             </Link>
