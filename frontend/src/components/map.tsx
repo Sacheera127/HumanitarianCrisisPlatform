@@ -132,7 +132,7 @@ export default function CrisisMap({
 
   useEffect(() => {
     if (mapRef.current && picked && picked.lat != null && picked.lng != null) {
-      mapRef.current.panTo([picked.lat, picked.lng]);
+      mapRef.current.setView([picked.lat, picked.lng], Math.max(mapRef.current.getZoom(), 11), { animate: true });
     }
   }, [picked]);
 
