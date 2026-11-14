@@ -42,6 +42,47 @@ public class AuthService
         return (s, IssueToken(s));
     }
 
+    public async Task<(SessionUser user, string token)> GoogleLoginAsync(string email, string fullName, string? picture, double? lat, double? lng, CancellationToken ct)
+    {
+        email = email.Trim().ToLowerInvariant();
+        var u = await _users.Query().FirstOrDefaultAsync(x => x.Email == email, ct);
+        if (u is null)
+        {
+            u = new User
+            {
+                Email = email,
+                FullName = string.IsNullOrWhiteSpace(fullName) ? email.Split('@')[0] : fullName.Trim(),
+                Role = Roles.Citizen,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N")),
+                IsActive = true,
+                PreferredLanguage = "en",
+                Lat = lat,
+                Lng = lng
+            };
+            await _users.AddAsync(u, ct);
+            await _uow.SaveChangesAsync(ct);
+            await _audit.LogAsync(ToSession(u), "auth.google_register", "user", u.Id, new { role = Roles.Citizen }, ct);
+        }
+        else
+        {
+            if (lat.HasValue && lng.HasValue)
+            {
+                u.Lat = lat.Value;
+                u.Lng = lng.Value;
+            }
+            if (!string.IsNullOrWhiteSpace(fullName) && u.FullName != fullName.Trim())
+            {
+                u.FullName = fullName.Trim();
+            }
+            _users.Update(u);
+            await _uow.SaveChangesAsync(ct);
+            await _audit.LogAsync(ToSession(u), "auth.google_login", "user", u.Id, null, ct);
+        }
+
+        var s = ToSession(u);
+        return (s, IssueToken(s));
+    }
+
     public async Task UpdateLocationAsync(int userId, double lat, double lng, CancellationToken ct)
     {
         var u = await _users.GetAsync(userId, ct);

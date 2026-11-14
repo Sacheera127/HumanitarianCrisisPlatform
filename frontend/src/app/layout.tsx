@@ -7,12 +7,19 @@ import AutoLocationTracker from "@/components/auto-location-tracker";
 export const metadata: Metadata = {
   title: "Sri Lanka Disaster Management & Emergency Response System | 119 · 1990",
   description: "Official emergency coordination, early disaster alerts, shelter locator, and citizen assistance inquiry portal for Sri Lanka. Emergency Hotlines: Police 119, Suwa Seriya Ambulance 1990.",
+  icons: {
+    icon: "/images/sl-dms-logo.jpg",
+    shortcut: "/images/sl-dms-logo.jpg",
+    apple: "/images/sl-dms-logo.jpg",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="icon" href="/images/sl-dms-logo.jpg" />
+        <link rel="apple-touch-icon" href="/images/sl-dms-logo.jpg" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />

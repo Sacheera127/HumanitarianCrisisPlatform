@@ -223,20 +223,36 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
                     <div className="py-2 space-y-1 text-xs">
                       <Link
-                        href="/inquiries"
+                        href="/portal"
                         onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-orange-50 hover:text-[#ff8c42] transition font-semibold"
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-800 bg-orange-50/60 hover:bg-orange-100/70 text-[#ff8c42] transition font-bold"
                       >
-                        <span>📝</span>
-                        <span>Send Disaster Inquiry</span>
+                        <span>📊</span>
+                        <span>Citizen Dashboard</span>
                       </Link>
                       <Link
-                        href="/portal"
+                        href="/portal?tab=new"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
+                      >
+                        <span>🆘</span>
+                        <span>Submit Assistance Request</span>
+                      </Link>
+                      <Link
+                        href="/portal?tab=inquiries"
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
                       >
                         <span>📋</span>
-                        <span>My Submitted Inquiries</span>
+                        <span>Track My Inquiries</span>
+                      </Link>
+                      <Link
+                        href="/portal?tab=map"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
+                      >
+                        <span>🗺️</span>
+                        <span>Weather Map & Shelters</span>
                       </Link>
                     </div>
 

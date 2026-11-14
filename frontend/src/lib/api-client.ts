@@ -35,7 +35,22 @@ export async function api<T = unknown>(path: string, init?: RequestInit & { json
     cache: "no-store",
   });
   const body = await res.json().catch(() => ({}));
-  if (res.status === 401 && API_MODE && typeof window !== "undefined" && !path.startsWith("/api/auth/")) { saveToken(null); window.location.href = "/login"; }
+  if (res.status === 401 && API_MODE && typeof window !== "undefined" && !path.startsWith("/api/auth/")) {
+    const isCitizenOrPublic =
+      window.location.pathname.startsWith("/portal") ||
+      window.location.pathname === "/" ||
+      window.location.pathname.startsWith("/inquiries") ||
+      window.location.pathname.startsWith("/campaigns") ||
+      window.location.pathname.startsWith("/news") ||
+      window.location.pathname.startsWith("/contacts") ||
+      window.location.pathname.startsWith("/agencies") ||
+      Boolean(window.localStorage.getItem("sl_dms_google_user"));
+
+    if (!isCitizenOrPublic) {
+      saveToken(null);
+      window.location.href = "/login";
+    }
+  }
   if (!res.ok) throw new ApiError(body.error ?? `Request failed (${res.status})`, res.status, body.details);
   return body.data as T;
 }
