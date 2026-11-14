@@ -40,6 +40,9 @@ public class User
     public Organisation? Organisation { get; set; }
     [MaxLength(30)] public string? Phone { get; set; }
     [MaxLength(8)] public string PreferredLanguage { get; set; } = "en";
+    [MaxLength(300)] public string? Address { get; set; }
+    public double? Lat { get; set; }
+    public double? Lng { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

@@ -42,6 +42,24 @@ public class AuthService
         return (s, IssueToken(s));
     }
 
+    public async Task UpdateLocationAsync(int userId, double lat, double lng, CancellationToken ct)
+    {
+        var u = await _users.GetAsync(userId, ct);
+        if (u is not null)
+        {
+            u.Lat = lat;
+            u.Lng = lng;
+            _users.Update(u);
+        }
+        var vol = await _uow.Context.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == userId, ct);
+        if (vol is not null)
+        {
+            vol.Lat = lat;
+            vol.Lng = lng;
+        }
+        await _uow.SaveChangesAsync(ct);
+    }
+
     public static SessionUser ToSession(User u) => new(u.Id, u.Email, u.FullName, u.Role, u.OrganisationId, u.PreferredLanguage);
 
     public static SessionUser FromPrincipal(ClaimsPrincipal p) => new(
