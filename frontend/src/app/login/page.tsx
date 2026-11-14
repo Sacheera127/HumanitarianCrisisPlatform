@@ -50,7 +50,7 @@ export default function LoginPage() {
             For affected citizens to submit disaster assistance requests. (Public user role — no management access).
           </p>
         </div>
-        <GoogleAuthButton label="Continue with Google" redirectTo="/inquiries" />
+        <GoogleAuthButton label="Continue with Google" redirectTo="/portal" />
       </div>
 
       {/* ── Divider between Citizen Google Sign-In and Staff Login ── */}

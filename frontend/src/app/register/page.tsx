@@ -56,7 +56,7 @@ export default function RegisterPage() {
             1-click Google access for citizens needing flood, medical, or shelter relief aid.
           </p>
         </div>
-        <GoogleAuthButton label="Sign up with Google" redirectTo="/inquiries" />
+        <GoogleAuthButton label="Sign up with Google" redirectTo="/portal" />
       </div>
 
       {/* ── Divider ── */}
