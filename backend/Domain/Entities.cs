@@ -219,10 +219,13 @@ public class VolunteerTask
     [MaxLength(2000)] public string Description { get; set; } = "";
     [MaxLength(200)] public string RequiredSkills { get; set; } = "";
     public int? RequestId { get; set; }
+    public int? ShelterId { get; set; }
+    public int? CrisisId { get; set; }
     public double? Lat { get; set; }
     public double? Lng { get; set; }
     public int? VolunteerId { get; set; }
     [MaxLength(20)] public string Status { get; set; } = "open";
+    public int? CreatedById { get; set; }
     public int? AiRecommendationId { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
@@ -244,16 +247,17 @@ public class Donation
 {
     public int Id { get; set; }
     public int? DonorId { get; set; }
-    [MaxLength(120)] public string DonorName { get; set; } = "";
+    [MaxLength(120)] public string? DonorName { get; set; }
     public int? CampaignId { get; set; }
-    [MaxLength(20)] public string Kind { get; set; } = "monetary";
+    [MaxLength(20)] public string? Kind { get; set; } = "monetary";
     public decimal? Amount { get; set; }
+    [MaxLength(10)] public string Currency { get; set; } = "USD";
     [MaxLength(300)] public string? ItemDescription { get; set; }
     public int? ItemQuantity { get; set; }
-    [MaxLength(40)] public string Category { get; set; } = "general";
+    [MaxLength(40)] public string? Category { get; set; } = "general";
     public bool Flagged { get; set; }
     [MaxLength(500)] public string? FlagReason { get; set; }
-    [MaxLength(20)] public string ReviewStatus { get; set; } = "accepted";
+    [MaxLength(20)] public string? ReviewStatus { get; set; } = "accepted";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
