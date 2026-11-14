@@ -10,7 +10,16 @@ export const dynamic = "force-dynamic";
 
 const CORE_SERVICES = [
   {
-    icon: "🆘",
+    icon: (
+      <Image
+        src="/icons/sos.svg"
+        alt="Emergency Inquiries & Dispatch SOS"
+        width={32}
+        height={32}
+        className="w-8 h-8 object-contain"
+        unoptimized
+      />
+    ),
     title: "Emergency Inquiries & Dispatch",
     badge: "Hotlines 119 & 1990",
     color: "from-rose-500/10 to-red-500/10 border-rose-200 text-rose-700",
