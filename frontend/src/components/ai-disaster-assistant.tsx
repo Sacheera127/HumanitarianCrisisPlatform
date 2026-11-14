@@ -536,7 +536,7 @@ export default function AiDisasterAssistant() {
         time: nowTime,
         text: "The Sri Lanka Disaster Management System is engineered by Lead Systems Architect Madhawa Aravinda alongside Chamath Jayasekara, Sacheera Nimesh, Yohan Wimalasooriya, and Vikum Welagedara (Group AH) to ensure fast, life-saving emergency dispatch across the island.",
         actionLinks: [
-          { label: "👥 Read Full About & Leadership Team", href: "/about", primary: true }
+          { label: "📰 Read Disaster News & Bulletins", href: "/news", primary: true }
         ]
       };
     }
@@ -547,12 +547,13 @@ export default function AiDisasterAssistant() {
         id: `ai-${Date.now()}`,
         sender: "ai",
         time: nowTime,
-        text: "Here is your quick navigation guide to our disaster management network:\n1. Home (/) — Overview, live situation cards, field gallery\n2. Inquiries (/inquiries) — Submit rescue and urgent aid inquiries\n3. Campaigns (/campaigns) — Live filling meter donation funds\n4. Agencies (/agencies) — 119, 1990, Tri-forces & district networks\n5. About (/about) — System mission & leadership team\n6. Contacts (/contacts) — Full 24/7 national emergency hotlines",
+        text: "Here is your quick navigation guide to our disaster management network:\n1. Home (/) — Overview, live situation cards, field gallery\n2. Inquiries (/inquiries) — Submit rescue and urgent aid inquiries\n3. Campaigns (/campaigns) — Live filling meter donation funds\n4. Agencies (/agencies) — 119, 1990, Tri-forces & district networks\n5. News (/news) — Disaster highlights & live situation bulletins\n6. Contacts (/contacts) — Full 24/7 national emergency hotlines",
         actionLinks: [
           { label: "🏠 Go to Home", href: "/" },
           { label: "🆘 Inquiries", href: "/inquiries" },
           { label: "🎁 Campaigns", href: "/campaigns" },
-          { label: "🛡️ Agencies", href: "/agencies" }
+          { label: "🛡️ Agencies", href: "/agencies" },
+          { label: "📰 News", href: "/news" }
         ]
       };
     }

@@ -4,6 +4,7 @@ import { loadPublicData } from "@/lib/public-data";
 import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
+import PartnerLogoSlider from "@/components/partner-logo-slider";
 
 export const dynamic = "force-dynamic";
 
@@ -36,13 +37,13 @@ const CORE_SERVICES = [
     cta: "View Agencies →",
   },
   {
-    icon: "👥",
-    title: "About Us & Leadership",
-    badge: "Operations Minds",
-    color: "from-amber-500/10 to-orange-500/10 border-amber-200 text-amber-700",
-    text: "Learn about the mission, vision, and team behind Sri Lanka's digital crisis response and humanitarian logistics.",
-    href: "/about",
-    cta: "Meet Team →",
+    icon: "📰",
+    title: "News & Disaster Highlights",
+    badge: "Live & Archives",
+    color: "from-rose-500/10 to-amber-500/10 border-rose-200 text-rose-700",
+    text: "Live crisis bulletins, weather radar advisories, and comprehensive historical archives of Sri Lanka's major disaster events.",
+    href: "/news",
+    cta: "Read News →",
   },
   {
     icon: "📞",
@@ -185,6 +186,12 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ========================================================
+          AUTO-SCROLLING LOGO SLIDER CAROUSEL (ELEMENTOR & CSS)
+          National Relief Partners: Sri Lanka Red Cross, DMC, Suwa Seriya, Police, etc.
+          ======================================================== */}
+      <PartnerLogoSlider />
 
       {/* ========================================================
           SYSTEM FUNCTIONS & SEPARATE PAGES DIRECTORY
