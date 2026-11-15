@@ -251,8 +251,8 @@ export default function InquiriesPage() {
                     {/* Official Google Auth Trigger */}
                     <div className="mt-4">
                       <GoogleAuthButton
-                        label="Sign in with Google to Unlock Form"
-                        redirectTo="/inquiries"
+                        label="Sign in with Google to Access Dashboard"
+                        redirectTo="/portal"
                       />
                     </div>
 
@@ -265,12 +265,12 @@ export default function InquiriesPage() {
                   </div>
                 ) : (
                   /* ========================================================
-                     State C: LOGGED IN WITH GOOGLE — INQUIRY FORM UNLOCKED
+                     State C: LOGGED IN WITH GOOGLE — REDIRECT TO CITIZEN DASHBOARD
                      ======================================================== */
-                  <div className="animate-fade-in">
+                  <div className="animate-fade-in text-center py-2">
                     {/* Logged in User Status Header */}
                     <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 text-left">
                         <img
                           src={citizenUser.picture}
                           alt={citizenUser.fullName}
@@ -298,184 +298,56 @@ export default function InquiriesPage() {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between">
+                    <div className="my-3">
                       <span
-                        className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
+                        className="inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
                         style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
                       >
-                        Inquiry Form Unlocked
+                        Citizen Dashboard Ready
                       </span>
-                      <span className="text-xs font-semibold text-slate-500">
-                        Average Response: &lt; 15 mins
-                      </span>
+                      <h3 className="mt-2 text-2xl font-black text-slate-900">
+                        Welcome, {citizenUser.fullName.split(" ")[0]}!
+                      </h3>
+                      <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+                        To keep disaster response organized, your inquiries, real-time dispatch tracking, live weather radar, and nearby shelter locators are managed in your Citizen Dashboard.
+                      </p>
                     </div>
 
-                    <h3 className="mt-2 text-2xl font-bold text-slate-900">
-                      Submit Assistance Inquiry
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                      Your inquiry will be logged under your Google citizen account for direct responder coordination.
-                    </p>
-
-                    {/* Interactive Form */}
-                    <form onSubmit={handleInquirySubmit} className="space-y-4 mt-4">
-                      {/* Assistance Category Grid */}
-                      <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                          Select What You Need:
-                        </label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                          {ASSISTANCE_CATEGORIES.map((cat) => (
-                            <button
-                              key={cat.id}
-                              type="button"
-                              onClick={() => setSelectedCategory(cat.id)}
-                              className={`p-2.5 rounded-xl border text-left text-xs transition cursor-pointer ${
-                                selectedCategory === cat.id
-                                  ? "border-[#ff8c42] bg-orange-50/40 text-slate-900 font-bold shadow-xs"
-                                  : "border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-slate-700"
-                              }`}
-                            >
-                              <div className="font-bold text-[12px]">{cat.label}</div>
-                              <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{cat.desc}</div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* District & Location */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            District:
-                          </label>
-                          <select
-                            value={district}
-                            onChange={(e) => setDistrict(e.target.value)}
-                            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                          >
-                            {SRI_LANKA_DISTRICTS.map((d) => (
-                              <option key={d} value={d}>{d}</option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Phone (for SMS dispatch):
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="+94 77 123 4567"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Situation Title */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Urgent Need Summary:
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. 5 family members trapped on roof, water level rising"
-                          value={title}
-                          onChange={(e) => setTitle(e.target.value)}
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                        />
-                      </div>
-
-                      {/* Location text */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Exact Location / Landmark:
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Near Kelani Temple, Sedawatta Rd, Kolonnawa"
-                          value={locationText}
-                          onChange={(e) => setLocationText(e.target.value)}
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                        />
-                      </div>
-
-                      {/* People affected & Urgency */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            People Affected:
-                          </label>
-                          <input
-                            type="number"
-                            min="1"
-                            max="200"
-                            value={peopleAffected}
-                            onChange={(e) => setPeopleAffected(e.target.value)}
-                            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Urgency Level:
-                          </label>
-                          <select
-                            value={urgency}
-                            onChange={(e) => setUrgency(e.target.value)}
-                            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                          >
-                            <option value="5">🚨 Life Threatening (Immediate)</option>
-                            <option value="4">⚠️ Critical (Within 2-4 hours)</option>
-                            <option value="3">Within 24 Hours</option>
-                            <option value="2">Within 2-3 Days</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      {/* Checkboxes */}
-                      <div className="space-y-1.5 pt-1 text-xs text-slate-700 font-medium">
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={hasVulnerable}
-                            onChange={(e) => setHasVulnerable(e.target.checked)}
-                            className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
-                          />
-                          <span>Includes infants, elderly, pregnant or disabled persons</span>
-                        </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={isMedical}
-                            onChange={(e) => setIsMedical(e.target.checked)}
-                            className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
-                          />
-                          <span>Medical emergency (Requires Suwa Seriya 1990 ambulance)</span>
-                        </label>
-                      </div>
-
-                      {/* Primary Submit Button matching first page */}
-                      <button
-                        type="submit"
-                        disabled={busy || !title.trim() || !locationText.trim()}
-                        className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition cursor-pointer disabled:opacity-50"
+                    <div className="mt-6 flex flex-col gap-3">
+                      <Link
+                        href="/portal"
+                        className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition text-center flex items-center justify-center gap-2"
                         style={{ backgroundColor: "#ff8c42" }}
                       >
-                        {busy ? "Broadcasting to Emergency Queue…" : "🚀 Submit Emergency Assistance Inquiry"}
-                      </button>
+                        <span>📊</span>
+                        <span>Open Citizen Dashboard</span>
+                      </Link>
 
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <Link href="/portal" className="text-blue-600 font-semibold hover:underline">
-                          📋 Track Existing Inquiry Status
+                      <div className="grid grid-cols-2 gap-2 text-xs">
+                        <Link
+                          href="/portal?tab=new"
+                          className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 font-bold text-slate-700 transition flex items-center justify-center gap-1.5 shadow-xs"
+                        >
+                          <span>🆘</span>
+                          <span>Submit Request</span>
                         </Link>
-                        <span>100% Free · No Payment Required</span>
+                        <Link
+                          href="/portal?tab=map"
+                          className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 font-bold text-slate-700 transition flex items-center justify-center gap-1.5 shadow-xs"
+                        >
+                          <span>🗺️</span>
+                          <span>Weather & Shelters</span>
+                        </Link>
                       </div>
-                    </form>
+                    </div>
+
+                    <div className="mt-6 pt-4 border-t border-slate-100 flex justify-center gap-4 text-xs font-semibold">
+                      <a href="tel:119" className="text-rose-600 hover:underline">Police: 119</a>
+                      <span className="text-slate-300">·</span>
+                      <a href="tel:1990" className="text-emerald-600 hover:underline">Ambulance: 1990</a>
+                      <span className="text-slate-300">·</span>
+                      <a href="tel:117" className="text-slate-600 hover:underline">DMC: 117</a>
+                    </div>
                   </div>
                 )}
               </div>

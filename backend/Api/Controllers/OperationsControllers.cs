@@ -68,6 +68,50 @@ public class VolunteersController : ApiControllerBase
 {
     private readonly AppDbContext _db; private readonly VolunteerService _svc;
     public VolunteersController(AppDbContext db, VolunteerService svc) { _db = db; _svc = svc; }
+    [HttpGet("nearby"), AllowAnonymous]
+    public async Task<IActionResult> Nearby([FromQuery] double? lat, [FromQuery] double? lng, CancellationToken ct = default)
+    {
+        var list = await _db.VolunteerProfiles.AsNoTracking().Include(v => v.User)
+            .Where(v => v.Lat.HasValue && v.Lng.HasValue)
+            .Select(v => new
+            {
+                v.Id,
+                Name = v.User!.FullName,
+                Phone = v.User!.Phone,
+                v.Skills,
+                v.Languages,
+                v.Availability,
+                v.MaxTravelKm,
+                v.Verified,
+                v.CompletedTasks,
+                Lat = v.Lat!.Value,
+                Lng = v.Lng!.Value
+            }).ToListAsync(ct);
+
+        if (lat.HasValue && lng.HasValue)
+        {
+            var uLat = lat.Value;
+            var uLng = lng.Value;
+            var sorted = list.Select(v => new
+            {
+                v.Id,
+                v.Name,
+                v.Phone,
+                v.Skills,
+                v.Languages,
+                v.Availability,
+                v.MaxTravelKm,
+                v.Verified,
+                v.CompletedTasks,
+                v.Lat,
+                v.Lng,
+                DistanceKm = Math.Round(Geo.DistanceKm(uLat, uLng, v.Lat, v.Lng), 1)
+            }).OrderBy(v => v.DistanceKm).ToList();
+            return Ok(sorted);
+        }
+
+        return Ok(list);
+    }
     [HttpGet, Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Roster(CancellationToken ct) => Ok(await _db.VolunteerProfiles.AsNoTracking().Include(v => v.User).Select(v => new { v.Id, Name = v.User!.FullName, Email = v.User!.Email, Phone = v.User!.Phone, v.Skills, v.Languages, v.Availability, v.MaxTravelKm, v.Verified, v.CompletedTasks }).ToListAsync(ct));
     [HttpPost("{id:int}/verify"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> Verify(int id, CancellationToken ct) { var v = await _db.VolunteerProfiles.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Volunteer not found"); v.Verified = true; await _db.SaveChangesAsync(ct); return Ok(v); }
     [HttpGet("tasks")] public async Task<IActionResult> Tasks(CancellationToken ct) => Ok(await _db.VolunteerTasks.AsNoTracking().OrderByDescending(t => t.CreatedAt).Select(t => new { t.Id, t.Title, t.Description, t.RequiredSkills, t.RequestId, t.Lat, t.Lng, t.VolunteerId, t.Status, t.CreatedAt, VolunteerName = _db.VolunteerProfiles.Where(v => v.Id == t.VolunteerId).Select(v => v.User!.FullName).FirstOrDefault() }).ToListAsync(ct));

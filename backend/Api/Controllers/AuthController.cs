@@ -7,6 +7,8 @@ namespace CrisisPlatform.Api.Api.Controllers;
 
 public record RegisterDto(string Email, string Password, string FullName, string Role = "citizen", string? Phone = null, string PreferredLanguage = "en", string? Skills = null);
 public record LoginDto(string Email, string Password);
+public record GoogleLoginDto(string Email, string FullName, string? Picture = null, double? Lat = null, double? Lng = null);
+public record UpdateLocationDto(double Lat, double Lng);
 
 [Route("api/auth")]
 [EnableRateLimiting("auth")]
@@ -23,6 +25,26 @@ public class AuthController : ApiControllerBase
     [HttpPost("login"), AllowAnonymous]
     public async Task<IActionResult> Login(LoginDto d, CancellationToken ct) { var (u, t) = await _auth.LoginAsync(d.Email, d.Password, HttpContext.Connection.RemoteIpAddress?.ToString(), ct); return Ok(new { user = u, token = t }); }
 
+    /// <summary>Google OAuth citizen sync / login — creates or retrieves citizen and returns JWT token.</summary>
+    [HttpPost("google-login"), AllowAnonymous]
+    public async Task<IActionResult> GoogleLogin(GoogleLoginDto d, CancellationToken ct)
+    {
+        var (u, t) = await _auth.GoogleLoginAsync(d.Email, d.FullName, d.Picture, d.Lat, d.Lng, ct);
+        return Ok(new { user = u, token = t });
+    }
+
     [HttpGet("me"), Authorize]
     public IActionResult MeInfo() => Ok(Me);
+
+    /// <summary>Update real-time coordinates for staff / volunteers / citizens (authenticated or guest).</summary>
+    [HttpPost("location"), AllowAnonymous]
+    public async Task<IActionResult> UpdateLocation(UpdateLocationDto d, CancellationToken ct)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            await _auth.UpdateLocationAsync(Me.Id, d.Lat, d.Lng, ct);
+            return Ok(new { success = true, lat = d.Lat, lng = d.Lng, authenticated = true });
+        }
+        return Ok(new { success = true, lat = d.Lat, lng = d.Lng, authenticated = false });
+    }
 }

@@ -17,7 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ---------------------------------------------------------------- Persistence (SQL Server)
 builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+    o.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") ?? builder.Configuration.GetConnectionString("Default")));
 
 // ---------------------------------------------------------------- Repository / Unit of Work
 builder.Services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
