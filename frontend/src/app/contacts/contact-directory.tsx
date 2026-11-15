@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export interface EmergencyContact {
@@ -12,7 +13,7 @@ export interface EmergencyContact {
   badge: string;
   badgeStyle: string;
   accentColor: string;
-  logo: React.ReactNode;
+  logo: string | React.ReactNode;
 }
 
 const EMERGENCY_NUMBERS: EmergencyContact[] = [
@@ -26,18 +27,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "Free 24/7 Islandwide",
     badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
     accentColor: "#047857",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="1990 Suwa Seriya Emblem">
-        <rect width="52" height="52" rx="14" fill="#ecfdf5" stroke="#a7f3d0" strokeWidth="1.2" />
-        <circle cx="26" cy="26" r="19" fill="#047857" />
-        <rect x="23.5" y="12" width="5" height="28" rx="2" fill="#ffffff" />
-        <rect x="12" y="23.5" width="28" height="5" rx="2" fill="#ffffff" />
-        <rect x="14.5" y="15" width="5" height="22" rx="2" transform="rotate(45 26 26)" fill="#ffffff" />
-        <rect x="14.5" y="15" width="5" height="22" rx="2" transform="rotate(-45 26 26)" fill="#ffffff" />
-        <circle cx="26" cy="26" r="6" fill="#047857" />
-        <path d="M26 18v16M23.5 20c1.5-1.5 3.5-1.5 5 0s0 3.5-2.5 4.5 1.5 3.5 2.5 4.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
+    logo: "/images/partners/suwa-seriya-badge.jpg",
   },
   {
     number: "119",
@@ -49,15 +39,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "Toll-Free 24/7",
     badgeStyle: "bg-blue-50 text-blue-700 border-blue-200",
     accentColor: "#1e3a8a",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="Sri Lanka Police Emblem">
-        <rect width="52" height="52" rx="14" fill="#eff6ff" stroke="#bfdbfe" strokeWidth="1.2" />
-        <path d="M26 9L41 14.5V26C41 35.5 34.5 42 26 45C17.5 42 11 35.5 11 26V14.5L26 9Z" fill="#1e3a8a" stroke="#d97706" strokeWidth="1.8" />
-        <polygon points="26,15.5 27.5,19.5 31.5,19.5 28.2,22 29.5,26 26,23.5 22.5,26 23.8,22 20.5,19.5 24.5,19.5" fill="#fbbf24" />
-        <path d="M20 28.5h12M26 26v9M18 33h4M30 33h4" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M20 28.5l-2 4.5M32 28.5l2 4.5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    ),
+    logo: "/images/partners/police-119.png",
   },
   {
     number: "117",
@@ -69,16 +51,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "Official DMC Hotline",
     badgeStyle: "bg-rose-50 text-rose-700 border-rose-200",
     accentColor: "#881337",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="Disaster Management Centre Emblem">
-        <rect width="52" height="52" rx="14" fill="#fff1f2" stroke="#fecdd3" strokeWidth="1.2" />
-        <path d="M26 9L41 15V26.5C41 35.5 34.5 42 26 45C17.5 42 11 35.5 11 26.5V15L26 9Z" fill="#881337" stroke="#fbbf24" strokeWidth="1.8" />
-        <circle cx="26" cy="27" r="11" stroke="#fbbf24" strokeWidth="1.5" strokeDasharray="3 2" fill="none" />
-        <circle cx="26" cy="27" r="7" stroke="#ffffff" strokeWidth="1.5" fill="none" />
-        <circle cx="26" cy="27" r="3" fill="#f43f5e" />
-        <path d="M26 18.5v8.5l5.5 4" stroke="#fbbf24" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
+    logo: "/images/sl-dms-logo.jpg",
   },
   {
     number: "110",
@@ -90,15 +63,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "24/7 Urban Rescue",
     badgeStyle: "bg-amber-50 text-amber-800 border-amber-200",
     accentColor: "#dc2626",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="Fire & Rescue Emblem">
-        <rect width="52" height="52" rx="14" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
-        <path d="M22 10h8l2.5 6.5 6.5-2 3 5.5-4.5 5 5 3.5-2 7-6.5-1.5-1.5 6.5h-8l-1.5-6.5-6.5 1.5-2-7 5-3.5-4.5-5 3-5.5 6.5 2L22 10Z" fill="#dc2626" stroke="#b91c1c" strokeWidth="1.2" />
-        <circle cx="26" cy="26" r="10" fill="#ffffff" />
-        <path d="M26 18.5c2.5 2.5 3.5 5 1.5 7.5 2.5-1.5 3.5-3.5 2.5-6 3.5 3.5 3.5 8.5 0 11-3.5 2.5-7 0-7-3.5 0-3.5 2.5-6 3-9Z" fill="#ea580c" />
-        <circle cx="26" cy="28.5" r="2.5" fill="#fbbf24" />
-      </svg>
-    ),
+    logo: "/images/sl-fire-110.jpg",
   },
   {
     number: "1989",
@@ -110,14 +75,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "Humanitarian Relief",
     badgeStyle: "bg-red-50 text-red-700 border-red-200",
     accentColor: "#b91c1c",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="Sri Lanka Red Cross Society Emblem">
-        <rect width="52" height="52" rx="14" fill="#fef2f2" stroke="#fecaca" strokeWidth="1.2" />
-        <circle cx="26" cy="26" r="18" fill="#ffffff" stroke="#dc2626" strokeWidth="2.5" />
-        <rect x="22.5" y="14" width="7" height="24" rx="1.5" fill="#dc2626" />
-        <rect x="14" y="22.5" width="24" height="7" rx="1.5" fill="#dc2626" />
-      </svg>
-    ),
+    logo: "/images/partners/red-cross.png",
   },
   {
     number: "011 258 8946",
@@ -129,16 +87,7 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
     badge: "Geotechnical Science",
     badgeStyle: "bg-teal-50 text-teal-700 border-teal-200",
     accentColor: "#0f766e",
-    logo: (
-      <svg viewBox="0 0 52 52" className="h-full w-full" fill="none" aria-label="NBRO Landslide Safety Emblem">
-        <rect width="52" height="52" rx="14" fill="#f0fdfa" stroke="#99f6e4" strokeWidth="1.2" />
-        <circle cx="26" cy="26" r="19" fill="#0f766e" />
-        <path d="M13 36L23 20L31 30L36 23L41 36H13Z" fill="#2dd4bf" />
-        <circle cx="23" cy="19" r="3" fill="#fde047" />
-        <path d="M23 15.5V13M20 17l-2.5-2.5M26 17l2.5-2.5" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M15 33h22" stroke="#042f2e" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
+    logo: "/images/partners/nbro.png",
   },
 ];
 
@@ -149,7 +98,7 @@ interface SecondaryHelpline {
   purpose: string;
   accentColor: string;
   badgeStyle: string;
-  icon: React.ReactNode;
+  icon: string | React.ReactNode;
 }
 
 const SECONDARY_HELPLINES: SecondaryHelpline[] = [
@@ -160,14 +109,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "Offshore fishermen distress, naval SAR sorties, marine oil spills & capsized vessel towage.",
     accentColor: "#0284c7",
     badgeStyle: "bg-sky-50 text-sky-700 border-sky-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="Coast Guard Icon">
-        <rect width="40" height="40" rx="10" fill="#f0f9ff" />
-        <circle cx="20" cy="20" r="13" stroke="#0284c7" strokeWidth="2.5" />
-        <circle cx="20" cy="20" r="6" fill="#0284c7" />
-        <path d="M20 7v4M20 29v4M7 20h4M29 20h4" stroke="#0284c7" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: "/images/partners/navy-crest.png",
   },
   {
     name: "Department of Meteorology (Severe Weather)",
@@ -176,13 +118,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "24/7 Doppler radar bulletins, severe thunderstorm warnings, and deep atmospheric depression tracks.",
     accentColor: "#2563eb",
     badgeStyle: "bg-blue-50 text-blue-700 border-blue-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="Meteorology Icon">
-        <rect width="40" height="40" rx="10" fill="#eff6ff" />
-        <path d="M14 24a7 7 0 1 1 12.5-4.5 4.5 4.5 0 0 1 2.5 8H14Z" fill="#3b82f6" />
-        <path d="M16 26l-2 5M21 26l-2 5M26 26l-2 5" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: "/images/partners/met-dept.png",
   },
   {
     name: "Irrigation Department Flood Telemetry",
@@ -191,14 +127,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "Real-time automated river stage gauges, reservoir sluice gate spilling alerts & catchment telemetry.",
     accentColor: "#0891b2",
     badgeStyle: "bg-cyan-50 text-cyan-700 border-cyan-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="Irrigation Icon">
-        <rect width="40" height="40" rx="10" fill="#ecfeff" />
-        <path d="M9 19c3-2 6-2 9 0s6 2 9 0 6-2 9 0" stroke="#0891b2" strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M9 25c3-2 6-2 9 0s6 2 9 0 6-2 9 0" stroke="#06b6d4" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="20" cy="12" r="3.5" fill="#0891b2" />
-      </svg>
-    ),
+    icon: "/images/partners/irrigation.png",
   },
   {
     name: "Ceylon Electricity Board (CEB) Emergency",
@@ -207,12 +136,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "Fallen power lines, high-voltage transformer fires, and emergency sector power cutoffs in flooded zones.",
     accentColor: "#d97706",
     badgeStyle: "bg-amber-50 text-amber-800 border-amber-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="CEB Icon">
-        <rect width="40" height="40" rx="10" fill="#fffbeb" />
-        <path d="M22 7L12 20h8l-2 12 11-14h-8l3-11Z" fill="#d97706" />
-      </svg>
-    ),
+    icon: "/images/partners/ceb.png",
   },
   {
     name: "National Water Supply & Drainage Board",
@@ -221,13 +145,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "Emergency drinking water bowser distribution to evacuation centers and flood mainline repairs.",
     accentColor: "#4f46e5",
     badgeStyle: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="Water Board Icon">
-        <rect width="40" height="40" rx="10" fill="#eef2ff" />
-        <path d="M20 8c-4 5.5-8 10.5-8 15a8 8 0 0 0 16 0c0-4.5-4-9.5-8-15Z" fill="#4f46e5" />
-        <circle cx="17.5" cy="23.5" r="1.5" fill="#ffffff" opacity="0.8" />
-      </svg>
-    ),
+    icon: "/images/partners/water-board.png",
   },
   {
     name: "Ministry of Health Disaster Management Cell",
@@ -236,13 +154,7 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
     purpose: "Hospital emergency surge capacity, anti-venom supply distribution & waterborne disease surveillance.",
     accentColor: "#e11d48",
     badgeStyle: "bg-rose-50 text-rose-700 border-rose-200",
-    icon: (
-      <svg viewBox="0 0 40 40" className="h-full w-full" fill="none" aria-label="Health Icon">
-        <rect width="40" height="40" rx="10" fill="#fff1f2" />
-        <rect x="17" y="10" width="6" height="20" rx="2" fill="#e11d48" />
-        <rect x="10" y="17" width="20" height="6" rx="2" fill="#e11d48" />
-      </svg>
-    ),
+    icon: "/images/partners/health-ministry.svg",
   },
 ];
 
@@ -326,65 +238,149 @@ export default function ContactDirectory() {
 
         {/* ── FAST EMERGENCY SEARCH & CATEGORY FILTER TOOLBAR ── */}
         <section>
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs flex flex-col gap-3.5">
+            {/* Top Row: Executive Search Input + Live Counter Badge */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               {/* Search Box */}
               <div className="relative flex-1">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
-                  🔍
-                </span>
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  </svg>
+                </div>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Quick search hotlines (e.g. 119, Ambulance, Police, Fire, Flood, Coast Guard)..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c42] focus:bg-white focus:outline-hidden transition"
+                  placeholder="Search emergency agencies, hotlines (e.g. 119, 1990, 117), or services..."
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2.5 pl-10 pr-9 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c42] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#ff8c42]/20 transition-all"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-700 transition cursor-pointer"
                     title="Clear search"
                   >
-                    ✕
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 )}
               </div>
 
-              {/* Status Indicator */}
-              <span className="text-xs text-slate-400 font-semibold shrink-0 sm:pr-1">
-                Showing <strong className="text-slate-700">{filteredPrimary.length}</strong> core agencies
-              </span>
+              {/* Status Indicator Pill */}
+              <div className="flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600 shrink-0 select-none">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  </span>
+                  <span>
+                    Showing <strong className="text-slate-900 font-bold">{filteredPrimary.length}</strong> of 6 Hotlines
+                  </span>
+                </div>
+                {filteredPrimary.length < 6 && (
+                  <span className="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 sm:hidden">
+                    Filtered
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Category Chips */}
-            <div className="pt-2.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
-                Filter:
-              </span>
-              {[
-                { id: "All", label: "All Helplines" },
-                { id: "Medical", label: "🚑 Medical (1990)" },
-                { id: "Police", label: "🚨 Police (119)" },
-                { id: "Disaster", label: "🌊 Disaster & Warning (117)" },
-                { id: "Fire", label: "🚒 Fire & Rescue (110)" },
-                { id: "Humanitarian", label: "🏥 Red Cross (1989)" },
-              ].map((cat) => {
-                const active = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${active
-                      ? "text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+            {/* Bottom Row: Category Chips with Clean Vector Icons */}
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1 select-none">
+                  Filter:
+                </span>
+                {[
+                  {
+                    id: "All",
+                    label: "All Helplines",
+                    badge: "6",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "Medical",
+                    label: "Medical Care",
+                    badge: "1990",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "Police",
+                    label: "Police & Public Order",
+                    badge: "119",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "Disaster",
+                    label: "Disaster & Warning",
+                    badge: "117",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "Fire",
+                    label: "Fire & Rescue",
+                    badge: "110",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    id: "Humanitarian",
+                    label: "Red Cross & Aid",
+                    badge: "1989",
+                    icon: (
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                      </svg>
+                    ),
+                  },
+                ].map((cat) => {
+                  const active = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        active
+                          ? "bg-[#ff8c42] text-white shadow-2xs shadow-orange-500/20"
+                          : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
                       }`}
-                    style={{ backgroundColor: active ? "#ff8c42" : undefined }}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+                    >
+                      <span className={active ? "text-white" : "text-slate-400"}>{cat.icon}</span>
+                      <span>{cat.label}</span>
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md font-semibold ${
+                          active
+                            ? "bg-black/15 text-white"
+                            : "bg-white text-slate-500 border border-slate-200/60"
+                        }`}
+                      >
+                        {cat.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
               {(searchQuery || selectedCategory !== "All") && (
                 <button
@@ -392,8 +388,11 @@ export default function ContactDirectory() {
                     setSearchQuery("");
                     setSelectedCategory("All");
                   }}
-                  className="ml-auto text-xs text-[#ff8c42] hover:underline font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs text-[#ff8c42] hover:text-[#e07530] font-bold cursor-pointer transition sm:ml-auto"
                 >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                  </svg>
                   Reset Filters
                 </button>
               )}
@@ -404,16 +403,20 @@ export default function ContactDirectory() {
         {/* ── PRIMARY EMERGENCY DIRECTORY (6 CARDS WITH PROFESSIONAL EMBLEMS) ── */}
         <section>
           {filteredPrimary.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
-              <span className="text-4xl">🔎</span>
-              <h3 className="text-base font-bold text-slate-800 mt-2">No Matching Helplines Found</h3>
-              <p className="text-xs text-slate-500 mt-1">Try adjusting your keyword or reset filters.</p>
+            <div className="text-center py-12 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col items-center">
+              <div className="mx-auto w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#ff8c42] mb-3">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              </div>
+              <h3 className="text-base font-bold text-slate-800">No Matching Helplines Found</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm">Try adjusting your keyword or search for standard numbers like 119, 1990, 117, or 110.</p>
               <button
                 onClick={() => {
                   setSearchQuery("");
                   setSelectedCategory("All");
                 }}
-                className="mt-3.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs cursor-pointer"
+                className="mt-4 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs cursor-pointer hover:opacity-95 transition"
                 style={{ backgroundColor: "#ff8c42" }}
               >
                 Reset Filters
@@ -427,10 +430,21 @@ export default function ContactDirectory() {
                   className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col justify-between overflow-hidden"
                 >
                   <div>
-                    {/* Top Bar: Official Vector Logo & Status Badge */}
+                    {/* Top Bar: Official Partner Logo & Status Badge */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="h-13 w-13 shrink-0 rounded-2xl overflow-hidden shadow-2xs group-hover:scale-105 transition-transform duration-300">
-                        {item.logo}
+                      <div className="relative h-14 w-14 shrink-0 rounded-2xl overflow-hidden shadow-2xs border border-slate-200/80 p-2 bg-white flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                        {typeof item.logo === "string" ? (
+                          <Image
+                            src={item.logo}
+                            alt={item.name}
+                            width={52}
+                            height={52}
+                            className="h-full w-full object-contain"
+                            unoptimized
+                          />
+                        ) : (
+                          item.logo
+                        )}
                       </div>
 
                       <span className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider border ${item.badgeStyle}`}>
@@ -466,10 +480,24 @@ export default function ContactDirectory() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleCopy(item.number)}
-                        className="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition cursor-pointer"
                         title="Copy phone number to clipboard"
                       >
-                        {copiedNumber === item.number ? "Copied! ✓" : "📋 Copy"}
+                        {copiedNumber === item.number ? (
+                          <>
+                            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            <span className="text-emerald-700 font-extrabold">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                            </svg>
+                            <span>Copy</span>
+                          </>
+                        )}
                       </button>
 
                       <a
@@ -478,7 +506,9 @@ export default function ContactDirectory() {
                         style={{ backgroundColor: item.accentColor }}
                         title={`Call ${item.name} directly`}
                       >
-                        <span>📞</span>
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                        </svg>
                         <span>Call</span>
                       </a>
                     </div>
@@ -516,8 +546,19 @@ export default function ContactDirectory() {
                   className="group p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-slate-300 hover:shadow-xs transition-all flex flex-col justify-between gap-3.5"
                 >
                   <div className="flex items-start gap-3.5">
-                    <div className="h-11 w-11 shrink-0 rounded-xl overflow-hidden shadow-2xs border border-slate-200/70 p-1.5 bg-white group-hover:scale-105 transition-transform">
-                      {line.icon}
+                    <div className="relative h-11 w-11 shrink-0 rounded-xl overflow-hidden shadow-2xs border border-slate-200/70 p-1 bg-white flex items-center justify-center group-hover:scale-105 transition-transform">
+                      {typeof line.icon === "string" ? (
+                        <Image
+                          src={line.icon}
+                          alt={line.name}
+                          width={40}
+                          height={40}
+                          className="h-full w-full object-contain"
+                          unoptimized
+                        />
+                      ) : (
+                        line.icon
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -549,10 +590,24 @@ export default function ContactDirectory() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleCopy(line.number)}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition cursor-pointer"
                         title="Copy phone number"
                       >
-                        {copiedNumber === line.number ? "Copied! ✓" : "📋 Copy"}
+                        {copiedNumber === line.number ? (
+                          <>
+                            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            <span className="text-emerald-700 font-extrabold">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                            </svg>
+                            <span>Copy</span>
+                          </>
+                        )}
                       </button>
 
                       <a
@@ -561,7 +616,10 @@ export default function ContactDirectory() {
                         style={{ backgroundColor: line.accentColor }}
                         title={`Call ${line.name}`}
                       >
-                        <span>📞 Call</span>
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                        </svg>
+                        <span>Call</span>
                       </a>
                     </div>
                   </div>
@@ -589,16 +647,23 @@ export default function ContactDirectory() {
             <div className="flex items-center gap-3 shrink-0">
               <Link
                 href="/inquiries"
-                className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95 cursor-pointer"
                 style={{ backgroundColor: "#ff8c42" }}
               >
-                🚨 Submit Digital SOS ↗
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                </svg>
+                <span>Submit Digital SOS</span>
+                <span>↗</span>
               </Link>
               <a
                 href="tel:117"
-                className="rounded-xl px-4 py-2.5 text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition"
               >
-                📞 DMC Line: 117
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                </svg>
+                <span>DMC Line: 117</span>
               </a>
             </div>
           </div>
@@ -608,22 +673,26 @@ export default function ContactDirectory() {
         <section>
           <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 sm:p-7 shadow-2xs">
             <div className="flex items-start gap-3.5">
-              <span className="text-2xl shrink-0">⚠️</span>
+              <div className="w-9 h-9 rounded-xl bg-amber-100/90 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+              </div>
               <div>
                 <h4 className="text-sm sm:text-base font-bold text-amber-950">
                   Emergency Calling Protocol in Disaster Zones
                 </h4>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-3 text-xs text-amber-900 leading-relaxed font-medium">
                   <li className="bg-white/80 p-3 rounded-xl border border-amber-200/80">
-                    <strong className="block text-amber-950 font-bold mb-1">📍 Exact Location First:</strong>
+                    <strong className="block text-amber-950 font-bold mb-1">Exact Location First:</strong>
                     State your District, Divisional Secretariat, nearest landmark, and Grama Niladhari division immediately.
                   </li>
                   <li className="bg-white/80 p-3 rounded-xl border border-amber-200/80">
-                    <strong className="block text-amber-950 font-bold mb-1">🩺 Critical Triage Details:</strong>
+                    <strong className="block text-amber-950 font-bold mb-1">Critical Triage Details:</strong>
                     Inform 1990 if there are injured citizens, pregnant mothers, infants, or elderly persons trapped.
                   </li>
                   <li className="bg-white/80 p-3 rounded-xl border border-amber-200/80">
-                    <strong className="block text-amber-950 font-bold mb-1">🔋 Conserve Mobile Power:</strong>
+                    <strong className="block text-amber-950 font-bold mb-1">Conserve Mobile Power:</strong>
                     Keep emergency calls brief. Keep your phone dry in a waterproof plastic pouch and preserve battery.
                   </li>
                 </ul>
