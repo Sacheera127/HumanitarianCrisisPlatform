@@ -263,7 +263,7 @@ export default function PartnerLogoSlider() {
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
             <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-              National Disaster Response & Relief Partners · ශ්‍රී ලංකා ආපදා සහන සහයෝගිතා ජාලය
+              National Disaster Response & Relief Partners
             </span>
           </div>
           <Link
