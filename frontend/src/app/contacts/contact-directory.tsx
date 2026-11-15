@@ -6,7 +6,6 @@ import Link from "next/link";
 export interface EmergencyContact {
   number: string;
   name: string;
-  sinhalaName: string;
   category: "Medical" | "Police" | "Disaster" | "Fire" | "Humanitarian";
   categoryLabel: string;
   description: string;
@@ -20,7 +19,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "1990",
     name: "Suwa Seriya Pre-Hospital Ambulance",
-    sinhalaName: "සුවසැරිය ගිලන්රථ හා හදිසි ප්‍රතිකාර සේවය",
     category: "Medical",
     categoryLabel: "Medical Emergencies & Trauma Care",
     description:
@@ -44,7 +42,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "119",
     name: "Sri Lanka Police Emergency Call Centre",
-    sinhalaName: "ශ්‍රී ලංකා පොලිස් හදිසි මෙහෙයුම් මධ්‍යස්ථානය",
     category: "Police",
     categoryLabel: "Police Dispatch & Tactical Flood Rescue",
     description:
@@ -65,7 +62,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "117",
     name: "Disaster Management Centre (DMC)",
-    sinhalaName: "ජාතික ආපදා කළමනාකරණ මධ්‍යස්ථානය",
     category: "Disaster",
     categoryLabel: "National Early Warning & Radar",
     description:
@@ -87,7 +83,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "110",
     name: "Fire & Rescue Service Department",
-    sinhalaName: "ගිනි නිවන හා හදිසි මුදාගැනීමේ සේවය",
     category: "Fire",
     categoryLabel: "Fire Extinction & Rescue",
     description:
@@ -108,7 +103,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "1989",
     name: "Sri Lanka Red Cross Society (SLRCS)",
-    sinhalaName: "ශ්‍රී ලංකා රතු කුරුස සමාජය",
     category: "Humanitarian",
     categoryLabel: "Humanitarian Relief & First Aid",
     description:
@@ -128,7 +122,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
   {
     number: "011 258 8946",
     name: "NBRO Landslide Early Warning Unit",
-    sinhalaName: "ජාතික ගොඩනැගිලි පර්යේෂණ සංවිධානය (NBRO)",
     category: "Disaster",
     categoryLabel: "Geotechnical Science & Slope Hazards",
     description:
@@ -151,7 +144,6 @@ const EMERGENCY_NUMBERS: EmergencyContact[] = [
 
 interface SecondaryHelpline {
   name: string;
-  sinhalaName: string;
   number: string;
   category: string;
   purpose: string;
@@ -163,7 +155,6 @@ interface SecondaryHelpline {
 const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   {
     name: "Sri Lanka Coast Guard Maritime Rescue",
-    sinhalaName: "ශ්‍රී ලංකා වෙරළාරක්ෂක බළකාය (මුහුදු ගලවාගැනීම්)",
     number: "011 244 5368",
     category: "Marine & Off-Shore Distress",
     purpose: "Offshore fishermen distress, naval SAR sorties, marine oil spills & capsized vessel towage.",
@@ -180,7 +171,6 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   },
   {
     name: "Department of Meteorology (Severe Weather)",
-    sinhalaName: "කාලගුණ විද්‍යා දෙපාර්තමේන්තුව (අධික වැසි හා සුළිසුළං)",
     number: "011 269 4104",
     category: "Cyclone & Severe Weather Desk",
     purpose: "24/7 Doppler radar bulletins, severe thunderstorm warnings, and deep atmospheric depression tracks.",
@@ -196,7 +186,6 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   },
   {
     name: "Irrigation Department Flood Telemetry",
-    sinhalaName: "වාරිමාර්ග දෙපාර්තමේන්තු ගංවතුර පාලන ඒකකය",
     number: "011 258 4984",
     category: "River Basin Monitoring Desk",
     purpose: "Real-time automated river stage gauges, reservoir sluice gate spilling alerts & catchment telemetry.",
@@ -213,7 +202,6 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   },
   {
     name: "Ceylon Electricity Board (CEB) Emergency",
-    sinhalaName: "ලංකා විදුලිබල මණ්ඩලය (විදුලි ආපදා සහ විසන්ධිවීම්)",
     number: "1987",
     category: "High-Voltage Hazards & Grid Safety",
     purpose: "Fallen power lines, high-voltage transformer fires, and emergency sector power cutoffs in flooded zones.",
@@ -228,7 +216,6 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   },
   {
     name: "National Water Supply & Drainage Board",
-    sinhalaName: "ජාතික ජලසම්පාදන හා ජලාපවහන මණ්ඩලය",
     number: "1939",
     category: "Safe Drinking Water Supply",
     purpose: "Emergency drinking water bowser distribution to evacuation centers and flood mainline repairs.",
@@ -244,7 +231,6 @@ const SECONDARY_HELPLINES: SecondaryHelpline[] = [
   },
   {
     name: "Ministry of Health Disaster Management Cell",
-    sinhalaName: "සෞඛ්‍ය අමාත්‍යාංශ හදිසි ආපදා මෙහෙයුම් අංශය",
     number: "011 267 8598",
     category: "Hospital Surge & Epidemic Control",
     purpose: "Hospital emergency surge capacity, anti-venom supply distribution & waterborne disease surveillance.",
@@ -281,7 +267,6 @@ export default function ContactDirectory() {
       const matchesSearch =
         q === "" ||
         item.name.toLowerCase().includes(q) ||
-        item.sinhalaName.toLowerCase().includes(q) ||
         item.number.includes(q) ||
         item.description.toLowerCase().includes(q) ||
         item.categoryLabel.toLowerCase().includes(q);
@@ -295,7 +280,6 @@ export default function ContactDirectory() {
     return SECONDARY_HELPLINES.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
-        item.sinhalaName.toLowerCase().includes(q) ||
         item.number.includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.purpose.toLowerCase().includes(q)
@@ -462,9 +446,6 @@ export default function ContactDirectory() {
                       <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-rose-600 transition-colors leading-snug mt-0.5">
                         {item.name}
                       </h3>
-                      <p className="text-xs font-semibold text-slate-500 mt-0.5 line-clamp-1">
-                        {item.sinhalaName}
-                      </p>
                       <p className="mt-2.5 text-xs text-slate-600 leading-relaxed font-normal">
                         {item.description}
                       </p>
@@ -520,7 +501,7 @@ export default function ContactDirectory() {
                   </h3>
                 </div>
                 <p className="text-xs text-slate-500">
-                  විශේෂිත සමුද්‍රීය, කාලගුණ, වාරිමාර්ග, විදුලි බල සහ සෞඛ්‍ය හදිසි ආපදා අංශ.
+                  Specialized maritime, meteorological, irrigation, electrical grid, and health disaster desks.
                 </p>
               </div>
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-lg shrink-0">
@@ -549,10 +530,6 @@ export default function ContactDirectory() {
                       <h4 className="text-sm font-bold text-slate-900 leading-snug">
                         {line.name}
                       </h4>
-
-                      <p className="text-xs font-semibold text-slate-500 mt-0.5">
-                        {line.sinhalaName}
-                      </p>
 
                       <p className="text-xs text-slate-600 mt-1.5 leading-relaxed font-normal">
                         {line.purpose}
@@ -605,7 +582,7 @@ export default function ContactDirectory() {
                 Phone Lines Busy or No Cellular Voice Signal?
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-2xl">
-                දුරකථන ජාල තදබදයක් ඇත්නම්, ඔබ සිටින GPS පිහිටීම සහ ඡායාරූප සහිතව ඩිජිටල් හදිසි සහන ඉල්ලීමක් (Digital SOS Dispatch) ක්ෂණිකව පද්ධතියට ඇතුළත් කරන්න.
+                If phone lines are congested or unreachable, submit an instant digital SOS dispatch with your live GPS location and situation photos directly into the system.
               </p>
             </div>
 
@@ -634,7 +611,7 @@ export default function ContactDirectory() {
               <span className="text-2xl shrink-0">⚠️</span>
               <div>
                 <h4 className="text-sm sm:text-base font-bold text-amber-950">
-                  Emergency Calling Protocol in Disaster Zones (හදිසි ඇමතුමකදී වැදගත් උපදෙස්)
+                  Emergency Calling Protocol in Disaster Zones
                 </h4>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-3 text-xs text-amber-900 leading-relaxed font-medium">
                   <li className="bg-white/80 p-3 rounded-xl border border-amber-200/80">
