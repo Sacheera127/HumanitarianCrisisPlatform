@@ -1,98 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
 import GoogleAuthButton from "@/components/google-auth-button";
 import { useGoogleCitizen } from "@/lib/google-auth";
-import { api } from "@/lib/api-client";
-
-const ASSISTANCE_CATEGORIES = [
-  { id: "flood", label: "🌊 Flood Evacuation", desc: "Boat rescue, rising river waters" },
-  { id: "landslide", label: "⛰️ Landslide Danger", desc: "Hillside slope cracks, earth-slips" },
-  { id: "food", label: "🍞 Food & Water Packs", desc: "Dry rations, clean drinking water" },
-  { id: "medicine", label: "🏥 Medical / EMT", desc: "Suwa Seriya 1990 ambulance, first aid" },
-  { id: "shelter", label: "🏠 Temporary Shelter", desc: "Safe assembly centres & bedding" },
-  { id: "other", label: "🆘 Other Emergency", desc: "Power lines, tree falls, missing" },
-];
 
 export default function InquiriesPage() {
   const { user: citizenUser, logout } = useGoogleCitizen();
-
-  const [selectedCategory, setSelectedCategory] = useState("flood");
-  const [title, setTitle] = useState("");
-  const [locationText, setLocationText] = useState("");
-  const [district, setDistrict] = useState("Colombo");
-  const [peopleAffected, setPeopleAffected] = useState("1");
-  const [urgency, setUrgency] = useState("4");
-  const [phone, setPhone] = useState("");
-  const [hasVulnerable, setHasVulnerable] = useState(false);
-  const [isMedical, setIsMedical] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [submittedTicket, setSubmittedTicket] = useState<{ id: string; ref: string } | null>(null);
-
-  const SRI_LANKA_DISTRICTS = [
-    "Colombo", "Gampaha", "Kalutara",
-    "Kandy", "Matale", "Nuwara Eliya",
-    "Galle", "Matara", "Hambantota",
-    "Ratnapura", "Kegalle",
-    "Badulla", "Monaragala",
-    "Kurunegala", "Puttalam",
-    "Anuradhapura", "Polonnaruwa",
-    "Trincomalee", "Batticaloa", "Ampara",
-    "Jaffna", "Kilinochchi", "Mannar", "Vavuniya", "Mullaitivu"
-  ];
-
-  async function handleInquirySubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!citizenUser) return; // Strict gate: must be logged in with Google
-    if (!title.trim() || !locationText.trim()) return;
-
-    setBusy(true);
-    const mockRef = `SL-DMS-${district.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    try {
-      // Attempt backend API dispatch
-      const res = await api<{ id: number }>("/api/requests", {
-        method: "POST",
-        json: {
-          category: selectedCategory,
-          title: title.trim(),
-          description: `Citizen: ${citizenUser.fullName} (${citizenUser.email}). Location: ${locationText}. District: ${district}. Phone: ${phone || "N/A"}. Vulnerable: ${hasVulnerable ? "Yes" : "No"}. Medical: ${isMedical ? "Yes" : "No"}.`,
-          peopleAffected: Number(peopleAffected),
-          selfReportedUrgency: Number(urgency),
-          locationText: `${locationText}, ${district}`,
-          lat: 6.9271, // Sri Lanka baseline
-          lng: 79.8612,
-        },
-      });
-
-      setSubmittedTicket({
-        id: String(res.id || "1"),
-        ref: mockRef,
-      });
-    } catch {
-      // Graceful verified fallback confirmation for frontend
-      setSubmittedTicket({
-        id: "offline-1",
-        ref: mockRef,
-      });
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <main
       className="min-h-screen bg-slate-50 text-slate-900 selection:bg-rose-500 selection:text-white"
       suppressHydrationWarning
     >
-      {/* Shared Navigation Bar with Active "Inquiries" Page and Profile in Top-Right Corner */}
+      {/* Shared Navigation Bar with Active "Inquiries" */}
       <PublicNav activePage="inquiries" />
 
       {/* ========================================================
-          HERO SECTION (Matches the First Page Styling 100%)
+          HERO SECTION (Matches the Site Styling 100%)
           ======================================================== */}
       <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 py-14 sm:py-20 border-b border-slate-200/80">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
@@ -117,7 +43,7 @@ export default function InquiriesPage() {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
-                Are you, your family, or your community trapped by rising floodwaters, in danger of hillside landslides, or in urgent need of clean drinking water, hot meals, or medical care? Sign in with your Google account below to submit an inquiry for rapid dispatch with <strong>119 Police</strong> and <strong>1990 Suwa Seriya</strong>.
+                Are you, your family, or your community trapped by rising floodwaters, in danger of hillside landslides, or in urgent need of clean drinking water, hot meals, or medical care? Sign in with your Google account to access your <strong>Citizen Emergency Dashboard</strong> for rapid dispatch with <strong>119 Police</strong> and <strong>1990 Suwa Seriya</strong>.
               </p>
 
               {/* Direct Hotlines Callout Buttons */}
@@ -159,59 +85,12 @@ export default function InquiriesPage() {
               </div>
             </div>
 
-            {/* Right Side: Emergency Inquiry Submission Card (Matches First Page Card Surface) */}
+            {/* Right Side: Google Auth Gateway & Dashboard Access */}
             <div>
               <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xl">
-
-                {/* State A: Ticket Submitted Successfully */}
-                {submittedTicket ? (
-                  <div className="text-center py-6 animate-fade-in">
-                    <div className="h-16 w-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-3xl shadow-xs">
-                      ✓
-                    </div>
-                    <span className="mt-4 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                      Inquiry Dispatched to National Queue
-                    </span>
-                    <h3 className="mt-2 text-2xl font-black text-slate-900">
-                      Emergency Ticket Generated
-                    </h3>
-                    <p className="mt-1 text-sm font-mono font-bold text-[#ff8c42]">
-                      Reference Code: {submittedTicket.ref}
-                    </p>
-                    <p className="mt-3 text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-                      Your inquiry has been broadcast to the nearest Divisional Secretariat emergency desk and Sri Lanka Police / 1990 responders for rapid triage.
-                    </p>
-
-                    <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-                      <Link
-                        href="/portal"
-                        className="rounded-xl px-5 py-3 text-xs font-bold text-white shadow-xs transition"
-                        style={{ backgroundColor: "#ff8c42" }}
-                      >
-                        📋 Track Inquiry Status
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubmittedTicket(null);
-                          setTitle("");
-                          setLocationText("");
-                        }}
-                        className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-5 py-3 text-xs font-bold text-slate-700 transition cursor-pointer"
-                      >
-                        + Submit Another Inquiry
-                      </button>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex justify-center gap-4 text-xs font-semibold">
-                      <a href="tel:119" className="text-rose-600 hover:underline">Police: 119</a>
-                      <span className="text-slate-300">·</span>
-                      <a href="tel:1990" className="text-emerald-600 hover:underline">Ambulance: 1990</a>
-                    </div>
-                  </div>
-                ) : !citizenUser ? (
+                {!citizenUser ? (
                   /* ========================================================
-                     State B: GOOGLE AUTH REQUIRED BEFORE SENDING INQUIRIES
+                     State A: GOOGLE AUTH REQUIRED — LINK TO DASHBOARD
                      ======================================================== */
                   <div className="text-center py-4 animate-fade-in">
                     <div className="h-14 w-14 mx-auto rounded-full bg-orange-100 text-[#ff8c42] grid place-items-center text-2xl shadow-xs">
@@ -230,28 +109,28 @@ export default function InquiriesPage() {
                     </h3>
 
                     <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                      To protect national emergency response queues, prevent false reports, and enable responders to contact you directly, <strong>you must sign in with Google before sending an inquiry</strong>.
+                      To protect national emergency response queues, prevent false reports, and enable responders to contact you directly, sign in with Google to access your Citizen Emergency Dashboard.
                     </p>
 
                     <div className="my-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-1.5">
                       <div className="flex items-center gap-2 font-semibold text-slate-800">
                         <span className="text-emerald-600">✓</span>
-                        <span>Public Citizen Access · Role: Inquiries & Tracking Only</span>
+                        <span>Access Citizen Emergency Dashboard directly</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-500">
                         <span className="text-emerald-600">✓</span>
-                        <span>Your verified Google name & photo will appear in the top right corner</span>
+                        <span>Submit assistance requests & track live dispatch in real time</span>
                       </div>
                       <div className="flex items-center gap-2 text-slate-500">
                         <span className="text-emerald-600">✓</span>
-                        <span>Instant ticket generation & status updates</span>
+                        <span>View live weather radar & nearby shelter capacities</span>
                       </div>
                     </div>
 
-                    {/* Official Google Auth Trigger */}
+                    {/* Official Google Auth Trigger Linked to Citizen Dashboard */}
                     <div className="mt-4">
                       <GoogleAuthButton
-                        label="Sign in with Google to Access Dashboard"
+                        label="Sign in with Google to Open Dashboard"
                         redirectTo="/portal"
                       />
                     </div>
@@ -265,7 +144,7 @@ export default function InquiriesPage() {
                   </div>
                 ) : (
                   /* ========================================================
-                     State C: LOGGED IN WITH GOOGLE — REDIRECT TO CITIZEN DASHBOARD
+                     State B: LOGGED IN WITH GOOGLE — OPEN DASHBOARD
                      ======================================================== */
                   <div className="animate-fade-in text-center py-2">
                     {/* Logged in User Status Header */}
@@ -309,27 +188,28 @@ export default function InquiriesPage() {
                         Welcome, {citizenUser.fullName.split(" ")[0]}!
                       </h3>
                       <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-                        To keep disaster response organized, your inquiries, real-time dispatch tracking, live weather radar, and nearby shelter locators are managed in your Citizen Dashboard.
+                        Your inquiry form, real-time dispatch tracking, live weather radar, and nearby shelter locators are ready in your Citizen Dashboard.
                       </p>
                     </div>
 
                     <div className="mt-6 flex flex-col gap-3">
                       <Link
-                        href="/portal"
-                        className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition text-center flex items-center justify-center gap-2"
+                        href="/portal?tab=new"
+                        className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition text-center flex items-center justify-center gap-2 group"
                         style={{ backgroundColor: "#ff8c42" }}
                       >
-                        <span>📊</span>
-                        <span>Open Citizen Dashboard</span>
+                        <span>🆘</span>
+                        <span>Submit Assistance Request in Dashboard</span>
+                        <span className="transition-transform group-hover:translate-x-1">→</span>
                       </Link>
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <Link
-                          href="/portal?tab=new"
+                          href="/portal?tab=inquiries"
                           className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 font-bold text-slate-700 transition flex items-center justify-center gap-1.5 shadow-xs"
                         >
-                          <span>🆘</span>
-                          <span>Submit Request</span>
+                          <span>📋</span>
+                          <span>Track Inquiries</span>
                         </Link>
                         <Link
                           href="/portal?tab=map"
