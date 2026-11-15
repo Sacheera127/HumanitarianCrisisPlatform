@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
 
 interface PublicNavProps {
-  activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts";
+  activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts" | "volunteer";
 }
 
 export default function PublicNav({ activePage = "home" }: PublicNavProps) {
@@ -32,6 +32,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },
     { href: "/news", label: "News", key: "news" },
+    { href: "/volunteers", label: "Volunteers", key: "volunteer" },
     { href: "/contacts", label: "Contacts", key: "contacts" },
   ];
 
