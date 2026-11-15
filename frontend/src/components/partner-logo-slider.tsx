@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface PartnerAgency {
   id: string;
@@ -13,52 +14,27 @@ interface PartnerAgency {
 
 const PARTNER_AGENCIES: PartnerAgency[] = [
   {
-    id: "red-cross",
-    name: "Sri Lanka Red Cross Society",
-    sinhalaName: "ශ්‍රී ලංකා රතු කුරුස සමාජය",
-    href: "/agencies",
-    logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Sri Lanka Red Cross Society">
-        <circle cx="24" cy="24" r="21" fill="#fff" stroke="#dc2626" strokeWidth="2.5" />
-        <rect x="20.5" y="10" width="7" height="28" rx="1.5" fill="#dc2626" />
-        <rect x="10" y="20.5" width="28" height="7" rx="1.5" fill="#dc2626" />
-        <text x="54" y="21" fill="#1e293b" fontSize="12" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="0.2">Sri Lanka</text>
-        <text x="54" y="36" fill="#dc2626" fontSize="13.5" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="0.5">RED CROSS</text>
-      </svg>
-    ),
-  },
-  {
-    id: "dmc",
-    name: "Disaster Management Centre (DMC)",
-    sinhalaName: "ආපදා කළමනාකරණ මධ්‍යස්ථානය",
-    href: "/agencies",
-    logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Disaster Management Centre">
-        <path d="M24 4L40 10V22C40 33 33 41 24 44C15 41 8 33 8 22V10L24 4Z" fill="#881337" stroke="#d97706" strokeWidth="2" />
-        <circle cx="24" cy="23" r="9" fill="#fff" />
-        <path d="M24 17V24L28 27" stroke="#881337" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="24" cy="23" r="2.5" fill="#d97706" />
-        <text x="54" y="21" fill="#881337" fontSize="15" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="1">DMC</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Disaster Management</text>
-      </svg>
-    ),
-  },
-  {
     id: "suwa-seriya",
     name: "1990 Suwa Seriya Ambulance",
     sinhalaName: "සුවසැරිය ගිලන්රථ සේවය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="1990 Suwa Seriya">
-        <circle cx="24" cy="24" r="21" fill="#047857" />
-        <rect x="21" y="9" width="6" height="30" rx="1.5" fill="#fff" />
-        <rect x="9" y="21" width="30" height="6" rx="1.5" fill="#fff" />
-        <rect x="13.5" y="12" width="6" height="26" rx="1.5" transform="rotate(45 24 24)" fill="#fff" />
-        <rect x="13.5" y="12" width="6" height="26" rx="1.5" transform="rotate(-45 24 24)" fill="#fff" />
-        <circle cx="24" cy="24" r="5" fill="#047857" />
-        <text x="54" y="22" fill="#047857" fontSize="16" fontWeight="900" fontFamily="system-ui, sans-serif">1990</text>
-        <text x="54" y="37" fill="#0f172a" fontSize="12" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="0.5">SUWA SERIYA</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/suwa-seriya.png"
+            alt="1990 Suwa Seriya"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-emerald-700 tracking-wide leading-tight">1990</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold text-slate-900 tracking-wider uppercase leading-tight mt-0.5">SUWA SERIYA</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -67,14 +43,22 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "ශ්‍රී ලංකා පොලීසිය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Sri Lanka Police 119">
-        <path d="M24 5L39 10V22C39 32.5 32.5 40 24 43C15.5 40 9 32.5 9 22V10L24 5Z" fill="#1e3a8a" stroke="#fbbf24" strokeWidth="2" />
-        <polygon points="24,12 25.5,15.5 29,15.5 26,17.8 27.2,21 24,19 20.8,21 22,17.8 19,15.5 22.5,15.5" fill="#fbbf24" />
-        <line x1="18" y1="23" x2="30" y2="23" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-        <line x1="24" y1="21" x2="24" y2="33" stroke="#fff" strokeWidth="2" />
-        <text x="52" y="21" fill="#1e3a8a" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="0.5">SRI LANKA</text>
-        <text x="52" y="36" fill="#1e3a8a" fontSize="13.5" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="0.5">POLICE · 119</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/police-119.png"
+            alt="Sri Lanka Police 119"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-black text-blue-950 tracking-wider uppercase leading-tight">SRI LANKA</span>
+          <span className="text-xs sm:text-[13px] font-black text-blue-800 tracking-wide leading-tight mt-0.5">POLICE · 119</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -83,13 +67,22 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "ජාතික ගොඩනැගිලි පර්යේෂණ සංවිධානය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="NBRO Landslide Safety">
-        <circle cx="24" cy="24" r="21" fill="#0f766e" />
-        <path d="M12 34L22 18L30 28L36 20L40 34H12Z" fill="#2dd4bf" />
-        <circle cx="22" cy="18" r="2.5" fill="#facc15" />
-        <text x="54" y="22" fill="#0f766e" fontSize="16" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="1">NBRO</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Landslide Safety</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/nbro.png"
+            alt="NBRO Landslide Safety"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-teal-800 tracking-wider uppercase leading-tight">NBRO</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Landslide Safety</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -98,13 +91,22 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "කාලගුණ විද්‍යා දෙපාර්තමේන්තුව",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Department of Meteorology">
-        <circle cx="24" cy="24" r="21" fill="#0284c7" />
-        <circle cx="18" cy="19" r="6" fill="#facc15" />
-        <path d="M16 28C13.8 28 12 26.2 12 24C12 21.9 13.6 20.2 15.7 20C16.8 17.6 19.3 16 22.1 16C25.8 16 28.9 18.8 29.2 22.4C30.8 22.9 32 24.3 32 26C32 28.2 30.2 30 28 30H16Z" fill="#fff" />
-        <text x="54" y="21" fill="#0284c7" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="0.5">METEOROLOGY</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Dept. Sri Lanka</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/met-dept.png"
+            alt="Department of Meteorology"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-black text-sky-700 tracking-wider uppercase leading-tight">METEOROLOGY</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Dept. Sri Lanka</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -113,15 +115,22 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "ත්‍රිවිධ හමුදා ආපදා සහන ඒකකය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Tri-Forces Search and Rescue">
-        <circle cx="24" cy="24" r="21" fill="#450a0a" stroke="#d97706" strokeWidth="2" />
-        <line x1="14" y1="34" x2="34" y2="14" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-        <line x1="34" y1="34" x2="14" y2="14" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx="24" cy="20" r="3" stroke="#fff" strokeWidth="2" />
-        <path d="M24 23V31M19 28C19 32 29 32 29 28" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-        <text x="54" y="22" fill="#7f1d1d" fontSize="13" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="0.5">TRI-FORCES</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Disaster Relief</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-12 sm:h-11 sm:w-13 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/tri-forces.png"
+            alt="Tri-Forces Disaster Relief"
+            width={52}
+            height={38}
+            className="h-9 sm:h-10 w-auto max-h-10 object-contain rounded-md shadow-2xs"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-rose-950 tracking-wider uppercase leading-tight">TRI-FORCES</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Disaster Relief</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -130,14 +139,22 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "සර්වෝදය ආපදා සහන ජාලය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Sarvodaya Shramadana Movement">
-        <circle cx="24" cy="24" r="21" fill="#c2410c" />
-        <circle cx="24" cy="24" r="7" fill="#fef08a" />
-        <circle cx="24" cy="24" r="4" fill="#ea580c" />
-        <path d="M24 8V14M24 34V40M8 24H14M34 24H40M13 13L17 17M31 31L35 35M13 35L17 31M31 17L35 13" stroke="#fed7aa" strokeWidth="2.5" strokeLinecap="round" />
-        <text x="54" y="23" fill="#c2410c" fontSize="13.5" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="0.5">SARVODAYA</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Disaster Unit</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/sarvodaya-crest.png"
+            alt="Sarvodaya Disaster Unit"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-amber-700 tracking-wider uppercase leading-tight">SARVODAYA</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Disaster Unit</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -146,17 +163,46 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "ශ්‍රී ලංකා වෙරළාරක්ෂක බලකාය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="Sri Lanka Coast Guard">
-        <circle cx="24" cy="24" r="21" fill="#0369a1" />
-        <circle cx="24" cy="24" r="13" fill="#ea580c" stroke="#fff" strokeWidth="2" />
-        <circle cx="24" cy="24" r="6" fill="#0369a1" />
-        <rect x="22" y="8" width="4" height="6" rx="1" fill="#fff" />
-        <rect x="22" y="34" width="4" height="6" rx="1" fill="#fff" />
-        <rect x="8" y="22" width="6" height="4" rx="1" fill="#fff" />
-        <rect x="34" y="22" width="6" height="4" rx="1" fill="#fff" />
-        <text x="54" y="22" fill="#0369a1" fontSize="11.5" fontWeight="800" fontFamily="system-ui, sans-serif" letterSpacing="0.5">COAST GUARD</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Sri Lanka Marine</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/navy-crest.png"
+            alt="Sri Lanka Coast Guard Navy"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-blue-900 tracking-wider uppercase leading-tight">COAST GUARD</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Sri Lanka Marine</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "red-cross",
+    name: "Sri Lanka Red Cross Society",
+    sinhalaName: "ශ්‍රී ලංකා රතු කුරුස සමාජය",
+    href: "/agencies",
+    logo: (
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/red-cross.png"
+            alt="Sri Lanka Red Cross Society"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs font-black text-slate-900 tracking-wider uppercase leading-tight">SRI LANKA</span>
+          <span className="text-xs sm:text-[13px] font-black text-red-600 tracking-wider uppercase leading-tight mt-0.5">RED CROSS</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -165,14 +211,46 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     sinhalaName: "එක්සත් ජාතීන්ගේ ආපදා සහන ඒකකය",
     href: "/agencies",
     logo: (
-      <svg viewBox="0 0 190 48" className="h-10 w-auto max-w-full" fill="none" aria-label="UN WFP Sri Lanka">
-        <circle cx="24" cy="24" r="21" fill="#1d4ed8" />
-        <circle cx="24" cy="24" r="12" stroke="#93c5fd" strokeWidth="1.5" strokeDasharray="3 3" />
-        <path d="M24 12V34M24 16L20 13M24 20L28 17M24 24L20 21M24 28L28 25" stroke="#fef08a" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="24" cy="12" r="2" fill="#fef08a" />
-        <text x="54" y="22" fill="#1d4ed8" fontSize="14" fontWeight="900" fontFamily="system-ui, sans-serif" letterSpacing="1">UN · WFP</text>
-        <text x="54" y="36" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="system-ui, sans-serif">Sri Lanka</text>
-      </svg>
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/wfp-emblem.png"
+            alt="UN WFP Sri Lanka"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-blue-700 tracking-wider uppercase leading-tight">UN · WFP</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">World Food Programme</span>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "dmc",
+    name: "Disaster Management Centre (DMC)",
+    sinhalaName: "ආපදා කළමනාකරණ මධ්‍යස්ථානය",
+    href: "/agencies",
+    logo: (
+      <div className="flex items-center gap-3">
+        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+          <Image
+            src="/images/partners/dmc.png"
+            alt="Disaster Management Centre"
+            width={44}
+            height={44}
+            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            unoptimized
+          />
+        </div>
+        <div className="flex flex-col text-left whitespace-nowrap">
+          <span className="text-xs sm:text-[13px] font-black text-rose-900 tracking-wider uppercase leading-tight">DMC · 117</span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Disaster Management</span>
+        </div>
+      </div>
     ),
   },
 ];

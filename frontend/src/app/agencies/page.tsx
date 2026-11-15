@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
 
@@ -17,7 +18,7 @@ const PARTNER_AGENCIES = [
     impact: "Immediate Dispatch",
     tags: ["Police 119", "Rescue Cordons", "Public Safety"],
     phone: "119",
-    icon: "🚨",
+    logo: "/images/partners/police-119.png",
   },
   {
     name: "1990 Suwa Seriya Ambulance",
@@ -28,7 +29,7 @@ const PARTNER_AGENCIES = [
     impact: "Free Pre-Hospital Care",
     tags: ["Ambulance 1990", "Medical ICU", "EMTs"],
     phone: "1990",
-    icon: "🚑",
+    logo: "/images/partners/suwa-seriya.png",
   },
   {
     name: "Disaster Management Centre (DMC)",
@@ -39,7 +40,7 @@ const PARTNER_AGENCIES = [
     impact: "Early Warnings",
     tags: ["DMC 117", "Early Warning", "EOC"],
     phone: "117",
-    icon: "📞",
+    logo: "/images/partners/dmc.png",
   },
   {
     name: "Tri-Forces Search & Rescue",
@@ -50,7 +51,7 @@ const PARTNER_AGENCIES = [
     impact: "Tactical Rescue",
     tags: ["Boat Rescue", "Air Winch", "Tri-Forces"],
     phone: "119",
-    icon: "🚁",
+    logo: "/images/partners/tri-forces.png",
   },
   {
     name: "NBRO Landslide Unit",
@@ -61,7 +62,7 @@ const PARTNER_AGENCIES = [
     impact: "Landslide Risk Zones",
     tags: ["NBRO", "Rain Gauges", "Slope Safety"],
     phone: "0112588946",
-    icon: "⛰️",
+    logo: "/images/partners/nbro.png",
   },
   {
     name: "Sri Lanka Red Cross Society",
@@ -72,7 +73,51 @@ const PARTNER_AGENCIES = [
     impact: "Community Relief",
     tags: ["Red Cross", "First Aid", "Water Tanks"],
     phone: "1989",
-    icon: "🏥",
+    logo: "/images/partners/red-cross.png",
+  },
+  {
+    name: "Sarvodaya Shramadana Movement",
+    category: "Community Relief",
+    badge: "Disaster Response Unit",
+    description: "Sri Lanka's premier grassroots people's network coordinating community rescue, safe relief kitchens, and dry ration relief distribution.",
+    locations: "All 25 Districts",
+    impact: "Grassroots Relief",
+    tags: ["Sarvodaya", "Volunteer Network", "Water Purification"],
+    phone: "0112655255",
+    logo: "/images/partners/sarvodaya.png",
+  },
+  {
+    name: "Sri Lanka Navy & Coast Guard",
+    category: "Maritime & Flood Rescue",
+    badge: "24/7 Naval Ops",
+    description: "Rapid deployment boat units, Gemini dinghies, marine rescue divers, and coastal patrol craft rescuing marooned families from river basin floods.",
+    locations: "Coastal & Inland Waterways",
+    impact: "Water Rescue",
+    tags: ["Navy Rescue", "Flood Boats", "Marine Divers"],
+    phone: "0112445368",
+    logo: "/images/partners/navy.png",
+  },
+  {
+    name: "Department of Meteorology",
+    category: "Weather & Hazard Alerts",
+    badge: "National Forecasting",
+    description: "Doppler radar surveillance, rainfall intensity monitoring, cyclone trajectory forecasting, and marine wind warning advisories.",
+    locations: "National Weather Stations",
+    impact: "Forecast & Early Warning",
+    tags: ["Weather Radar", "Rain Gauges", "Cyclone Watch"],
+    phone: "0112694104",
+    logo: "/images/partners/met-dept.png",
+  },
+  {
+    name: "UN & World Food Programme",
+    category: "Humanitarian Logistics",
+    badge: "UN Response Hub",
+    description: "Global emergency food security assistance, rapid nutrition supplements for flood-affected families, and supply chain logistics coordination.",
+    locations: "Country Office Colombo",
+    impact: "Food Security",
+    tags: ["UN-WFP", "Food Aid", "Relief Logistics"],
+    phone: "0112502479",
+    logo: "/images/partners/wfp-un.png",
   },
 ];
 
@@ -147,7 +192,16 @@ export default function AgenciesPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-3xl">{agency.icon}</span>
+                  <div className="relative h-12 w-12 shrink-0 flex items-center justify-center rounded-2xl bg-slate-50 border border-slate-200/80 p-1.5 shadow-2xs">
+                    <Image
+                      src={agency.logo}
+                      alt={agency.name}
+                      width={44}
+                      height={44}
+                      className="h-9 w-9 object-contain"
+                      unoptimized
+                    />
+                  </div>
                   <span className="rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-bold text-slate-700">
                     {agency.badge}
                   </span>
