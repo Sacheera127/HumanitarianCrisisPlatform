@@ -40,7 +40,7 @@ const PARTNER_AGENCIES = [
     impact: "Early Warnings",
     tags: ["DMC 117", "Early Warning", "EOC"],
     phone: "117",
-    logo: "/images/partners/dmc.png",
+    logo: "/images/partners/dmc-117-clean.png",
   },
   {
     name: "Tri-Forces Search & Rescue",
