@@ -25,9 +25,26 @@ export default function AutoLocationTracker() {
     const storedLat = localStorage.getItem("hcm_live_lat");
     const storedLng = localStorage.getItem("hcm_live_lng");
 
-    const initialLat = storedLat ? Number(storedLat) : SRI_LANKA_DEFAULT_LAT;
-    const initialLng = storedLng ? Number(storedLng) : SRI_LANKA_DEFAULT_LNG;
-    const initialSource = storedLat ? "device" : "default";
+    let initialLat = SRI_LANKA_DEFAULT_LAT;
+    let initialLng = SRI_LANKA_DEFAULT_LNG;
+    let initialSource: "default" | "device" = "default";
+
+    // If cached coords are in Australia or outside Sri Lanka, clear them to enforce Sri Lanka default
+    if (storedLat && storedLng) {
+      const numLat = Number(storedLat);
+      const numLng = Number(storedLng);
+      if (numLat >= 5.5 && numLat <= 10.0 && numLng >= 79.0 && numLng <= 82.5) {
+        initialLat = numLat;
+        initialLng = numLng;
+        initialSource = "device";
+      } else {
+        try {
+          localStorage.removeItem("hcm_live_lat");
+          localStorage.removeItem("hcm_live_lng");
+          localStorage.removeItem("hcm_user_location");
+        } catch {}
+      }
+    }
 
     const initialCoords: GeoCoordinates = {
       lat: Number(initialLat.toFixed(5)),

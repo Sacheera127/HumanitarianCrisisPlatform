@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { loadPublicData } from "@/lib/public-data";
 import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
@@ -8,76 +9,195 @@ import PartnerLogoSlider from "@/components/partner-logo-slider";
 
 export const dynamic = "force-dynamic";
 
-const CORE_SERVICES = [
+/* ============================================================
+   ICON SET (inline SVG line icons)
+   ============================================================ */
+type IconName =
+  | "life-buoy"
+  | "gift"
+  | "shield"
+  | "newspaper"
+  | "phone"
+  | "map"
+  | "arrow-right"
+  | "users"
+  | "home"
+  | "pulse";
+
+const ICON_PATHS: Record<IconName, ReactNode> = {
+  "life-buoy": (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="m4.93 4.93 4.24 4.24" />
+      <path d="m14.83 9.17 4.24-4.24" />
+      <path d="m14.83 14.83 4.24 4.24" />
+      <path d="m9.17 14.83-4.24 4.24" />
+    </>
+  ),
+  gift: (
+    <>
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13" />
+      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  newspaper: (
+    <>
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+      <path d="M18 14h-8" />
+      <path d="M15 18h-5" />
+      <path d="M10 6h8v4h-8V6Z" />
+    </>
+  ),
+  phone: (
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+  ),
+  map: (
+    <>
+      <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
+      <path d="M9 3v15" />
+      <path d="M15 6v15" />
+    </>
+  ),
+  "arrow-right": (
+    <>
+      <path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <path d="M9 22V12h6v10" />
+    </>
+  ),
+  pulse: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+};
+
+function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {ICON_PATHS[name]}
+    </svg>
+  );
+}
+
+const ORANGE = "#ff8c42";
+
+const CORE_SERVICES: {
+  icon: IconName;
+  title: string;
+  badge: string;
+  text: string;
+  href: string;
+  cta: string;
+  tile: string;
+  badgeClass: string;
+  hoverBorder: string;
+  bar: string;
+}[] = [
   {
-    icon: (
-      <Image
-        src="/icons/sos.svg"
-        alt="Emergency Inquiries & Dispatch SOS"
-        width={32}
-        height={32}
-        className="w-8 h-8 object-contain"
-        unoptimized
-      />
-    ),
+    icon: "life-buoy",
     title: "Emergency Inquiries & Dispatch",
     badge: "Hotlines 119 & 1990",
-    color: "from-rose-500/10 to-red-500/10 border-rose-200 text-rose-700",
     text: "Submit urgent inquiries for flood rescue, medical evacuation, safe shelter, food rations, and clean drinking water.",
     href: "/inquiries",
-    cta: "Open Inquiries →",
+    cta: "Open Inquiries",
+    tile: "from-rose-500 to-red-600 shadow-rose-500/30",
+    badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+    hoverBorder: "hover:border-rose-300",
+    bar: "bg-rose-500",
   },
   {
-    icon: "🎁",
+    icon: "gift",
     title: "Donation Campaigns",
-    badge: "Live Filling Meter",
-    color: "from-emerald-500/10 to-teal-500/10 border-emerald-200 text-emerald-700",
-    text: "Contribute to verified relief campaigns with live filling progress meters tracking every rupee to dry rations and medical kits.",
+    badge: "Live Fill Meter",
+    text: "Contribute to verified relief campaigns with live progress meters tracking every rupee to dry rations and medical kits.",
     href: "/campaigns",
-    cta: "View Campaigns →",
+    cta: "View Campaigns",
+    tile: "from-emerald-500 to-teal-600 shadow-emerald-500/30",
+    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    hoverBorder: "hover:border-emerald-300",
+    bar: "bg-emerald-500",
   },
   {
-    icon: "🛡️",
+    icon: "shield",
     title: "Agencies & Partners",
     badge: "25 Districts",
-    color: "from-blue-500/10 to-indigo-500/10 border-blue-200 text-blue-700",
-    text: "Explore how Sri Lanka Police 119, 1990 Suwa Seriya, DMC 117, and tri-forces coordinate on-ground disaster response.",
+    text: "Explore how Sri Lanka Police 119, 1990 Suwa Seriya, DMC 117, and the tri-forces coordinate on-ground disaster response.",
     href: "/agencies",
-    cta: "View Agencies →",
+    cta: "View Agencies",
+    tile: "from-blue-500 to-indigo-600 shadow-blue-500/30",
+    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+    hoverBorder: "hover:border-blue-300",
+    bar: "bg-blue-500",
   },
   {
-    icon: "📰",
+    icon: "newspaper",
     title: "News & Disaster Highlights",
     badge: "Live & Archives",
-    color: "from-rose-500/10 to-amber-500/10 border-rose-200 text-rose-700",
-    text: "Live crisis bulletins, weather radar advisories, and comprehensive historical archives of Sri Lanka's major disaster events.",
+    text: "Live crisis bulletins, weather radar advisories, and historical archives of Sri Lanka's major disaster events.",
     href: "/news",
-    cta: "Read News →",
+    cta: "Read News",
+    tile: "from-amber-500 to-orange-600 shadow-amber-500/30",
+    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+    hoverBorder: "hover:border-amber-300",
+    bar: "bg-amber-500",
   },
   {
-    icon: "📞",
+    icon: "phone",
     title: "Emergency Contacts",
     badge: "Direct Hotlines",
-    color: "from-purple-500/10 to-violet-500/10 border-purple-200 text-purple-700",
-    text: "Comprehensive directory of 24/7 emergency hotlines, hospital ambulance hubs, and Divisional Secretariat disaster desks.",
+    text: "A directory of 24/7 emergency hotlines, hospital ambulance hubs, and Divisional Secretariat disaster desks.",
     href: "/contacts",
-    cta: "Directory →",
+    cta: "Open Directory",
+    tile: "from-violet-500 to-purple-600 shadow-violet-500/30",
+    badgeClass: "bg-violet-50 text-violet-700 border-violet-200",
+    hoverBorder: "hover:border-violet-300",
+    bar: "bg-violet-500",
   },
   {
-    icon: "🗺️",
+    icon: "map",
     title: "Live GIS Disaster Map",
     badge: "Real-time Warnings",
-    color: "from-sky-500/10 to-cyan-500/10 border-sky-200 text-sky-700",
     text: "Interactive hazard mapping of active floods, NBRO landslide warning sectors, road closures, and shelter distribution.",
     href: "/dashboard/map",
-    cta: "Explore Map →",
+    cta: "Explore Map",
+    tile: "from-sky-500 to-cyan-600 shadow-sky-500/30",
+    badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+    hoverBorder: "hover:border-sky-300",
+    bar: "bg-sky-500",
   },
 ];
 
 export default async function HomePage() {
   const [me, data] = await Promise.all([resolveSession(), loadPublicData()]);
   const { alerts, shelters: openShelters, stats } = data;
-  const capacity = openShelters.reduce((a, s) => a + s.capacity, 0);
   const free = openShelters.reduce((a, s) => a + (s.capacity - s.occupancy), 0);
 
   return (
@@ -88,7 +208,7 @@ export default async function HomePage() {
       {/* ========================================================
           HERO SECTION (Light theme matching Inventra template)
           ======================================================== */}
-      <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 py-14 sm:py-20 border-b border-slate-200/80">
+      <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 pt-14 pb-20 sm:pt-20 sm:pb-24 border-b border-slate-200/80">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
@@ -174,21 +294,74 @@ export default async function HomePage() {
                     </a>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                {/* Quick Stats Grid under Hero Card - Light theme */}
-                <div className="grid grid-cols-3 divide-x divide-slate-100 bg-white p-4 text-center border-t border-slate-100">
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black text-rose-600 tabular-nums">{stats.open || 24}</div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Open Inquiries</div>
-                  </div>
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black text-emerald-600 tabular-nums">{(stats.served || 1420).toLocaleString()}</div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Citizens Assisted</div>
-                  </div>
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: "#ff8c42" }}>{free || 340}</div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">Free Shelter Beds</div>
-                  </div>
+      {/* ========================================================
+          FLOATING STATS BAR (Matching Screenshot 1)
+          ======================================================== */}
+      <section className="relative z-10 mx-auto -mt-10 sm:-mt-12 max-w-6xl px-4 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
+          <div className="grid grid-cols-2 divide-slate-100 lg:grid-cols-4 lg:divide-x">
+            {/* 1. Open Inquiries */}
+            <div className="flex items-center gap-4 p-3 sm:p-4 border-r border-b border-slate-100 lg:border-b-0">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600">
+                <Icon name="life-buoy" className="h-6 w-6 stroke-[2]" />
+              </span>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                  {stats.open || 24}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
+                  Open Inquiries
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Citizens Assisted */}
+            <div className="flex items-center gap-4 p-3 sm:p-4 border-b border-slate-100 lg:border-b-0">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <Icon name="users" className="h-6 w-6 stroke-[2]" />
+              </span>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                  {(stats.served || 1420).toLocaleString()}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
+                  Citizens Assisted
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Free Shelter Beds */}
+            <div className="flex items-center gap-4 p-3 sm:p-4 border-r border-slate-100 lg:border-r-0">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange-50 text-orange-600">
+                <Icon name="home" className="h-6 w-6 stroke-[2]" />
+              </span>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                  {free || 340}
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
+                  Free Shelter Beds
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Islandwide Response */}
+            <div className="flex items-center gap-4 p-3 sm:p-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600">
+                <Icon name="pulse" className="h-6 w-6 stroke-[2]" />
+              </span>
+              <div>
+                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                  24/7
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
+                  Islandwide Response
                 </div>
               </div>
             </div>
@@ -200,60 +373,231 @@ export default async function HomePage() {
           AUTO-SCROLLING LOGO SLIDER CAROUSEL (ELEMENTOR & CSS)
           National Relief Partners: Sri Lanka Red Cross, DMC, Suwa Seriya, Police, etc.
           ======================================================== */}
-      <PartnerLogoSlider />
+      <div className="mt-8">
+        <PartnerLogoSlider />
+      </div>
 
       {/* ========================================================
           SYSTEM FUNCTIONS & SEPARATE PAGES DIRECTORY
+          (Matching Screenshot 2)
           ======================================================== */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="text-center max-w-3xl mx-auto">
-          <span className="rounded-full bg-rose-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-rose-800 border border-rose-200">
-            System Directory
-          </span>
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center justify-center gap-2">
+            <span className="h-px w-8" style={{ backgroundColor: ORANGE }} />
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: ORANGE }}>
+              System Directory
+            </span>
+            <span className="h-px w-8" style={{ backgroundColor: ORANGE }} />
+          </div>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Choose a Dedicated Service Page
+            Choose a Dedicated Service
           </h2>
-          <p className="mt-2 text-base text-slate-600">
-            Each section of our disaster management network has a dedicated, easy-to-use page. Click any service below or use the top navigation bar.
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
+            Every part of our disaster management network has its own focused page. Select a service below or use the navigation bar.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {CORE_SERVICES.map((srv) => (
-            <div
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {CORE_SERVICES.map((srv, i) => (
+            <Link
               key={srv.title}
-              className="card-surface p-6 rounded-2xl border border-slate-200/90 bg-white flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+              href={srv.href}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_50px_-20px_rgba(15,23,42,0.25)] ${srv.hoverBorder}`}
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-2xl shadow-inner">
-                    {srv.icon}
-                  </span>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${srv.color}`}>
-                    {srv.badge}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900">{srv.title}</h3>
-                <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">{srv.text}</p>
+              <span
+                className={`absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 ${srv.bar}`}
+              />
+              <span className="absolute right-6 top-5 text-5xl font-bold text-slate-100 transition group-hover:text-slate-200">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+
+              <div className="relative">
+                <span
+                  className={`grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-lg ${srv.tile}`}
+                >
+                  <Icon name={srv.icon} className="h-7 w-7" />
+                </span>
+
+                <span
+                  className={`mt-5 inline-block rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${srv.badgeClass}`}
+                >
+                  {srv.badge}
+                </span>
+
+                <h3 className="mt-3 text-xl font-bold leading-snug text-slate-900">{srv.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{srv.text}</p>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-slate-100">
-                <Link
-                  href={srv.href}
-                  className="inline-flex items-center text-sm font-bold text-rose-600 hover:text-rose-700 transition"
-                >
-                  {srv.cta}
-                </Link>
+              <div className="relative mt-7 flex items-center justify-between border-t border-slate-100 pt-4">
+                <span className="text-sm font-bold text-slate-900">{srv.cta}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-700 transition group-hover:bg-slate-900 group-hover:text-white">
+                  <Icon name="arrow-right" className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
 
       {/* ========================================================
-          PUBLIC EMERGENCY ALERTS PREVIEW
+          RIVER BASIN WATER LEVEL MONITORING
+          (Matching Screenshot 3)
           ======================================================== */}
-      <section className="py-14 px-4 sm:px-6 bg-slate-100/70 border-t border-slate-200">
+      <section className="bg-white px-4 py-16 sm:px-6 border-y border-slate-200">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <p className="text-sm font-medium text-slate-500">
+              Gauge readings in metres. Move to higher ground if your river is above flood level.
+            </p>
+            <Link
+              href="/news"
+              className="inline-flex items-center gap-1 text-sm font-bold text-rose-600 transition hover:text-rose-700"
+            >
+              All river gauges
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {/* 1. Kalu Ganga */}
+            <article className="rounded-3xl border-2 border-rose-300/90 bg-white p-7 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">Kalu Ganga</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">Ratnapura gauge</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white shadow-xs">
+                  <span className="h-2 w-2 rounded-full bg-white" />
+                  Major flood
+                </span>
+              </div>
+              <div className="mt-6 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-5xl font-black tabular-nums text-slate-900">9.4</span>
+                  <span className="text-sm font-semibold text-slate-400">m</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-black text-rose-600">
+                  ▲ Rising
+                </span>
+              </div>
+              <div className="mt-6">
+                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
+                  <div className="h-full rounded-full bg-rose-600 transition-all duration-700" style={{ width: "94%" }} />
+                </div>
+                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
+                  <span>Alert 7</span>
+                  <span>Minor 8</span>
+                  <span>Major 9</span>
+                </div>
+              </div>
+            </article>
+
+            {/* 2. Kelani Ganga */}
+            <article className="rounded-3xl border-2 border-amber-400/90 bg-white p-7 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">Kelani Ganga</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">Nagalagam Street gauge</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white shadow-xs">
+                  <span className="h-2 w-2 rounded-full bg-white" />
+                  Minor flood
+                </span>
+              </div>
+              <div className="mt-6 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-5xl font-black tabular-nums text-slate-900">6.4</span>
+                  <span className="text-sm font-semibold text-slate-400">m</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-black text-rose-600">
+                  ▲ Rising
+                </span>
+              </div>
+              <div className="mt-6">
+                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
+                  <div className="h-full rounded-full bg-orange-500 transition-all duration-700" style={{ width: "75%" }} />
+                </div>
+                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
+                  <span>Alert 5</span>
+                  <span>Minor 6.1</span>
+                  <span>Major 7.5</span>
+                </div>
+              </div>
+            </article>
+
+            {/* 3. Gin Ganga */}
+            <article className="rounded-3xl border-2 border-yellow-300 bg-white p-7 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">Gin Ganga</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">Baddegama gauge</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-900 shadow-xs">
+                  Alert level
+                </span>
+              </div>
+              <div className="mt-6 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-5xl font-black tabular-nums text-slate-900">3.1</span>
+                  <span className="text-sm font-semibold text-slate-400">m</span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                  <span className="h-2 w-2 rounded-full bg-slate-400" />
+                  Steady
+                </span>
+              </div>
+              <div className="mt-6">
+                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
+                  <div className="h-full rounded-full bg-amber-400 transition-all duration-700" style={{ width: "52%" }} />
+                </div>
+                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
+                  <span>Alert 3</span>
+                  <span>Minor 4</span>
+                  <span>Major 5</span>
+                </div>
+              </div>
+            </article>
+
+            {/* 4. Nilwala Ganga */}
+            <article className="rounded-3xl border-2 border-slate-200 bg-white p-7 shadow-xs">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">Nilwala Ganga</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">Pitabeddara gauge</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 shadow-xs">
+                  Normal
+                </span>
+              </div>
+              <div className="mt-6 flex items-baseline justify-between">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-5xl font-black tabular-nums text-slate-900">2.2</span>
+                  <span className="text-sm font-semibold text-slate-400">m</span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-600">
+                  ▼ Falling
+                </span>
+              </div>
+              <div className="mt-6">
+                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
+                  <div className="h-full rounded-full bg-emerald-500 transition-all duration-700" style={{ width: "34%" }} />
+                </div>
+                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
+                  <span>Alert 3.5</span>
+                  <span>Minor 4.5</span>
+                  <span>Major 5.5</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          PUBLIC EMERGENCY ALERTS PREVIEW
+          (Reverted to original)
+          ======================================================== */}
+      <section className="py-14 px-4 sm:px-6 bg-slate-100/70 border-b border-slate-200">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-center justify-between">
             <div>
@@ -264,7 +608,7 @@ export default async function HomePage() {
                 Current Sri Lanka Disaster Bulletins
               </h2>
             </div>
-            <Link href="/portal/info" className="text-xs font-bold text-rose-600 hover:underline">
+            <Link href="/news" className="text-xs font-bold text-rose-600 hover:underline">
               View All Bulletins →
             </Link>
           </div>
@@ -292,6 +636,7 @@ export default async function HomePage() {
 
       {/* ========================================================
           DISASTER FIELD RESPONSE GALLERY PREVIEW
+          (Reverted to original)
           ======================================================== */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="text-center max-w-3xl mx-auto">
@@ -341,6 +686,7 @@ export default async function HomePage() {
 
       {/* ========================================================
           CTA BANNER
+          (Reverted to original)
           ======================================================== */}
       <section
         className="py-14 text-slate-950 px-4 sm:px-6"
