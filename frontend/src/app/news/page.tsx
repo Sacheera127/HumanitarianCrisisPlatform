@@ -16,7 +16,6 @@ export interface DisasterArticle {
   badgeStyle: string;
   severity: "Level 5 Catastrophe" | "Urgent Amber Alert" | "Severe Inundation" | "National Milestone" | "Advisory Warning";
   title: string;
-  sinhalaTitle: string;
   leadExcerpt: string;
   location: string;
   district: string;
@@ -41,7 +40,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-rose-50 text-rose-700 border-rose-200",
     severity: "Urgent Amber Alert",
     title: "2026 Pre-Monsoon Emergency Alert: 25 District Response Fleets Mobilized",
-    sinhalaTitle: "2026 නිරිතදිග මෝසම් ආපදා පූර්ව සූදානම: දිස්ත්‍රික් 25 ම ත්‍රිවිධ හමුදා මුදාගැනීමේ කණ්ඩායම් සීරුවෙන්",
     leadExcerpt:
       "The National Disaster Management Council placed all 25 District Secretariats on operational standby. 45 Sri Lanka Navy rescue dinghies pre-positioned in Ratnapura, Kalutara, and Galle, backed by 18 central relief warehouses stocked with emergency rations.",
     location: "Sabaragamuwa, Western, Southern & Central Provinces",
@@ -64,14 +62,13 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
   {
     id: "gampaha-colombo-floods-2024",
     year: "2024",
-    date: "May – June 2024 (ළඟම මහා ගංවතුර)",
+    date: "May – June 2024 (Major Inundation)",
     isRecent: true,
     category: "Floods",
     badgeText: "MAJOR INUNDATION · 2024",
     badgeStyle: "bg-blue-50 text-blue-700 border-blue-200",
     severity: "Severe Inundation",
     title: "May–June 2024 Inundation: Gampaha, Colombo & Kalutara",
-    sinhalaTitle: "2024 මැයි-ජුනි මහා ගංවතුර: ගම්පහ, කොළඹ හා කළුතර 240,000 කට අධික ජනතාවක් ආපදාවට",
     leadExcerpt:
       "Torrential cloudburst rainfall exceeding 400mm caused the Kelani and Attanagalu Oya basins to spill over. Over 240,000 citizens in Ja-Ela, Kelaniya, Biyagama, and Kaduwela were cut off, triggering 120 Navy dinghy rescue sorties.",
     location: "Gampaha (Ja-Ela, Wattala), Colombo (Kaduwela, Kolonnawa), Kalutara",
@@ -94,14 +91,13 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
   {
     id: "central-hills-2024",
     year: "2024",
-    date: "October – November 2024 (ළඟම නායයෑම්)",
+    date: "October – November 2024 (Landslides)",
     isRecent: true,
     category: "Landslides",
     badgeText: "SLOPE WARNING · 2024",
     badgeStyle: "bg-amber-50 text-amber-800 border-amber-200",
     severity: "Urgent Amber Alert",
     title: "Central Highlands Cloudburst & Upcountry Highway Landslides",
-    sinhalaTitle: "2024 අගභාගයේ මධ්‍යම කඳුකරයේ නායයෑම් සහ උඩරට දුම්රිය/මාර්ග අවහිරතා",
     leadExcerpt:
       "Heavy cloudbursts dumped rain along mountain slopes, triggering debris flows on Ella-Wellawaya, Kandy-Mahiyanganaya, and Hatton corridors. NBRO issued Level 2 Amber warnings and deployed aerial drones.",
     location: "Ella, Badulla, Nuwara Eliya, Kandy & Ratnapura",
@@ -131,7 +127,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-sky-50 text-sky-800 border-sky-200",
     severity: "Advisory Warning",
     title: "Deep Depression in the Bay of Bengal & Coastal Gale Warning",
-    sinhalaTitle: "2024 නොවැම්බර් බෙංගාල බොක්කේ ගැඹුරු පීඩන අවපාතය සහ වෙරළබඩ සුළි සුළං අනතුරු ඇඟවීම",
     leadExcerpt:
       "Deep atmospheric depression generated wind speeds exceeding 75 km/h and high coastal swells. Department of Meteorology and Coast Guard safely escorted 45 offshore multi-day fishing trawlers into harbor berths.",
     location: "Northern, Eastern & North Western Coasts (Trincomalee, Jaffna)",
@@ -161,7 +156,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-emerald-50 text-emerald-800 border-emerald-200",
     severity: "Advisory Warning",
     title: "Automated Solar-Powered Ultrasonic River Stage Sensor Grid Active",
-    sinhalaTitle: "ස්වයංක්‍රීය සූර්ය බලගැන්වුණු අතිධ්වනි ගංගා ජල මට්ටම් මිනුම් ජාලය ක්‍රියාත්මකයි",
     leadExcerpt:
       "Irrigation Department and DMC deploy automated telemetry sensors at Hanwella, Nagalagam Street, Baddegama, and Dunamale streaming live hydrological levels directly into SL-DMS every 5 minutes.",
     location: "Kelani, Kalu, Gin, Nilwala & Attanagalu Oya Basins",
@@ -191,7 +185,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-emerald-50 text-emerald-800 border-emerald-200",
     severity: "National Milestone",
     title: "1990 Suwa Seriya: 1.85 Million Free Pre-Hospital Emergency Rescues",
-    sinhalaTitle: "1990 සුවසැරිය: දිවයින පුරා නොමිලේ හදිසි ගිලන්රථ මෙහෙයුම් ලක්ෂ 18.5 ක් සම්පූර්ණයි",
     leadExcerpt:
       "Operating 297 advanced ICU ambulances with an average arrival latency of 11.4 minutes across all 25 districts. Completely free pre-hospital care, automated GPS dispatch, and emergency hospital handoff.",
     location: "All 25 Districts Islandwide",
@@ -221,7 +214,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-slate-100 text-slate-700 border-slate-200",
     severity: "Level 5 Catastrophe",
     title: "The Great 2004 Boxing Day Indian Ocean Tsunami",
-    sinhalaTitle: "2004 මහා සුනාමි ඛේදවාචකය සහ ජාතික ආපදා කළමනාකරණ පද්ධතියේ උපත",
     leadExcerpt:
       "A 9.1 magnitude mega-thrust undersea earthquake off Sumatra triggered catastrophic 10-meter tsunami waves crashing into two-thirds of Sri Lanka's coastline within two hours, claiming over 35,000 lives.",
     location: "Coastal Belt (Galle, Matara, Hambantota, Ampara, Batticaloa, Jaffna)",
@@ -251,7 +243,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-slate-100 text-slate-700 border-slate-200",
     severity: "Level 5 Catastrophe",
     title: "Aranayake Samasara Hill Landslide Incident",
-    sinhalaTitle: "අරණායක සාමසර කන්ද මහා නායයෑම සහ ස්වයංක්‍රීය අනතුරු ඇඟවීමේ ක්‍රමවේදය",
     leadExcerpt:
       "Torrential rains from Cyclone Roanu destabilized the geological ridge above Aranayake. In three deafening debris flows, the settlements of Siripura, Pallebage, and Elagipitiya were engulfed under 30 feet of mud.",
     location: "Aranayake, Kegalle District",
@@ -281,7 +272,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-slate-100 text-slate-700 border-slate-200",
     severity: "Severe Inundation",
     title: "Kelani River Basin & Southern Mega Monsoon Inundations",
-    sinhalaTitle: "කැලණි ගංගා ද්‍රෝණිය සහ දකුණු පළාත් මහා ගංවතුර උවදුර",
     leadExcerpt:
       "Record monsoon cloudbursts caused the Kelani and Kalu rivers to crest over major danger levels, submerging urban settlements under 9 feet of floodwaters for over eight consecutive days.",
     location: "Colombo (Kolonnawa, Kaduwela, Wellampitiya), Gampaha & Kalutara",
@@ -311,7 +301,6 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     badgeStyle: "bg-slate-100 text-slate-700 border-slate-200",
     severity: "Level 5 Catastrophe",
     title: "MV X-Press Pearl Chemical Maritime Fire & Containment",
-    sinhalaTitle: "එක්ස්ප්‍රස් පර්ල් නෞකා රසායනික ගින්න සහ සමුද්‍රීය ව්‍යසනය",
     leadExcerpt:
       "1,486 cargo containers carrying nitric acid and microplastic nurdles ignited 9.5 nautical miles off Colombo. 12 days of continuous naval firefighting and beach containment.",
     location: "Western Coastal Shelf (Negombo to Panadura)",
@@ -352,6 +341,16 @@ const DISTRICT_HOTSPOTS = [
   { name: "Galle", count: ALL_NEWS_DATABASE.filter((i) => i.district === "Galle").length },
   { name: "Trincomalee", count: ALL_NEWS_DATABASE.filter((i) => i.district === "Trincomalee").length },
 ];
+
+const CATEGORY_TABS = [
+  { id: "All", label: "All Hazards", icon: "🌐" },
+  { id: "Floods", label: "Floods", icon: "🌊" },
+  { id: "Landslides", label: "Landslides", icon: "⛰️" },
+  { id: "Weather", label: "Weather", icon: "🌧️" },
+  { id: "Emergency", label: "Emergency", icon: "🚨" },
+  { id: "Tsunami", label: "Tsunami", icon: "🌊" },
+  { id: "Marine", label: "Marine", icon: "🚢" },
+] as const;
 
 export default function NewsPage() {
   const [selectedNews, setSelectedNews] = useState<DisasterArticle | null>(null);
@@ -487,7 +486,6 @@ export default function NewsPage() {
       const matchesSearch =
         searchQuery === "" ||
         article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        article.sinhalaTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
         article.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
         article.year.includes(searchQuery);
 
@@ -503,6 +501,46 @@ export default function NewsPage() {
     });
   }, [timeFilter, selectedDistrict, searchQuery, selectedCategory, selectedProvince]);
 
+  // Dynamic category counts based on current timeFilter
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: 0 };
+    ALL_NEWS_DATABASE.forEach((item) => {
+      const timeMatch =
+        timeFilter === "all" ||
+        (timeFilter === "recent" && item.isRecent) ||
+        (timeFilter === "historic" && !item.isRecent);
+      if (!timeMatch) return;
+
+      counts.All = (counts.All || 0) + 1;
+      counts[item.category] = (counts[item.category] || 0) + 1;
+    });
+    return counts;
+  }, [timeFilter]);
+
+  // Timeline counts
+  const timelineCounts = useMemo(() => {
+    return {
+      recent: ALL_NEWS_DATABASE.filter((i) => i.isRecent).length,
+      historic: ALL_NEWS_DATABASE.filter((i) => !i.isRecent).length,
+      all: ALL_NEWS_DATABASE.length,
+    };
+  }, []);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedCategory !== "All" ||
+    selectedDistrict !== "All Island" ||
+    selectedProvince !== "All" ||
+    timeFilter !== "recent";
+
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setSelectedDistrict("All Island");
+    setSelectedProvince("All");
+    setTimeFilter("recent");
+  };
+
   // Lead Story
   const leadStory = ALL_NEWS_DATABASE[0];
 
@@ -514,16 +552,14 @@ export default function NewsPage() {
       <section className="pt-6 pb-1">
         <div className="mx-auto max-w-7xl px-6 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            {/* Left: Title block (Single line, no extra badge) */}
+            {/* Left: Title block */}
             <div>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
                 Sri Lanka Disaster Highlights &amp; Newsroom
               </h1>
-              <p className="mt-1 text-xs sm:text-sm text-slate-500 font-medium">
-              </p>
             </div>
 
-            {/* Right: Action pills (Compact spacing) */}
+            {/* Right: Action pills */}
             <div className="flex items-center gap-2.5 shrink-0">
               <button
                 onClick={() => handlePrintSitRep()}
@@ -562,7 +598,7 @@ export default function NewsPage() {
                     {leadStory.badgeText}
                   </span>
                   <span className="rounded-full bg-black/50 backdrop-blur-sm px-2.5 py-1 text-[11px] font-semibold text-white border border-white/20">
-                    ළඟම සිදුවීම ✓
+                    Latest Incident ✓
                   </span>
                 </div>
 
@@ -578,7 +614,6 @@ export default function NewsPage() {
                   <h2 className="text-xl sm:text-2xl font-extrabold leading-snug text-white group-hover:text-amber-100 transition-colors">
                     {leadStory.title}
                   </h2>
-                  <p className="text-xs text-slate-300 mt-1 line-clamp-1">{leadStory.sinhalaTitle}</p>
                 </div>
               </div>
 
@@ -611,7 +646,6 @@ export default function NewsPage() {
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
                   <span className="text-sm font-bold text-slate-800">Live Wire Stream</span>
-                  <span className="text-xs text-slate-400 hidden sm:inline"></span>
                 </div>
                 <div className="flex items-center gap-1">
                   <button onClick={() => setIsVerticalPaused(!isVerticalPaused)} className="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-600 transition cursor-pointer">
@@ -637,7 +671,7 @@ export default function NewsPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                           <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase border ${item.badgeStyle}`}>{item.category}</span>
-                          {item.isRecent && <span className="rounded bg-rose-100 text-rose-600 px-1.5 text-[9px] font-black">ළඟම</span>}
+                          {item.isRecent && <span className="rounded bg-rose-100 text-rose-600 px-1.5 text-[9px] font-black">Recent</span>}
                           <span className="text-[10px] text-slate-400">{item.date}</span>
                         </div>
                         <h4 className="text-xs font-semibold text-slate-900 group-hover:text-rose-600 transition-colors line-clamp-2 leading-snug">{item.title}</h4>
@@ -710,7 +744,7 @@ export default function NewsPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search releases by keyword..."
+                    placeholder="Search releases by keyword, year, or district..."
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c42] focus:bg-white focus:outline-hidden transition"
                   />
                   {searchQuery && (
@@ -823,7 +857,7 @@ export default function NewsPage() {
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase border ${article.badgeStyle}`}>{article.category}</span>
                       <span className="rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-bold text-white">{article.year}</span>
-                      {article.isRecent && <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">ළඟම</span>}
+                      {article.isRecent && <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">Recent</span>}
                     </div>
                     <button onClick={(e) => toggleSpeech(article, e)} className="absolute top-3 right-3 h-8 w-8 grid place-items-center rounded-full bg-white/90 backdrop-blur-sm text-slate-600 hover:text-rose-600 transition shadow-sm cursor-pointer text-sm">
                       {isSpeaking && speakingArticleId === article.id ? "⏸" : "🔊"}
@@ -842,7 +876,6 @@ export default function NewsPage() {
                     <h3 className="text-base font-bold text-slate-900 group-hover:text-rose-600 transition-colors line-clamp-2 leading-snug">
                       {article.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-1">{article.sinhalaTitle}</p>
                     <p className="text-sm text-slate-600 mt-2 line-clamp-3 leading-relaxed flex-1">{article.leadExcerpt}</p>
 
                     <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
@@ -871,7 +904,6 @@ export default function NewsPage() {
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                 </span>
                 <span className="text-sm font-bold text-slate-800">Live River Gauges &amp; Geo-Hazard Telemetry</span>
-                <span className="hidden sm:inline text-xs text-slate-400 font-medium">— සජීවී ජල මට්ටම් &amp; නායයෑම් අනතුරු</span>
               </div>
               <span className="text-xs font-medium text-slate-400">Automated · Updated every 5 mins</span>
             </div>
@@ -909,50 +941,6 @@ export default function NewsPage() {
                 </span>
               </div>
               <span className="text-xs text-slate-400">Source: NBRO &amp; Irrigation Dept Telemetry Grid</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ── BOTTOM ACTION CARDS ── */}
-        <section className="grid gap-5 md:grid-cols-2">
-
-          {/* Report Incident */}
-          <div className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-orange-50 p-7 flex flex-col justify-between gap-5 shadow-sm">
-            <div>
-              <span className="inline-block rounded-full bg-rose-600 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white mb-3">
-                Citizen Eyewitness Dispatch
-              </span>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                Witnessing a Disaster Right Now?
-              </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                ගංවතුර, නායයෑම් හෝ මාර්ග අවහිරතා — GPS සහිතව ක්ෂණිකව වාර්තා කරන්න.
-              </p>
-            </div>
-            <Link href="/inquiries" className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:opacity-90 w-fit cursor-pointer" style={{ backgroundColor: "#ff8c42" }}>
-              <span>🚨 Report Incident Now</span>
-              <span>→</span>
-            </Link>
-          </div>
-
-          {/* Emergency Quick Dial */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 flex flex-col justify-between gap-5 shadow-sm">
-            <div>
-              <span className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3" style={{ backgroundColor: "rgba(255,140,66,0.1)", color: "#ff8c42" }}>
-                Emergency Hotlines
-              </span>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                Need Immediate Help?
-              </h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Direct lines to Police 119, Suwa Seriya 1990, and DMC 117.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <a href="tel:119" className="rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2.5 text-sm font-bold text-white transition">🚨 Police 119</a>
-              <a href="tel:1990" className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white transition">🚑 Suwa Seriya 1990</a>
-              <a href="tel:117" className="rounded-xl bg-amber-600 hover:bg-amber-500 px-4 py-2.5 text-sm font-bold text-white transition">📞 DMC 117</a>
-              <Link href="/inquiries" className="rounded-xl px-4 py-2.5 text-sm font-bold text-white transition" style={{ backgroundColor: "#ff8c42" }}>🆘 Online</Link>
             </div>
           </div>
         </section>
@@ -996,11 +984,10 @@ export default function NewsPage() {
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   <span className={`rounded-md px-2 py-0.5 text-xs font-bold uppercase border ${selectedNews.badgeStyle}`}>{selectedNews.category}</span>
                   <span className="rounded-md bg-white/20 backdrop-blur-sm px-2 py-0.5 text-xs text-white">{selectedNews.year} · {selectedNews.date}</span>
-                  {selectedNews.isRecent && <span className="rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white">ළඟම ✓</span>}
+                  {selectedNews.isRecent && <span className="rounded-md bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white">Recent ✓</span>}
                   <span className="rounded-md bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">{selectedNews.severity}</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">{selectedNews.title}</h3>
-                <p className="text-sm text-slate-300 mt-1">{selectedNews.sinhalaTitle}</p>
               </div>
             </div>
 
