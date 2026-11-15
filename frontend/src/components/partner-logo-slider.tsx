@@ -20,13 +20,13 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
-        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+        <div className="relative h-10 w-12 sm:h-11 sm:w-13 shrink-0 flex items-center justify-center">
           <Image
             src="/images/partners/suwa-seriya.png"
             alt="1990 Suwa Seriya"
-            width={44}
-            height={44}
-            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            width={52}
+            height={38}
+            className="h-9 sm:h-10 w-auto max-h-10 object-contain rounded-md shadow-2xs"
             unoptimized
           />
         </div>
@@ -236,13 +236,13 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
-        <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 flex items-center justify-center">
+        <div className="relative h-10 w-12 sm:h-11 sm:w-13 shrink-0 flex items-center justify-center">
           <Image
-            src="/images/partners/dmc.png"
-            alt="Disaster Management Centre"
-            width={44}
-            height={44}
-            className="h-9 sm:h-10 w-auto max-h-10 max-w-10 object-contain"
+            src="/images/partners/dmc-117-clean.png"
+            alt="Disaster Management Centre 117"
+            width={52}
+            height={38}
+            className="h-9 sm:h-10 w-auto max-h-10 object-contain"
             unoptimized
           />
         </div>
