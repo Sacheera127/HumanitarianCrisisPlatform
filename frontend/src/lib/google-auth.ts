@@ -24,8 +24,53 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as GoogleCitizenUser;
+    if (raw) return JSON.parse(raw) as GoogleCitizenUser;
+
+    // Fallback: If JWT token exists in localStorage (e.g. from password login)
+    const token = window.localStorage.getItem("hcm_token");
+    if (token && token.split(".").length === 3) {
+      try {
+        const base64Url = token.split(".")[1];
+        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split("")
+            .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+            .join("")
+        );
+        const payload = JSON.parse(jsonPayload);
+        const email =
+          payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"] ||
+          payload.email;
+        const name =
+          payload["name"] ||
+          payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"] ||
+          email?.split("@")[0] ||
+          "Affected Citizen";
+        const role =
+          payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+          payload.role;
+        const sub =
+          payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] ||
+          payload.sub ||
+          "citizen";
+
+        if (role === "citizen" || role === "volunteer") {
+          const fallbackUser: GoogleCitizenUser = {
+            id: String(sub),
+            fullName: name,
+            email: email,
+            picture: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
+            role: role as "citizen" | "volunteer",
+            authMethod: "google",
+            loggedInAt: new Date().toISOString(),
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallbackUser));
+          return fallbackUser;
+        }
+      } catch {}
+    }
+    return null;
   } catch {
     return null;
   }

@@ -4,7 +4,12 @@ public static class J
 {
     public static readonly System.Text.Json.JsonSerializerOptions Web = new(System.Text.Json.JsonSerializerDefaults.Web);
     public static string S(object? o) => System.Text.Json.JsonSerializer.Serialize(o, Web);
-    public static System.Text.Json.JsonElement? P(string? json) => json is null ? null : System.Text.Json.JsonDocument.Parse(json).RootElement.Clone();
+    public static System.Text.Json.JsonElement? P(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try { return System.Text.Json.JsonDocument.Parse(json).RootElement.Clone(); }
+        catch { return null; }
+    }
 }
 
 public class DomainException : Exception { public int StatusCode { get; } public object? Details { get; }
