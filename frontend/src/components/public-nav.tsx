@@ -32,7 +32,6 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },
     { href: "/news", label: "News", key: "news" },
-    { href: "/volunteers", label: "Volunteers", key: "volunteer" },
     { href: "/contacts", label: "Contacts", key: "contacts" },
   ];
 
@@ -254,6 +253,14 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                       >
                         <span>🗺️</span>
                         <span>Weather Map & Shelters</span>
+                      </Link>
+                      <Link
+                        href="/portal?tab=volunteers"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
+                      >
+                        <span>🧑‍🚒</span>
+                        <span>Volunteer Hub & Apply</span>
                       </Link>
                     </div>
 

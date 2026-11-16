@@ -50,14 +50,14 @@ export default function CitizenShell({
   const displayTitle = title || currentItem.label;
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-white border-r border-slate-200/90 text-slate-800 shadow-[1px_0_15px_rgba(0,0,0,0.03)]">
+    <div className="flex h-full flex-col bg-white border-r border-slate-200/90 text-slate-800 shadow-[1px_0_15px_rgba(0,0,0,0.03)]" suppressHydrationWarning>
       {/* ── Brand Logo Header (Matches Home Page Theme) ── */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]">
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
         <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
           🆘
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">Citizen Dashboard</p>
           <p className="text-[11px] font-semibold text-slate-500 truncate">Sri Lanka Emergency Response</p>
         </div>
@@ -236,7 +236,10 @@ export default function CitizenShell({
   );
 
   return (
-    <div className="min-h-screen w-full max-w-full bg-[#f8f9fa] md:grid md:grid-cols-[260px_minmax(0,1fr)] overflow-x-hidden">
+    <div
+      className="min-h-screen w-full max-w-full bg-[#f8f9fa] md:grid md:grid-cols-[260px_minmax(0,1fr)] overflow-x-hidden"
+      suppressHydrationWarning
+    >
       {/* ── Desktop Left Sidebar (Clean Light Divider) ── */}
       <aside className="hidden md:sticky md:top-0 md:block md:h-screen z-40">
         {SidebarContent}

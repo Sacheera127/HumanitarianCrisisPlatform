@@ -99,10 +99,15 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 function CitizenDashboardContent() {
+  const [mounted, setMounted] = useState(false);
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") || "inquiries";
 
   const { user: citizenUser, logout } = useGoogleCitizen();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [activeTab, setActiveTab] = useState<"inquiries" | "new" | "map" | "shelters" | "volunteers">(
     initialTab as "inquiries" | "new" | "map" | "shelters" | "volunteers"
@@ -517,6 +522,17 @@ function CitizenDashboardContent() {
   const fulfilledCount = inquiries.filter((i) => ["fulfilled", "closed"].includes(i.status)).length;
   const nearestShelter = sortedShelters[0];
   const nearestVolunteer = sortedVolunteers[0];
+
+  if (!mounted) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa]" suppressHydrationWarning>
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#ff8c42] border-t-transparent" />
+          <p className="text-xs font-semibold text-slate-500">Loading Citizen Dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <CitizenShell
