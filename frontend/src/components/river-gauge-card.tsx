@@ -29,87 +29,62 @@ const STATUS_CONFIG: Record<
   GaugeStatus,
   {
     label: string;
-    cardBorder: string;
-    cardShadow: string;
     badgeBg: string;
     badgeText: string;
     badgeBorder: string;
     dotColor: string;
     strokeColor: string;
-    fillColorStart: string;
-    fillColorEnd: string;
     barGradient: string;
-    accentColor: string;
   }
 > = {
   major_flood: {
     label: "Major Flood",
-    cardBorder: "border-rose-100 hover:border-rose-200/90",
-    cardShadow: "shadow-[0_10px_30px_-12px_rgba(244,63,94,0.12)] hover:shadow-[0_16px_36px_-12px_rgba(244,63,94,0.2)]",
-    badgeBg: "bg-rose-50/90",
+    badgeBg: "bg-rose-50",
     badgeText: "text-rose-700",
-    badgeBorder: "border-rose-200/70",
+    badgeBorder: "border-rose-200/80",
     dotColor: "bg-rose-500",
     strokeColor: "#f43f5e",
-    fillColorStart: "rgba(244, 63, 94, 0.22)",
-    fillColorEnd: "rgba(244, 63, 94, 0.0)",
     barGradient: "from-rose-400 to-rose-600",
-    accentColor: "text-rose-600",
   },
   minor_flood: {
     label: "Minor Flood",
-    cardBorder: "border-orange-100 hover:border-orange-200/90",
-    cardShadow: "shadow-[0_10px_30px_-12px_rgba(249,115,22,0.12)] hover:shadow-[0_16px_36px_-12px_rgba(249,115,22,0.2)]",
-    badgeBg: "bg-orange-50/90",
+    badgeBg: "bg-orange-50",
     badgeText: "text-orange-700",
-    badgeBorder: "border-orange-200/70",
+    badgeBorder: "border-orange-200/80",
     dotColor: "bg-orange-500",
     strokeColor: "#f97316",
-    fillColorStart: "rgba(249, 115, 22, 0.22)",
-    fillColorEnd: "rgba(249, 115, 22, 0.0)",
     barGradient: "from-amber-400 to-orange-500",
-    accentColor: "text-orange-600",
   },
   alert: {
     label: "Alert Level",
-    cardBorder: "border-amber-100 hover:border-amber-200/90",
-    cardShadow: "shadow-[0_10px_30px_-12px_rgba(245,158,11,0.12)] hover:shadow-[0_16px_36px_-12px_rgba(245,158,11,0.2)]",
-    badgeBg: "bg-amber-50/90",
+    badgeBg: "bg-amber-50",
     badgeText: "text-amber-800",
-    badgeBorder: "border-amber-200/70",
+    badgeBorder: "border-amber-200/80",
     dotColor: "bg-amber-500",
     strokeColor: "#f59e0b",
-    fillColorStart: "rgba(245, 158, 11, 0.22)",
-    fillColorEnd: "rgba(245, 158, 11, 0.0)",
     barGradient: "from-yellow-400 to-amber-500",
-    accentColor: "text-amber-600",
   },
   normal: {
     label: "Normal",
-    cardBorder: "border-emerald-100 hover:border-emerald-200/90",
-    cardShadow: "shadow-[0_10px_30px_-12px_rgba(16,185,129,0.1)] hover:shadow-[0_16px_36px_-12px_rgba(16,185,129,0.18)]",
-    badgeBg: "bg-emerald-50/90",
+    badgeBg: "bg-emerald-50",
     badgeText: "text-emerald-700",
-    badgeBorder: "border-emerald-200/70",
+    badgeBorder: "border-emerald-200/80",
     dotColor: "bg-emerald-500",
     strokeColor: "#10b981",
-    fillColorStart: "rgba(16, 185, 129, 0.22)",
-    fillColorEnd: "rgba(16, 185, 129, 0.0)",
     barGradient: "from-emerald-400 to-emerald-500",
-    accentColor: "text-emerald-600",
   },
 };
 
 /**
- * Builds a smooth SVG curve path and closed area polygon for the 48-hour sparkline.
+ * Builds a smooth SVG curve path and closed area polygon for the compact sparkline.
  */
-function generateSparklinePaths(points: number[], width = 280, height = 44) {
+function generateSparklinePaths(points: number[], width = 280, height = 32) {
   if (points.length < 2) return { path: "", area: "", lastPoint: { x: 0, y: 0 } };
 
   const min = Math.min(...points);
   const max = Math.max(...points);
   const range = max - min || 1;
-  const paddingY = 6;
+  const paddingY = 4;
   const usableHeight = height - paddingY * 2;
 
   const coords = points.map((val, idx) => ({
@@ -164,33 +139,33 @@ export function RiverGaugeCard({
       ? [currentLevel + 1.6, currentLevel + 1.2, currentLevel + 0.9, currentLevel + 0.5, currentLevel + 0.2, currentLevel]
       : [currentLevel - 0.1, currentLevel + 0.15, currentLevel - 0.05, currentLevel + 0.1, currentLevel, currentLevel];
 
-  const { path, area, lastPoint } = generateSparklinePaths(points, 280, 44);
+  const { path, area, lastPoint } = generateSparklinePaths(points, 280, 32);
 
-  // Percentage for progress bar (capped between 5% and 100%)
+  // Percentage for progress bar (capped between 6% and 100%)
   const maxThreshold = thresholds?.max || (thresholds?.major ? thresholds.major * 1.15 : 10);
   const fillPercentage = Math.min(Math.max(Math.round((currentLevel / maxThreshold) * 100), 6), 100);
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-3xl border bg-white/95 p-5 sm:p-6 backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 ${cfg.cardBorder} ${cfg.cardShadow} ${className}`}
+      className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-100/50 bg-white p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgb(0,0,0,0.07)] ${className}`}
     >
       {/* Top Header: River Name & Cute Pill Status Badge */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-1.5">
-            <span className="text-sm">💧</span>
-            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800">
+            <span className="text-xs">💧</span>
+            <h3 className="text-base font-bold tracking-tight text-slate-800">
               {riverName}
             </h3>
           </div>
-          <p className="mt-0.5 text-xs font-medium text-slate-400">
+          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-400">
             {gaugeName}
           </p>
         </div>
 
-        {/* Minimalist Pill Status Badge */}
+        {/* Minimalist Pill Status Badge providing the main color pop */}
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-xs transition-colors ${cfg.badgeBg} ${cfg.badgeText} ${cfg.badgeBorder}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider transition-colors ${cfg.badgeBg} ${cfg.badgeText} ${cfg.badgeBorder}`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${cfg.dotColor} ${
@@ -201,51 +176,51 @@ export function RiverGaugeCard({
         </span>
       </div>
 
-      {/* Primary Metric & Real-time Trend Indicator */}
-      <div className="mt-4 flex items-baseline justify-between">
+      {/* Primary Metric & Crisp Trend Indicator */}
+      <div className="mt-2.5 flex items-baseline justify-between">
         <div className="flex items-baseline gap-1">
-          <span className="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-slate-900">
+          <span className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums text-slate-900">
             {currentLevel.toFixed(1)}
           </span>
-          <span className="text-sm font-semibold text-slate-400">
+          <span className="text-xs font-medium text-gray-400">
             {unit}
           </span>
         </div>
 
-        {/* Trend Indicator with Direction Arrow */}
+        {/* Trend Indicator */}
         <div
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold transition-all ${
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-tight ${
             trend === "rising"
-              ? "bg-rose-50/80 text-rose-600"
+              ? "bg-rose-50 text-rose-600"
               : trend === "falling"
-              ? "bg-emerald-50/80 text-emerald-600"
-              : "bg-slate-50/80 text-slate-600"
+              ? "bg-emerald-50 text-emerald-600"
+              : "bg-slate-50 text-slate-500"
           }`}
         >
-          {trend === "rising" && <span>▲</span>}
-          {trend === "falling" && <span>▼</span>}
+          {trend === "rising" && <span className="text-[9px]">▲</span>}
+          {trend === "falling" && <span className="text-[9px]">▼</span>}
           {trend === "steady" && <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />}
           <span className="capitalize">{trend}</span>
         </div>
       </div>
 
-      {/* 48-Hour Subtle Sparkline Trend Curve */}
-      <div className="mt-3 relative w-full">
-        <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+      {/* Compact 48-Hour Sparkline Trend Curve (h-8) */}
+      <div className="mt-2 relative w-full">
+        <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-gray-400 mb-0.5">
           <span>48h Trend Curve</span>
-          <span className="opacity-75">{trend}</span>
+          <span className="text-[9px] uppercase tracking-wider text-gray-400">{trend}</span>
         </div>
 
-        <div className="h-11 w-full overflow-hidden rounded-xl bg-slate-50/60 p-1">
+        <div className="h-8 w-full overflow-hidden rounded-md bg-slate-50/40 p-0.5">
           <svg
-            viewBox="0 0 280 44"
+            viewBox="0 0 280 32"
             preserveAspectRatio="none"
             className="h-full w-full overflow-visible"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={cfg.strokeColor} stopOpacity="0.25" />
+                <stop offset="0%" stopColor={cfg.strokeColor} stopOpacity="0.18" />
                 <stop offset="100%" stopColor={cfg.strokeColor} stopOpacity="0.0" />
               </linearGradient>
             </defs>
@@ -258,7 +233,7 @@ export function RiverGaugeCard({
               d={path}
               fill="none"
               stroke={cfg.strokeColor}
-              strokeWidth="2.25"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -267,25 +242,24 @@ export function RiverGaugeCard({
             <circle
               cx={lastPoint.x}
               cy={lastPoint.y}
-              r="3.5"
+              r="2.5"
               fill={cfg.strokeColor}
-              className="drop-shadow-xs"
             />
             <circle
               cx={lastPoint.x}
               cy={lastPoint.y}
-              r="6.5"
+              r="5"
               fill={cfg.strokeColor}
-              opacity="0.3"
+              opacity="0.25"
               className="animate-ping"
             />
           </svg>
         </div>
       </div>
 
-      {/* Progress Bar with Water Level Gauge */}
-      <div className="mt-3.5">
-        <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
+      {/* Thin & Elegant Progress Bar (h-1.5) with Thresholds */}
+      <div className="mt-2">
+        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
           <div
             className={`h-full rounded-full bg-gradient-to-r transition-all duration-700 ease-out ${cfg.barGradient}`}
             style={{ width: `${fillPercentage}%` }}
@@ -294,7 +268,7 @@ export function RiverGaugeCard({
 
         {/* Threshold Markers */}
         {thresholds && (
-          <div className="mt-1.5 flex justify-between text-[10px] font-semibold text-slate-400 px-0.5">
+          <div className="mt-1 flex justify-between text-[9px] font-medium uppercase tracking-wider text-gray-400 px-0.5">
             <span>Alert {thresholds.alert}{unit}</span>
             <span>Minor {thresholds.minor}{unit}</span>
             <span>Major {thresholds.major}{unit}</span>
@@ -302,12 +276,12 @@ export function RiverGaugeCard({
         )}
       </div>
 
-      {/* Bottom Footer: Last Updated Text */}
-      <div className="mt-4 pt-3 border-t border-slate-100/90 flex items-center justify-between text-[10px] font-bold tracking-wider">
-        <span className="text-slate-400 uppercase">
+      {/* Bottom Footer: Minimalist Timestamp */}
+      <div className="mt-2.5 pt-2 border-t border-slate-100/60 flex items-center justify-between text-[9px] font-medium uppercase tracking-wider text-gray-400">
+        <span>
           {lastUpdated.toUpperCase().startsWith("UPDATED") ? lastUpdated.toUpperCase() : `UPDATED ${lastUpdated.toUpperCase()}`}
         </span>
-        <span className="text-slate-400 font-medium lowercase">
+        <span className="lowercase">
           auto-synced
         </span>
       </div>
