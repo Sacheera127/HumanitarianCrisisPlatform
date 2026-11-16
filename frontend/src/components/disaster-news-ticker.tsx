@@ -11,7 +11,6 @@ export interface DisasterNewsItem {
   categoryColor: string;
   severity: string;
   title: string;
-  sinhalaTitle: string;
   location: string;
   summary: string;
   fullStory: string;
@@ -30,7 +29,6 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     categoryColor: "bg-rose-100 text-rose-700 border-rose-300",
     severity: "Level 5 National Catastrophe",
     title: "The Great Indian Ocean Boxing Day Tsunami",
-    sinhalaTitle: "2004 මහා සුනාමි ඛේදවාචකය සහ වෙරළබඩ ව්‍යසනය",
     location: "Coastal Belt (Galle, Matara, Hambantota, Ampara, Batticaloa, Jaffna)",
     summary:
       "A 9.1 magnitude mega-thrust undersea earthquake off Sumatra triggered catastrophic 10m tsunami waves crashing into two-thirds of Sri Lanka's coastline within two hours.",
@@ -55,7 +53,6 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     categoryColor: "bg-amber-100 text-amber-800 border-amber-300",
     severity: "Catastrophic Slope Failure",
     title: "Aranayake Samasara Hill Landslide Tragedy",
-    sinhalaTitle: "අරණායක සාමසර කන්ද මහා නායයෑමේ ඛේදවාචකය",
     location: "Aranayake, Kegalle District (Sabaragamuwa Province)",
     summary:
       "Torrential tropical rainfall exceeding 350mm within 24 hours triggered a massive geological collapse of Samasara Hill, burying three entire villages under deep mud and rock.",
@@ -80,7 +77,6 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     categoryColor: "bg-blue-100 text-blue-700 border-blue-300",
     severity: "Major Urban Basin Inundation",
     title: "Kelani River Basin & Southern Mega Monsoon Floods",
-    sinhalaTitle: "කැලණි ගංගා ද්‍රෝණිය සහ දකුණු පළාත් මහා ගංවතුර උවදුර",
     location: "Colombo (Kolonnawa, Kaduwela, Wellampitiya), Gampaha, Kalutara, Galle, Matara",
     summary:
       "Record monsoon cloudbursts caused the Kelani and Kalu rivers to crest over critical danger marks, flooding urban and rural settlements with up to 10 feet of water.",
@@ -105,7 +101,6 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     categoryColor: "bg-teal-100 text-teal-800 border-teal-300",
     severity: "High Hazard Flash Emergency",
     title: "Central Highlands Cloudburst & Mountain Pass Disruptions",
-    sinhalaTitle: "මධ්‍යම කඳුකරයේ හදිසි වලාකුළු පිපිරුම් සහ නායයෑම් ආපදා",
     location: "Nuwara Eliya, Badulla, Kandy, Ratnapura, Ella, Hatton",
     summary:
       "Sudden localized cloudbursts caused flash floods and cut off key mountain highways, isolating tea estate communities and tourist transit hubs.",
@@ -130,7 +125,6 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     categoryColor: "bg-emerald-100 text-emerald-800 border-emerald-300",
     severity: "Nationwide 24/7 Free EMT Service",
     title: "1990 Suwa Seriya: Free Pre-Hospital Emergency Care",
-    sinhalaTitle: "1990 සුවසැරිය: දිවයින පුරා නොමිලේ හදිසි ගිලන්රථ විප්ලවය",
     location: "Islandwide Coverage across all 25 Districts of Sri Lanka",
     summary:
       "Launched to provide free pre-hospital trauma care and emergency transport, 1990 Suwa Seriya became Sri Lanka's foremost first responder during national crises.",
@@ -208,7 +202,7 @@ export default function DisasterNewsTicker() {
             Sri Lanka Disaster Highlights & News Bulletin
           </h2>
           <p className="mt-1 text-sm sm:text-base text-slate-600 max-w-2xl">
-            ලංකාවේ සිදුවූ ප්‍රධාන ආපදා සිදුවීම්, ගංවතුර, නායයෑම් සහ මුදාගැනීමේ මෙහෙයුම් පිළිබඳ සවිස්තරාත්මක වාර්තා (Click to popup details).
+            Key disaster response missions, flood rescue operations, and slope safety bulletins across Sri Lanka (Click to view full report).
           </p>
         </div>
 
@@ -270,7 +264,7 @@ export default function DisasterNewsTicker() {
           <div className="mt-4 flex-1 flex flex-col justify-between">
             <div>
               <div className="text-xs font-bold text-slate-500 mb-1">
-                {activeItem.sinhalaTitle}
+                {activeItem.location}
               </div>
               <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">
                 {activeItem.summary}
@@ -362,7 +356,7 @@ export default function DisasterNewsTicker() {
                     </h4>
 
                     <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
-                      {news.sinhalaTitle} · {news.location}
+                      {news.location}
                     </p>
 
                     <div className="mt-2 flex items-center justify-between text-[11px]">
@@ -430,7 +424,7 @@ export default function DisasterNewsTicker() {
                   {selectedNews.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 mt-1 font-medium">
-                  {selectedNews.sinhalaTitle}
+                  {selectedNews.location}
                 </p>
               </div>
             </div>

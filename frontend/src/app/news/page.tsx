@@ -11,15 +11,15 @@ export interface DisasterArticle {
   year: string;
   date: string;
   isRecent: boolean;
-  category: "Floods" | "Landslides" | "Tsunami" | "Emergency" | "Weather" | "Marine";
+  category: "Floods" | "Landslides" | "Tsunami" | "Emergency" | "Weather" | "Marine" | "Cyclone" | "Policy";
   badgeText: string;
   badgeStyle: string;
-  severity: "Level 5 Catastrophe" | "Urgent Amber Alert" | "Severe Inundation" | "National Milestone" | "Advisory Warning";
+  severity: "Level 5 Catastrophe" | "Urgent Amber Alert" | "Severe Inundation" | "National Milestone" | "Advisory Warning" | "Active Flood Warning" | "Flash Emergency" | "National Initiative";
   title: string;
   leadExcerpt: string;
   location: string;
   district: string;
-  province: "Western" | "Central" | "Southern" | "Sabaragamuwa" | "Eastern" | "Northern" | "Islandwide";
+  province: "Western" | "Central" | "Southern" | "Sabaragamuwa" | "Eastern" | "Northern" | "Islandwide" | "Uva / Southern" | "Central / Eastern";
   fullStory: string;
   image: string;
   impactStats: { label: string; value: string }[];
@@ -30,6 +30,125 @@ export interface DisasterArticle {
 
 // ── Real-World Sri Lanka Disaster Database (Recent Highlights First) ──
 const ALL_NEWS_DATABASE: DisasterArticle[] = [
+  // ── BREAKING / ACTIVE 2026 ──────────────────────────────────────────
+  {
+    id: "nilwala-flood-warning-nov2026",
+    year: "2026",
+    date: "November 16, 2026",
+    isRecent: true,
+    category: "Floods",
+    badgeText: "BREAKING · NOV 2026",
+    badgeStyle: "bg-rose-50 text-rose-700 border-rose-200",
+    severity: "Active Flood Warning",
+    title: "Nilwala, Gin & Attanagalu Oya Flood Warnings Issued — Low Pressure in Bay of Bengal",
+    leadExcerpt:
+      "A low-pressure system deepening in the southeast Bay of Bengal triggered flood alerts on the Nilwala Ganga, Gin Ganga, Kalu Ganga, and Attanagalu Oya. Over 2,600 people affected across Southern and Western provinces. Warnings lifted at 15:00 today as levels recede.",
+    location: "Matara, Galle, Kalutara, Gampaha Districts",
+    district: "Matara",
+    province: "Southern",
+    fullStory:
+      "A low-pressure area over the southeast Bay of Bengal intensified into a depression on November 14–15, 2026, bringing heavy rainfall across Sri Lanka's southern and western catchments. The Department of Irrigation's Hydrology and Disaster Management Division issued active flood warnings for the Nilwala Ganga (Panadugama), Gin Ganga (Baddegama), Kalu Ganga sub-basins, and Attanagalu Oya as river levels surged above spill marks. Over 2,600 people were directly affected, and emergency shelters were activated in Matara and Galle. Strong wind and rough sea warnings were simultaneously issued for all coastal marine zones. The low-pressure system tracked away toward the central Bay of Bengal by November 16, and the Irrigation Department officially lifted all flood warnings at 15:00 hrs as water levels normalized across all monitored basins.",
+    image: "/images/real-lanka-villagers-flood.jpg",
+    impactStats: [
+      { label: "People Affected", value: "2,600+" },
+      { label: "River Basins Warned", value: "4 Basins" },
+      { label: "Marine Zones Alert", value: "All Coastal Sectors" },
+      { label: "Warning Lifted", value: "16 Nov, 15:00" },
+    ],
+    agencies: ["Department of Irrigation (Hydrology Div)", "Disaster Management Centre (DMC)", "Department of Meteorology", "Sri Lanka Coast Guard"],
+    keyLesson:
+      "Real-time hydrological telemetry and inter-agency coordination enabled swift flood warnings and timely lifting of alerts, minimizing risk to coastal and riverside communities.",
+    readTime: "3 min read",
+  },
+  {
+    id: "eu-undp-drm-framework-2026",
+    year: "2026",
+    date: "November 2026",
+    isRecent: true,
+    category: "Policy",
+    badgeText: "POLICY · NOV 2026",
+    badgeStyle: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    severity: "National Initiative",
+    title: "EU & UNDP Launch 24-Month Sri Lanka Disaster Risk Management Framework",
+    leadExcerpt:
+      "The Government of Sri Lanka, EU, and UNDP launched a 24-month project to shift from reactive relief to proactive, risk-informed anticipatory action. Pilot districts are Passara (Badulla) and Malimboda (Matara). Over 3,200 officials and 3,260 community members are targeted.",
+    location: "Passara (Badulla) & Malimboda (Matara) — Pilot Districts; Islandwide National Level",
+    district: "Badulla",
+    province: "Uva / Southern",
+    fullStory:
+      "In November 2026, following lessons learned from Cyclone Ditwah and recurring monsoon disasters, the Government of Sri Lanka, the European Union (DG ECHO), and the UNDP formally launched the 'Strengthening Sri Lanka's Disaster Risk Management Framework' initiative. Implemented in partnership with the Disaster Management Centre (DMC), Ministry of Defence, and Save the Children International, the 24-month project focuses on two parallel tracks: a national governance-reform component targeting 3,200 government and technical officials in standardizing SOPs and linking early-warning intelligence to early action; and a sub-national pilot operating in Passara Divisional Secretariat (Badulla District) and Malimboda Divisional Secretariat (Matara District), where community-based preparedness models, school-level simulation drills, and localized early-warning dissemination are being rolled out. The initiative aims to directly benefit over 3,260 vulnerable community members, with special emphasis on children, women, the elderly, and persons with disabilities.",
+    image: "/images/real-lanka-relief-camp.jpg",
+    impactStats: [
+      { label: "Project Duration", value: "24 Months" },
+      { label: "Gov Officials Trained", value: "3,200+" },
+      { label: "Community Members", value: "3,260+ Direct" },
+      { label: "Pilot Districts", value: "Badulla & Matara" },
+    ],
+    agencies: ["UNDP Sri Lanka", "European Union (DG ECHO)", "Disaster Management Centre (DMC)", "Save the Children International"],
+    keyLesson:
+      "Shifting from reactive post-disaster relief to anticipatory, forecast-based action with community-level capacity building is the cornerstone of modern resilient disaster management.",
+    readTime: "4 min read",
+  },
+  {
+    id: "august-2026-monsoon-floods",
+    year: "2026",
+    date: "August 2026",
+    isRecent: true,
+    category: "Floods",
+    badgeText: "MONSOON · AUG 2026",
+    badgeStyle: "bg-blue-50 text-blue-700 border-blue-200",
+    severity: "Flash Emergency",
+    title: "August 2026 Monsoon Flash Floods & Landslides: Central Highlands Emergency",
+    leadExcerpt:
+      "Heavy southwest monsoon rains in August 2026 triggered flash floods and destructive landslides across Nuwara Eliya, Kandy, and Sabaragamuwa. At least 7 people killed, 3,500+ displaced, schools closed. Army and Navy rescue teams deployed.",
+    location: "Nuwara Eliya, Kandy, Ratnapura, Sabaragamuwa Province",
+    district: "Nuwara Eliya",
+    province: "Central",
+    fullStory:
+      "In early August 2026, severe southwest monsoon rains unleashed flash floods and mudslides across Sri Lanka's central highlands. The Nuwara Eliya, Kandy, and Ratnapura districts were hardest hit, with at least 7 fatalities reported as mudslides buried homes on saturated hillsides. Over 3,500 people were evacuated to emergency shelters, with broader regional counts exceeding 6,000 affected individuals. Major rivers including the Kelani and Mahaweli neared critical spill levels, prompting red-level flood and landslide warnings from the Disaster Management Centre (DMC) and NBRO. Schools across the central highlands were ordered closed, and Sri Lanka Army engineering regiments alongside Sri Lanka Navy rescue boats were deployed to assist stranded communities. Over 300 homes sustained structural damage. The disaster echoed vulnerabilities highlighted by Cyclone Ditwah nine months earlier, reinforcing urgent calls for upgraded community-level early warning sirens in mountainous estates.",
+    image: "/images/real-lanka-koslanda-landslide.jpg",
+    impactStats: [
+      { label: "Lives Lost", value: "7 Fatalities" },
+      { label: "Displaced to Shelters", value: "3,500+" },
+      { label: "Homes Damaged", value: "300+" },
+      { label: "Schools Closed", value: "Central Province" },
+    ],
+    agencies: ["DMC (117)", "NBRO Landslide Safety", "Sri Lanka Army Engineering", "Sri Lanka Navy Rescue"],
+    keyLesson:
+      "Recurrent monsoon emergencies in the central highlands demand permanent community-level early-warning siren networks and estate-level evacuation drills as standard protocol.",
+    readTime: "4 min read",
+  },
+  // ── CYCLONE DITWAH 2025 ─────────────────────────────────────────────
+  {
+    id: "cyclone-ditwah-2025",
+    year: "2025",
+    date: "November 28 – December 2025",
+    isRecent: true,
+    category: "Cyclone",
+    badgeText: "MAJOR DISASTER · 2025",
+    badgeStyle: "bg-purple-50 text-purple-700 border-purple-200",
+    severity: "Level 5 Catastrophe",
+    title: "Cyclone Ditwah (2025): Sri Lanka's Deadliest Disaster Since 2004 Tsunami",
+    leadExcerpt:
+      "Cyclone Ditwah made landfall on Sri Lanka's eastern coast on November 28, 2025, bringing 150–500mm rainfall and catastrophic floods and landslides across all 25 districts. 618–647 killed, 2.2 million people affected, US$4.1 billion in damages — the worst disaster since the 2004 Indian Ocean Tsunami.",
+    location: "All 25 Districts — Eastern Landfall (Trincomalee / Batticaloa) | Hardest Hit: Kandy, Badulla, Nuwara Eliya, Gampaha",
+    district: "Kandy",
+    province: "Central / Eastern",
+    fullStory:
+      "On November 28, 2025, Cyclonic Storm Ditwah made landfall along Sri Lanka's eastern coastline, unleashing sustained torrential rainfall of 150–500mm and generating the most destructive floods and landslides the island had experienced since the 2004 Boxing Day Tsunami. All 25 districts were directly impacted. The central hill country districts of Kandy, Badulla, Nuwara Eliya, and Matale endured the highest death tolls from sudden landslides that buried homes in mountainous estate communities. Western and low-lying districts including Gampaha, Colombo, and Puttalam faced catastrophic urban flooding as the Kelani River crested to record levels. Northern and eastern coastal districts — Trincomalee, Batticaloa, Mannar, and Jaffna — suffered severe storm surges, agricultural inundation, and severed communications infrastructure. Official fatality counts from the DMC, WHO, and IOM stood at 618–647 deaths, with 180–210 people missing. Close to 230,000–286,000 people were internally displaced at the peak, with 1.4–2.2 million people (approximately 10% of Sri Lanka's population) directly impacted overall. A World Bank GRADE assessment estimated direct physical damage at approximately US$4.1 billion — roughly 4% of GDP — including US$1.73 billion in infrastructure damage, US$814 million in agricultural losses, and tens of thousands of homes destroyed or damaged. The Sri Lanka Tri-Forces mounted the largest post-disaster domestic mobilization in decades, while the UN, IFRC, Red Cross, WHO, and international humanitarian organizations launched emergency relief operations.",
+    image: "/images/real-lanka-ditwah-satellite.jpg",
+    impactStats: [
+      { label: "Fatalities", value: "618 – 647" },
+      { label: "People Affected", value: "2.2 Million" },
+      { label: "Internally Displaced", value: "286,000+" },
+      { label: "Economic Damage", value: "US$ 4.1 Billion" },
+    ],
+    agencies: ["DMC (117)", "Sri Lanka Tri-Forces SAR", "Sri Lanka Red Cross (1989)", "UN / IFRC Emergency Response"],
+    keyLesson:
+      "Cyclone Ditwah exposed critical gaps in real-time community early-warning dissemination at the local government level and accelerated calls for a nationwide automated disaster alert system linked to every Divisional Secretariat.",
+    readTime: "6 min read",
+  },
+  // ── RECENT 2024 ──────────────────────────────────────────────────────
   {
     id: "monsoon-2026-active",
     year: "2026",
@@ -47,7 +166,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Islandwide",
     fullStory:
       "With active monsoon convergence bands approaching Sri Lanka's western coastal shelf, the National Disaster Management Council placed all 25 District Secretariats on Level 2 operational standby. Sri Lanka Navy deployment teams have pre-positioned 45 motorized rescue boats in flood-prone Ratnapura, Kalutara, and Galle basins. Strategic relief warehouses have stockpiled 50,000 emergency food packs, while 1990 Suwa Seriya has placed auxiliary trauma vehicles on call 24/7 to guarantee rapid evacuation.",
-    image: "/images/sl-flood-monitoring.jpg",
+    image: "/images/real-lanka-navy-rescue.jpg",
     impactStats: [
       { label: "Districts on Standby", value: "25 Districts" },
       { label: "Pre-positioned Boats", value: "45 Rescue Dinghies" },
@@ -76,7 +195,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Western",
     fullStory:
       "In late May and early June 2024, an intense localized monsoon trough unleashed catastrophic rainfall exceeding 400mm within 36 hours. Over 240,000 citizens were displaced or marooned as river gauge levels at Hanwella and Glencorse surpassed critical thresholds. Sri Lanka Navy deployed 30 rescue boat squads, while Air Force helicopters conducted reconnaissance over Colombo expressways. Over 110 temporary welfare relief centers were activated across schools and temples with hot meals distributed via community disaster committees.",
-    image: "/images/hero.jpg",
+    image: "/images/real-lanka-urban-bus-flood.jpg",
     impactStats: [
       { label: "Citizens Impacted", value: "240,000+" },
       { label: "Displaced to Shelters", value: "32,000+" },
@@ -134,7 +253,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Eastern",
     fullStory:
       "A deep atmospheric depression in the southwest Bay of Bengal rapidly intensified off the east coast of Sri Lanka in late November 2024. Squally winds reaching 75 km/h and high sea swells endangered offshore fishing fleets. The Sri Lanka Coast Guard and Navy activated naval patrol vessels from Trincomalee and Kankesanthurai, guiding 45 multi-day trawlers safely into harbor berths, while coastal flood defenses were pre-positioned along vulnerable estuaries.",
-    image: "/images/hero.jpg",
+    image: "/images/real-lanka-eastern-flood.jpg",
     impactStats: [
       { label: "Gale Wind Speeds", value: "75+ km/h" },
       { label: "Boats Escorted Home", value: "45 Trawlers" },
@@ -163,7 +282,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Islandwide",
     fullStory:
       "To eliminate manual stick gauge readings in heavy torrential darkness, the Department of Irrigation deployed automated solar-powered ultrasonic river stage sensors at critical chokepoints including Nagalagam Street, Hanwella, Baddegama, and Holombuwa. Data streams directly to the SL-DMS server every 5 minutes, allowing early warning predictive models to forecast flood arrival times and alert downstream municipal councils 6 hours before inundation.",
-    image: "/images/sl-dms-logo.jpg",
+    image: "/images/sl-flood-monitoring.jpg",
     impactStats: [
       { label: "Active Sensor Stations", value: "42 Telemetry Hubs" },
       { label: "Telemetry Interval", value: "Every 5 Minutes" },
@@ -221,7 +340,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Southern",
     fullStory:
       "On Boxing Day morning in 2004, the coastal belt of Sri Lanka suffered the deadliest natural catastrophe in modern history. Towering waves pulverized towns, bridges, and infrastructure from Jaffna in the north, along the entire eastern seaboard, and around Galle, Peraliya, and Kalutara. Over 35,000 lives were lost, including passengers on the Samudra Devi coastal train at Peraliya. In response, Parliament enacted the Sri Lanka Disaster Management Act No. 13 of 2005, giving birth to the Disaster Management Centre (DMC) and the National Disaster Early Warning System.",
-    image: "/images/sl-tsunami-recovery.jpg",
+    image: "/images/real-lanka-tsunami-matara.jpg",
     impactStats: [
       { label: "Fatalities Recorded", value: "35,322+" },
       { label: "Coastal Evacuees", value: "500,000+" },
@@ -279,7 +398,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Western",
     fullStory:
       "Severe cyclonic depressions triggered massive downpours exceeding 400mm across western river basins. Areas including Wellampitiya, Sedawatta, and Biyagama remained inundated for over eight consecutive days, shutting down critical water pumping stations and electric substations. Sri Lanka Navy flood boat units and Air Force Bell 412 helicopters performed rooftop air-winches, while community shelters distributed cooked rations to over 200,000 displaced families.",
-    image: "/images/sl-flood-monitoring.jpg",
+    image: "/images/real-lanka-navy-rescue.jpg",
     impactStats: [
       { label: "Citizens Affected", value: "650,000+" },
       { label: "Displaced to Shelters", value: "230,000+" },
@@ -308,7 +427,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
     province: "Western",
     fullStory:
       "The Singapore-flagged vessel MV X-Press Pearl suffered a catastrophic chemical fire 9.5 nautical miles off Colombo Harbor. Sri Lanka Navy patrol vessels, Air Force Bell 412 helicopters dropping dry chemical powder, and Indian Coast Guard tugboats battled flames for 12 days. Billions of microplastic nurdles and burnt chemical residues washed ashore across 80km of beaches. The crisis led to strict hazardous maritime protocols and advanced shoreline containment booms.",
-    image: "/images/hero.jpg",
+    image: "/images/real-lanka-xpress-pearl.jpg",
     impactStats: [
       { label: "Chemical Containers", value: "1,486 Units" },
       { label: "Coastline Scrubbed", value: "80 Kilometers" },
@@ -862,8 +981,8 @@ export default function NewsPage() {
                     <button onClick={(e) => toggleSpeech(article, e)} className="absolute top-3 right-3 h-8 w-8 grid place-items-center rounded-full bg-white/90 backdrop-blur-sm text-slate-600 hover:text-rose-600 transition shadow-sm cursor-pointer text-sm">
                       {isSpeaking && speakingArticleId === article.id ? "⏸" : "🔊"}
                     </button>
-                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/60 to-transparent flex items-end px-3 pb-2">
-                      <span className="text-[10px] font-semibold text-amber-300 uppercase tracking-wide">{article.location}</span>
+                    <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent flex items-end px-3.5 pb-2">
+                      <span className="text-[11px] font-semibold text-amber-200 tracking-wide truncate">{article.location}</span>
                     </div>
                   </div>
 
