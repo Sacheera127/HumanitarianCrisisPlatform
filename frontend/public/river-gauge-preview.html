@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>River Basin Water Level Monitor · SL-DMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+
+    body {
+      background: #060b14;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(37,99,235,0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(16,185,129,0.04), transparent);
+    }
+
+    /* Glassmorphism card base */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.065);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Status-specific glow on hover */
+    .card-major:hover  { box-shadow: 0 24px 60px -12px rgba(225,29,72,0.28), 0 0 0 1px rgba(225,29,72,0.15); }
+    .card-minor:hover  { box-shadow: 0 24px 60px -12px rgba(249,115,22,0.25), 0 0 0 1px rgba(249,115,22,0.15); }
+    .card-alert:hover  { box-shadow: 0 24px 60px -12px rgba(245,158,11,0.22), 0 0 0 1px rgba(245,158,11,0.15); }
+    .card-normal:hover { box-shadow: 0 24px 60px -12px rgba(16,185,129,0.20), 0 0 0 1px rgba(16,185,129,0.15); }
+
+    /* Gradient track base */
+    .gauge-track {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Glow pill for status badge */
+    .badge-major  { background: rgba(225,29,72,0.15);  color: #fb7185; border: 1px solid rgba(225,29,72,0.3);  }
+    .badge-minor  { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+    .badge-alert  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-normal { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+
+    /* Live dot pulse colours */
+    .dot-major  { background: #e11d48; box-shadow: 0 0 8px 2px rgba(225,29,72,0.7); }
+    .dot-minor  { background: #f97316; box-shadow: 0 0 8px 2px rgba(249,115,22,0.7); }
+    .dot-alert  { background: #f59e0b; box-shadow: 0 0 8px 2px rgba(245,158,11,0.7); }
+    .dot-normal { background: #10b981; box-shadow: 0 0 8px 2px rgba(16,185,129,0.6); }
+
+    /* Big number glow */
+    .num-major  { color: #fff1f2; text-shadow: 0 0 40px rgba(225,29,72,0.35); }
+    .num-minor  { color: #fff7ed; text-shadow: 0 0 40px rgba(249,115,22,0.30); }
+    .num-alert  { color: #fffbeb; text-shadow: 0 0 40px rgba(245,158,11,0.28); }
+    .num-normal { color: #ecfdf5; text-shadow: 0 0 40px rgba(16,185,129,0.25); }
+
+    /* Gauge track fill */
+    .fill-major  { background: linear-gradient(90deg, #7f1d1d, #e11d48); box-shadow: 0 0 10px rgba(225,29,72,0.6); }
+    .fill-minor  { background: linear-gradient(90deg, #7c2d12, #f97316); box-shadow: 0 0 10px rgba(249,115,22,0.6); }
+    .fill-alert  { background: linear-gradient(90deg, #78350f, #f59e0b); box-shadow: 0 0 10px rgba(245,158,11,0.6); }
+    .fill-normal { background: linear-gradient(90deg, #064e3b, #10b981); box-shadow: 0 0 10px rgba(16,185,129,0.5); }
+
+    /* Pin glow */
+    .pin-major  { background: #e11d48; box-shadow: 0 0 10px 3px rgba(225,29,72,0.8); }
+    .pin-minor  { background: #f97316; box-shadow: 0 0 10px 3px rgba(249,115,22,0.8); }
+    .pin-alert  { background: #f59e0b; box-shadow: 0 0 10px 3px rgba(245,158,11,0.8); }
+    .pin-normal { background: #10b981; box-shadow: 0 0 10px 3px rgba(16,185,129,0.7); }
+
+    /* Risk chip */
+    .risk-major  { background: rgba(225,29,72,0.10);  color: #fda4af; border: 1px solid rgba(225,29,72,0.25);  }
+    .risk-minor  { background: rgba(249,115,22,0.10); color: #fdba74; border: 1px solid rgba(249,115,22,0.25); }
+    .risk-alert  { background: rgba(245,158,11,0.10); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+    .risk-normal { background: rgba(16,185,129,0.10); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+
+    /* Section border separator */
+    .section-line { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.8); }
+    }
+    .pulse-ring { animation: pulseGlow 2s ease-in-out infinite; }
+
+    /* Trend pill */
+    .trend-rising  { background: rgba(225,29,72,0.12);  color: #fb7185; border: 1px solid rgba(225,29,72,0.2);  }
+    .trend-falling { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }
+    .trend-steady  { background: rgba(148,163,184,0.10); color: #94a3b8; border: 1px solid rgba(148,163,184,0.15); }
+
+    /* Icon containers */
+    .icon-major  { background: rgba(225,29,72,0.12);  border: 1px solid rgba(225,29,72,0.2);  }
+    .icon-minor  { background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.2); }
+    .icon-alert  { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.2); }
+    .icon-normal { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.2); }
+
+    /* Accent top bar on card top */
+    .accent-major  { background: linear-gradient(90deg, #e11d48, #f43f5e, transparent); }
+    .accent-minor  { background: linear-gradient(90deg, #f97316, #fb923c, transparent); }
+    .accent-alert  { background: linear-gradient(90deg, #f59e0b, #fbbf24, transparent); }
+    .accent-normal { background: linear-gradient(90deg, #10b981, #34d399, transparent); }
+  </style>
+</head>
+<body class="min-h-screen px-4 py-14 sm:px-8">
+
+  <!-- Section Header -->
+  <div class="mx-auto max-w-5xl">
+    <div class="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+      <div>
+        <!-- Live status eyebrow -->
+        <div class="inline-flex items-center gap-2.5 mb-4">
+          <span class="relative flex h-2 w-2">
+            <span class="pulse-ring absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#3b82f6; box-shadow:0 0 8px 2px rgba(59,130,246,0.7);"></span>
+          </span>
+          <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-400">Live Hydrometric Telemetry</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          River Basin<br/>
+          <span style="color:#94a3b8; font-weight:300;">Water Level Monitor</span>
+        </h1>
+        <p class="mt-3 text-sm font-medium text-slate-500 max-w-sm leading-relaxed">
+          Real-time gauge readings in metres. Move to higher ground if your river exceeds flood thresholds.
+        </p>
+      </div>
+
+      <!-- Summary chips -->
+      <div class="flex flex-wrap gap-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold badge-major">
+          <span class="h-1.5 w-1.5 rounded-full dot-major pulse-ring"></span> 1 MAJOR
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold badge-minor">
+          <span class="h-1.5 w-1.5 rounded-full dot-minor"></span> 1 MINOR
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold badge-alert">
+          <span class="h-1.5 w-1.5 rounded-full dot-alert"></span> 1 ALERT
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold badge-normal">
+          <span class="h-1.5 w-1.5 rounded-full dot-normal"></span> 1 NORMAL
+        </span>
+      </div>
+    </div>
+
+    <!-- Section separator -->
+    <div class="section-line h-px w-full mb-10"></div>
+
+    <!-- 2×2 Grid -->
+    <div class="grid gap-5 sm:grid-cols-2">
+
+      <!-- ═══════════════════════════════════════════════
+           Card 1 · KALU GANGA · MAJOR FLOOD
+           ═══════════════════════════════════════════════ -->
+      <article class="glass-card card-major rounded-3xl overflow-hidden relative">
+        <!-- Accent top line -->
+        <div class="accent-major h-[3px] w-full absolute top-0 left-0"></div>
+
+        <div class="p-6 pt-7">
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="icon-major flex h-10 w-10 items-center justify-center rounded-2xl text-lg">💧</div>
+              <div>
+                <h2 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Kalu Ganga</h2>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Ratnapura Gauge</p>
+              </div>
+            </div>
+            <span class="badge-major inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest shrink-0">
+              <span class="relative flex h-1.5 w-1.5">
+                <span class="pulse-ring absolute inline-flex h-full w-full rounded-full" style="background:rgba(225,29,72,0.6)"></span>
+                <span class="relative inline-flex h-1.5 w-1.5 rounded-full dot-major"></span>
+              </span>
+              Major Flood
+            </span>
+          </div>
+
+          <!-- Big Number -->
+          <div class="flex items-end justify-between mb-5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Current Level</div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-[64px] font-thin leading-none tracking-tighter num-major tabular-nums">9.4</span>
+                <span class="text-xl font-light text-slate-500 -translate-y-1">m</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="trend-rising inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold">
+                <span>▲</span> Rising
+              </span>
+              <span class="risk-major inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold">
+                🚨 +0.4m above major
+              </span>
+            </div>
+          </div>
+
+          <!-- Gauge Meter -->
+          <div class="mb-4">
+            <div class="relative h-2 w-full rounded-full gauge-track overflow-hidden">
+              <!-- fill: 9.4 / 10(max) = 94% -->
+              <div class="fill-major h-full rounded-full transition-all duration-700" style="width:94%"></div>
+            </div>
+            <!-- Level pin -->
+            <div class="relative -mt-[18px]" style="margin-left: calc(94% - 5px)">
+              <div class="pin-major h-[18px] w-[10px] rounded-full border-2 border-white/20 mx-auto"></div>
+            </div>
+            <div class="mt-3 flex justify-between text-[10px] font-semibold text-slate-600">
+              <div class="text-left"><div class="text-slate-500">Alert</div><div class="text-slate-400 font-bold">7m</div></div>
+              <div class="text-center"><div class="text-slate-500">Minor</div><div class="text-slate-400 font-bold">8m</div></div>
+              <div class="text-right"><div class="text-slate-500">Major</div><div class="text-slate-400 font-bold">9m</div></div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="section-line h-px w-full mb-3"></div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span class="uppercase tracking-wider">Updated 8 min ago</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full dot-major pulse-ring"></span>
+              <span class="text-slate-500">live</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ═══════════════════════════════════════════════
+           Card 2 · KELANI GANGA · MINOR FLOOD
+           ═══════════════════════════════════════════════ -->
+      <article class="glass-card card-minor rounded-3xl overflow-hidden relative">
+        <div class="accent-minor h-[3px] w-full absolute top-0 left-0"></div>
+        <div class="p-6 pt-7">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="icon-minor flex h-10 w-10 items-center justify-center rounded-2xl text-lg">💧</div>
+              <div>
+                <h2 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Kelani Ganga</h2>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Nagalagam Street Gauge</p>
+              </div>
+            </div>
+            <span class="badge-minor inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest shrink-0">
+              <span class="relative flex h-1.5 w-1.5">
+                <span class="pulse-ring absolute inline-flex h-full w-full rounded-full" style="background:rgba(249,115,22,0.6)"></span>
+                <span class="relative inline-flex h-1.5 w-1.5 rounded-full dot-minor"></span>
+              </span>
+              Minor Flood
+            </span>
+          </div>
+
+          <div class="flex items-end justify-between mb-5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Current Level</div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-[64px] font-thin leading-none tracking-tighter num-minor tabular-nums">6.4</span>
+                <span class="text-xl font-light text-slate-500 -translate-y-1">m</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="trend-rising inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold">
+                <span>▲</span> Rising
+              </span>
+              <span class="risk-minor inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold">
+                ⚠️ +0.3m above minor
+              </span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="relative h-2 w-full rounded-full gauge-track overflow-hidden">
+              <!-- 6.4 / 8.5 max = 75.3% -->
+              <div class="fill-minor h-full rounded-full transition-all duration-700" style="width:75%"></div>
+            </div>
+            <div class="relative -mt-[18px]" style="margin-left: calc(75% - 5px)">
+              <div class="pin-minor h-[18px] w-[10px] rounded-full border-2 border-white/20 mx-auto"></div>
+            </div>
+            <div class="mt-3 flex justify-between text-[10px] font-semibold text-slate-600">
+              <div class="text-left"><div class="text-slate-500">Alert</div><div class="text-slate-400 font-bold">5m</div></div>
+              <div class="text-center"><div class="text-slate-500">Minor</div><div class="text-slate-400 font-bold">6.1m</div></div>
+              <div class="text-right"><div class="text-slate-500">Major</div><div class="text-slate-400 font-bold">7.5m</div></div>
+            </div>
+          </div>
+
+          <div class="section-line h-px w-full mb-3"></div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span class="uppercase tracking-wider">Updated 12 min ago</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full dot-minor pulse-ring"></span>
+              <span class="text-slate-500">live</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ═══════════════════════════════════════════════
+           Card 3 · GIN GANGA · ALERT LEVEL
+           ═══════════════════════════════════════════════ -->
+      <article class="glass-card card-alert rounded-3xl overflow-hidden relative">
+        <div class="accent-alert h-[3px] w-full absolute top-0 left-0"></div>
+        <div class="p-6 pt-7">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="icon-alert flex h-10 w-10 items-center justify-center rounded-2xl text-lg">💧</div>
+              <div>
+                <h2 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Gin Ganga</h2>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Baddegama Gauge</p>
+              </div>
+            </div>
+            <span class="badge-alert inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest shrink-0">
+              <span class="h-1.5 w-1.5 rounded-full dot-alert"></span>
+              Alert Level
+            </span>
+          </div>
+
+          <div class="flex items-end justify-between mb-5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Current Level</div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-[64px] font-thin leading-none tracking-tighter num-alert tabular-nums">3.1</span>
+                <span class="text-xl font-light text-slate-500 -translate-y-1">m</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="trend-steady inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold">
+                <span>●</span> Steady
+              </span>
+              <span class="risk-alert inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold">
+                ⚡ +0.1m in alert zone
+              </span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="relative h-2 w-full rounded-full gauge-track overflow-hidden">
+              <!-- 3.1 / 6 max = 51.7% -->
+              <div class="fill-alert h-full rounded-full transition-all duration-700" style="width:52%"></div>
+            </div>
+            <div class="relative -mt-[18px]" style="margin-left: calc(52% - 5px)">
+              <div class="pin-alert h-[18px] w-[10px] rounded-full border-2 border-white/20 mx-auto"></div>
+            </div>
+            <div class="mt-3 flex justify-between text-[10px] font-semibold text-slate-600">
+              <div class="text-left"><div class="text-slate-500">Alert</div><div class="text-slate-400 font-bold">3m</div></div>
+              <div class="text-center"><div class="text-slate-500">Minor</div><div class="text-slate-400 font-bold">4m</div></div>
+              <div class="text-right"><div class="text-slate-500">Major</div><div class="text-slate-400 font-bold">5m</div></div>
+            </div>
+          </div>
+
+          <div class="section-line h-px w-full mb-3"></div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span class="uppercase tracking-wider">Updated 15 min ago</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full dot-alert"></span>
+              <span class="text-slate-500">live</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ═══════════════════════════════════════════════
+           Card 4 · NILWALA GANGA · NORMAL
+           ═══════════════════════════════════════════════ -->
+      <article class="glass-card card-normal rounded-3xl overflow-hidden relative">
+        <div class="accent-normal h-[3px] w-full absolute top-0 left-0"></div>
+        <div class="p-6 pt-7">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="icon-normal flex h-10 w-10 items-center justify-center rounded-2xl text-lg">💧</div>
+              <div>
+                <h2 class="text-[15px] font-extrabold tracking-tight text-white leading-tight">Nilwala Ganga</h2>
+                <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Pitabeddara Gauge</p>
+              </div>
+            </div>
+            <span class="badge-normal inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest shrink-0">
+              <span class="h-1.5 w-1.5 rounded-full dot-normal"></span>
+              Normal
+            </span>
+          </div>
+
+          <div class="flex items-end justify-between mb-5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-slate-500 mb-1">Current Level</div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-[64px] font-thin leading-none tracking-tighter num-normal tabular-nums">2.2</span>
+                <span class="text-xl font-light text-slate-500 -translate-y-1">m</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="trend-falling inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold">
+                <span>▼</span> Falling
+              </span>
+              <span class="risk-normal inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold">
+                ✓ 1.3m below alert
+              </span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="relative h-2 w-full rounded-full gauge-track overflow-hidden">
+              <!-- 2.2 / 6.5 max = 33.8% -->
+              <div class="fill-normal h-full rounded-full transition-all duration-700" style="width:34%"></div>
+            </div>
+            <div class="relative -mt-[18px]" style="margin-left: calc(34% - 5px)">
+              <div class="pin-normal h-[18px] w-[10px] rounded-full border-2 border-white/20 mx-auto"></div>
+            </div>
+            <div class="mt-3 flex justify-between text-[10px] font-semibold text-slate-600">
+              <div class="text-left"><div class="text-slate-500">Alert</div><div class="text-slate-400 font-bold">3.5m</div></div>
+              <div class="text-center"><div class="text-slate-500">Minor</div><div class="text-slate-400 font-bold">4.5m</div></div>
+              <div class="text-right"><div class="text-slate-500">Major</div><div class="text-slate-400 font-bold">5.5m</div></div>
+            </div>
+          </div>
+
+          <div class="section-line h-px w-full mb-3"></div>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+            <span class="uppercase tracking-wider">Updated 20 min ago</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-full dot-normal"></span>
+              <span class="text-slate-500">live</span>
+            </span>
+          </div>
+        </div>
+      </article>
+
+    </div><!-- /grid -->
+
+    <!-- Footer credit -->
+    <div class="mt-10 text-center text-[11px] font-medium text-slate-700 tracking-widest uppercase">
+      Sri Lanka Disaster Management System · Dept. of Irrigation Telemetry
+    </div>
+
+  </div><!-- /max-w -->
+</body>
+</html>
