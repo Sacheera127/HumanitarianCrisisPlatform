@@ -27,7 +27,8 @@ type IconName =
   | "siren"
   | "user-shield"
   | "alert-triangle"
-  | "banknote";
+  | "banknote"
+  | "info";
 
 const ICON_PATHS: Record<IconName, ReactNode> = {
   "life-buoy": (
@@ -126,6 +127,13 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
       <path d="M6 12h.01M18 12h.01" />
     </>
   ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </>
+  ),
 };
 
 function formatReliefFunds(amount?: number): string {
@@ -152,6 +160,56 @@ function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: str
     </svg>
   );
 }
+
+const ALERT_SEVERITY_CONFIG: Record<
+  string,
+  {
+    iconName: IconName;
+    accentColor: string;
+    hoverBorder: string;
+    hoverShadow: string;
+    badgeStyle: string;
+    iconWrapperStyle: string;
+    iconColor: string;
+    dot: ReactNode;
+  }
+> = {
+  danger: {
+    iconName: "siren",
+    accentColor: "bg-[#EF4444]",
+    hoverBorder: "hover:border-rose-300",
+    hoverShadow: "hover:shadow-[0_12px_28px_-6px_rgba(239,68,68,0.15),0_8px_16px_-4px_rgba(239,68,68,0.08)]",
+    badgeStyle: "bg-rose-50 border-rose-300 text-rose-700 shadow-[0_0_8px_rgba(239,68,68,0.2)]",
+    iconWrapperStyle: "bg-rose-50 border border-rose-100",
+    iconColor: "text-[#EF4444]",
+    dot: (
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-600 shadow-[0_0_6px_rgba(239,68,68,0.7)]" />
+      </span>
+    ),
+  },
+  warning: {
+    iconName: "alert-triangle",
+    accentColor: "bg-[#F59E0B]",
+    hoverBorder: "hover:border-amber-300",
+    hoverShadow: "hover:shadow-[0_12px_28px_-6px_rgba(245,158,11,0.15),0_8px_16px_-4px_rgba(245,158,11,0.08)]",
+    badgeStyle: "bg-amber-50 border-amber-300 text-amber-800",
+    iconWrapperStyle: "bg-amber-50 border border-amber-100",
+    iconColor: "text-[#F59E0B]",
+    dot: <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />,
+  },
+  info: {
+    iconName: "info",
+    accentColor: "bg-[#3B82F6]",
+    hoverBorder: "hover:border-blue-300",
+    hoverShadow: "hover:shadow-[0_12px_28px_-6px_rgba(59,130,246,0.15),0_8px_16px_-4px_rgba(59,130,246,0.08)]",
+    badgeStyle: "bg-blue-50 border-blue-300 text-blue-700",
+    iconWrapperStyle: "bg-blue-50 border border-blue-100",
+    iconColor: "text-[#3B82F6]",
+    dot: <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />,
+  },
+};
 
 const ORANGE = "#ff8c42";
 
@@ -531,19 +589,33 @@ export default async function HomePage() {
 
       {/* ========================================================
           RIVER BASIN WATER LEVEL MONITORING
-          (Matching Screenshot 3)
           ======================================================== */}
-      <section className="bg-white px-4 py-16 sm:px-6 border-y border-slate-200">
+      <section className="bg-white px-4 py-14 sm:px-6 border-y border-slate-100">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-            <p className="text-sm font-medium text-slate-500">
-              Gauge readings in metres. Move to higher ground if your river is above flood level.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="inline-flex items-center gap-2 mb-3">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-600" />
+                </span>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600">
+                  Live Hydrometric Telemetry
+                </span>
+              </div>
+              <h2 className="text-2xl font-black tracking-tight text-slate-900">
+                River Basin Water Levels
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Gauge readings in metres. Move to higher ground if your river is above flood level.
+              </p>
+            </div>
             <Link
               href="/news"
-              className="inline-flex items-center gap-1 text-sm font-bold text-rose-600 transition hover:text-rose-700"
+              className="group inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors"
             >
-              All river gauges
+              <span>All river gauges</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
           </div>
 
@@ -598,21 +670,30 @@ export default async function HomePage() {
 
       {/* ========================================================
           PUBLIC EMERGENCY ALERTS PREVIEW
-          (Reverted to original)
           ======================================================== */}
       <section className="py-14 px-4 sm:px-6 bg-slate-100/70 border-b border-slate-200">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
-                Verified Emergency Alerts
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              <div className="inline-flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-600" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                  Verified Emergency Alerts
+                </span>
+              </div>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                 Current Sri Lanka Disaster Bulletins
               </h2>
             </div>
-            <Link href="/news" className="text-xs font-bold text-rose-600 hover:underline">
-              View All Bulletins →
+            <Link
+              href="/news"
+              className="group inline-flex items-center gap-1 text-xs font-bold text-rose-600 transition-colors hover:text-rose-700"
+            >
+              <span>View All Bulletins</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
             </Link>
           </div>
 
@@ -621,18 +702,38 @@ export default async function HomePage() {
               { id: 1, title: "Severe Landslide Warning - Level 3 (Red)", body: "NBRO instructs immediate evacuation in steep slope areas of Ratnapura and Kegalle.", severity: "danger" },
               { id: 2, title: "Minor Flood Alert - Kelani River", body: "Water levels at Nagalagam Street gauge are rising towards warning levels in Kolonnawa.", severity: "warning" },
               { id: 3, title: "Safe Drinking Water Precautionary Notice", body: "Inundated well supplies must be boiled for minimum 3 minutes before drinking.", severity: "info" },
-            ]).map((a) => (
-              <div key={a.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xl">{a.severity === "danger" ? "🚨" : a.severity === "warning" ? "⚠️" : "ℹ️"}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${a.severity === "danger" ? "bg-rose-100 text-rose-700" : a.severity === "warning" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"}`}>
-                    {a.severity}
-                  </span>
+            ]).map((a) => {
+              const sev = ALERT_SEVERITY_CONFIG[a.severity] || ALERT_SEVERITY_CONFIG.info;
+              return (
+                <div
+                  key={a.id}
+                  className={`group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05),0_2px_6px_-1px_rgba(15,23,42,0.03)] transition-all duration-300 hover:-translate-y-[3px] ${sev.hoverBorder} ${sev.hoverShadow}`}
+                >
+                  {/* Top sliding colored accent bar on hover like Agencies cards */}
+                  <span
+                    className={`absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 ${sev.accentColor}`}
+                  />
+
+                  <div className="flex items-center justify-between">
+                    {/* Modern flat vector SVG icon enclosed in soft-tinted circular icon badge */}
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105 ${sev.iconWrapperStyle} ${sev.iconColor}`}>
+                      <Icon name={sev.iconName} className="h-4.5 w-4.5" />
+                    </div>
+
+                    {/* Upgraded severity pill with 1px border, status dot, and subtle pulsing glow for DANGER */}
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${sev.badgeStyle}`}
+                    >
+                      {sev.dot}
+                      <span>{a.severity}</span>
+                    </span>
+                  </div>
+
+                  <h4 className="mt-3 font-bold text-slate-900 text-sm leading-snug">{a.title}</h4>
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">{a.body}</p>
                 </div>
-                <h4 className="mt-3 font-bold text-slate-900 text-sm">{a.title}</h4>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">{a.body}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

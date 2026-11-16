@@ -286,6 +286,7 @@ const ACTIVE_UPCOMING_ALERTS: DistrictAlert[] = [
 ];
 
 export default function AiDisasterAssistant() {
+  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"chat" | "alerts" | "history">("chat");
   const [selectedDistrict, setSelectedDistrict] = useState<string>("All");
@@ -312,6 +313,7 @@ export default function AiDisasterAssistant() {
 
   // Listen to open events from navbar or other components
   useEffect(() => {
+    setMounted(true);
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("open-ai-assistant", handleOpen);
     return () => window.removeEventListener("open-ai-assistant", handleOpen);
@@ -640,6 +642,8 @@ export default function AiDisasterAssistant() {
   const filteredAlerts = selectedDistrict === "All"
     ? ACTIVE_UPCOMING_ALERTS
     : ACTIVE_UPCOMING_ALERTS.filter(a => a.district.toLowerCase() === selectedDistrict.toLowerCase());
+
+  if (!mounted) return null;
 
   return (
     <>
