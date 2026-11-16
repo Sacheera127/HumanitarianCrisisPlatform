@@ -188,7 +188,7 @@ function CitizenDashboardContent() {
     }
   }, [applyUserLocation]);
 
-  // Load Inquiries (Backend API + LocalStorage fallback)
+  // Load Inquiries (Backend API + LocalStorage fallback for current user)
   const loadInquiries = useCallback(async () => {
     setInquiriesLoading(true);
     let apiItems: InquiryItem[] = [];
@@ -264,11 +264,23 @@ function CitizenDashboardContent() {
         if (!map.has(item.referenceCode)) {
           map.set(item.referenceCode, item);
         }
-      });
-      setInquiries(Array.from(map.values()));
+      } catch {}
     }
+
+    const combined = [...localItems, ...apiItems];
+
+    // Deduplicate by referenceCode
+    const map = new Map<string, InquiryItem>();
+    combined.forEach((item) => {
+      if (!map.has(item.referenceCode)) {
+        map.set(item.referenceCode, item);
+      }
+    });
+
+    // STRICT USER ISOLATION: A new account has zero inquiries. If empty, remain empty ([]).
+    setInquiries(Array.from(map.values()));
     setInquiriesLoading(false);
-  }, []);
+  }, [citizenUser]);
 
   // Load Shelters & Volunteers
   const loadSheltersAndVolunteers = useCallback(async () => {

@@ -11,23 +11,144 @@ export interface GoogleCitizenUser {
   familyName?: string;
   email: string;
   picture: string;
-  role: "citizen" | "volunteer";
-  authMethod: "google";
+  role: string;
+  roles?: string[];
+  authMethod: "google" | "password";
   loggedInAt: string;
 }
 
 const STORAGE_KEY = "sl_dms_google_user";
 const AUTH_EVENT = "sl-dms-auth-change";
 
+/** Determine target dashboard URL based on user email or assigned roles */
+export function getDashboardForUserRoles(roles: string[] = [], email?: string): string {
+  const normEmail = (email || "").toLowerCase().trim();
+
+  // 1. Direct email-to-dashboard mapping for official authorized accounts
+  if (normEmail === "coordinatorcrisissl@gmail.com") return "/dashboard";
+  if (normEmail === "logisticscrisissl@gmail.com") return "/dashboard/resources";
+  if (normEmail === "volunteerscrisis@gmail.com") return "/dashboard/volunteers";
+  if (normEmail === "casemanagercrisis@gmail.com") return "/dashboard/requests";
+  if (normEmail === "admincrisissl@gmail.com") return "/dashboard/admin";
+  if (normEmail === "adminshelter@gmail.com") return "/dashboard/shelters";
+  if (normEmail === "patnerofficer@gmail.com") return "/agencies";
+  if (normEmail === "volunteercrisissl@gmail.com") return "/volunteer";
+  if (normEmail === "donorcrisis@gmail.com") return "/donor";
+  if (normEmail === "sacheeranimesh@gmail.com") return "/portal";
+
+  // 2. Role-based fallback mapping
+  const r = roles.map((x) => x.toLowerCase());
+  if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard";
+  if (r.some((x) => x.includes("logistics"))) return "/dashboard/resources";
+  if (r.some((x) => x.includes("volunteer coordinator"))) return "/dashboard/volunteers";
+  if (r.some((x) => x.includes("case manager"))) return "/dashboard/requests";
+  if (r.some((x) => x.includes("system admin") || x === "admin")) return "/dashboard/admin";
+  if (r.some((x) => x.includes("shelter admin") || x.includes("shelter"))) return "/dashboard/shelters";
+  if (r.some((x) => x.includes("partner officer") || x.includes("partner"))) return "/agencies";
+  if (r.some((x) => x.includes("volunteer") && !x.includes("coordinator"))) return "/volunteer";
+  if (r.some((x) => x.includes("donor"))) return "/donor";
+
+  // 3. Default destination for Affected Person / citizen (including any unseeded new Google email)
+  return "/portal";
+}
+
+/** Authenticate Google user with backend API, seed/auto-register, and obtain target dashboard URL */
+export async function authenticateGoogleUser(
+  email: string,
+  fullName?: string,
+  picture?: string
+): Promise<{ user: GoogleCitizenUser; token: string; targetUrl: string }> {
+  const normEmail = email.toLowerCase().trim();
+  const displayName = fullName || normEmail.split("@")[0];
+
+  const res = await fetch(`${API_BASE}/api/auth/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: normEmail, fullName: displayName, picture }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText || "Google authentication failed with backend");
+  }
+
+  const d = await res.json();
+  const backendUser = d.data.user;
+  const token = d.data.token;
+
+  saveToken(token);
+
+  const rolesArray: string[] = backendUser.roles || backendUser.rolesList || [backendUser.role || "Affected Person"];
+  const finalUser: GoogleCitizenUser = {
+    id: String(backendUser.id || `usr_${btoa(normEmail).slice(0, 10)}`),
+    fullName: backendUser.fullName || displayName,
+    email: normEmail,
+    picture: picture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&h=160&q=80",
+    role: backendUser.role || rolesArray[0] || "Affected Person",
+    roles: rolesArray,
+    authMethod: "google",
+    loggedInAt: new Date().toISOString(),
+  };
+
+  saveGoogleCitizenUser(finalUser);
+
+  const targetUrl = getDashboardForUserRoles(rolesArray, normEmail);
+  return { user: finalUser, token, targetUrl };
+}
+
+/** Extract all roles from JWT token payload safely */
+export function extractRolesFromToken(token?: string | null): string[] {
+  if (!token && typeof window !== "undefined") {
+    token = window.localStorage.getItem("hcm_token");
+  }
+  if (!token || token.split(".").length !== 3) return [];
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    const payload = JSON.parse(jsonPayload);
+    const list: string[] = [];
+    if (Array.isArray(payload.roles)) {
+      payload.roles.forEach((r: string) => {
+        if (!list.includes(r)) list.push(r);
+      });
+    }
+    const roleClaim = payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || payload.role;
+    if (Array.isArray(roleClaim)) {
+      roleClaim.forEach((r: string) => {
+        if (!list.includes(r)) list.push(r);
+      });
+    } else if (typeof roleClaim === "string" && !list.includes(roleClaim)) {
+      list.push(roleClaim);
+    }
+    return list;
+  } catch {
+    return [];
+  }
+}
+
 /** Read current Google citizen user from localStorage */
 export function getGoogleCitizenUser(): GoogleCitizenUser | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as GoogleCitizenUser;
+    const token = window.localStorage.getItem("hcm_token");
+    const tokenRoles = extractRolesFromToken(token);
+
+    if (raw) {
+      const parsed = JSON.parse(raw) as GoogleCitizenUser;
+      if (tokenRoles.length > 0 && (!parsed.roles || parsed.roles.length === 0)) {
+        parsed.roles = tokenRoles;
+      }
+      return parsed;
+    }
 
     // Fallback: If JWT token exists in localStorage (e.g. from password login)
-    const token = window.localStorage.getItem("hcm_token");
     if (token && token.split(".").length === 3) {
       try {
         const base64Url = token.split(".")[1];
@@ -46,28 +167,28 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
           payload["name"] ||
           payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"] ||
           email?.split("@")[0] ||
-          "Affected Citizen";
+          "Authorized User";
         const role =
           payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
-          payload.role;
+          payload.role ||
+          "Affected Person";
         const sub =
           payload["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] ||
           payload.sub ||
-          "citizen";
+          "user";
 
-        if (role === "citizen" || role === "volunteer") {
-          const fallbackUser: GoogleCitizenUser = {
-            id: String(sub),
-            fullName: name,
-            email: email,
-            picture: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
-            role: role as "citizen" | "volunteer",
-            authMethod: "google",
-            loggedInAt: new Date().toISOString(),
-          };
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallbackUser));
-          return fallbackUser;
-        }
+        const fallbackUser: GoogleCitizenUser = {
+          id: String(sub),
+          fullName: name,
+          email: email,
+          picture: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
+          role: Array.isArray(role) ? role[0] : String(role),
+          roles: tokenRoles.length > 0 ? tokenRoles : [Array.isArray(role) ? role[0] : String(role)],
+          authMethod: "google",
+          loggedInAt: new Date().toISOString(),
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fallbackUser));
+        return fallbackUser;
       } catch {}
     }
     return null;
@@ -80,7 +201,32 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
 export async function syncGoogleUserWithBackend(user: GoogleCitizenUser): Promise<string | null> {
   const securePwd = `Citizen_${btoa(user.email).slice(0, 8)}_2026!`;
 
-  // 1. Try dedicated google-login endpoint
+  // 1. Try dedicated verify endpoint with auto-registration
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: user.email, fullName: user.fullName, picture: user.picture }),
+    });
+    if (res.ok) {
+      const d = await res.json();
+      if (d?.data?.token) {
+        saveToken(d.data.token);
+        if (d.data.user?.roles) {
+          const updated: GoogleCitizenUser = {
+            ...user,
+            role: d.data.user.role || user.role,
+            roles: d.data.user.roles,
+          };
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+          window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: updated }));
+        }
+        return d.data.token;
+      }
+    }
+  } catch {}
+
+  // 2. Try google-login endpoint
   try {
     const res = await fetch(`${API_BASE}/api/auth/google-login`, {
       method: "POST",
@@ -130,10 +276,10 @@ export async function syncGoogleUserWithBackend(user: GoogleCitizenUser): Promis
 
   // 4. Fallback to pre-seeded citizen account so all DB queries succeed immediately
   try {
-    const res = await fetch(`${API_BASE}/api/auth/login`, {
+    const res = await fetch(`${API_BASE}/api/auth/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "citizen@crisis.org", password: "Password123!" }),
+      body: JSON.stringify({ email: "sacheeranimesh@gmail.com", fullName: "Sacheera Dilshan" }),
     });
     if (res.ok) {
       const d = await res.json();

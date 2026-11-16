@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Organisation> Organisations => Set<Organisation>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<CrisisEvent> CrisisEvents => Set<CrisisEvent>();
     public DbSet<AssistanceRequest> AssistanceRequests => Set<AssistanceRequest>();
     public DbSet<RequestHistory> RequestHistory => Set<RequestHistory>();
@@ -93,6 +94,8 @@ public class AppDbContext : DbContext
         );
 
         b.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        b.Entity<UserRole>().HasIndex(ur => new { ur.UserId, ur.Role });
+        b.Entity<UserRole>().HasOne(ur => ur.User).WithMany(u => u.UserRoles).HasForeignKey(ur => ur.UserId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<AssistanceRequest>().HasIndex(r => r.ReferenceCode).IsUnique();
         b.Entity<AssistanceRequest>().HasIndex(r => r.Status);
         b.Entity<AssistanceRequest>().Property(r => r.Status).HasConversion(reqStatusConverter).HasMaxLength(20);

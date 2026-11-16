@@ -214,12 +214,14 @@ export default function AssistanceInquiryForm({
       }
     }
 
-    // Save to localStorage for citizen dashboard tracking
+    // Save to localStorage for citizen dashboard tracking (isolated to current user)
     try {
-      const existing = localStorage.getItem("sl_dms_user_inquiries");
+      const uEmail = citizenUser?.email?.toLowerCase().trim();
+      const storageKey = uEmail ? `sl_dms_user_inquiries_${uEmail}` : "sl_dms_user_inquiries";
+      const existing = localStorage.getItem(storageKey);
       const list: InquiryItem[] = existing ? JSON.parse(existing) : [];
       list.unshift(newTicket);
-      localStorage.setItem("sl_dms_user_inquiries", JSON.stringify(list));
+      localStorage.setItem(storageKey, JSON.stringify(list));
       window.dispatchEvent(new CustomEvent("user-inquiries-changed", { detail: newTicket }));
     } catch {}
 
