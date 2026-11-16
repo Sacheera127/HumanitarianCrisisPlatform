@@ -67,7 +67,7 @@ const DEFAULT_CAMPAIGNS = [
 const RED_CROSS_CAMPAIGN = {
   id: 9999,
   name: "Sri Lankan Red Cross Society Relief Fund",
-  image: "/images/sl-tsunami-recovery.jpg",
+  image: "/images/redcross-society-image.webp",
   goalAmount: 6000000,
   raisedAmount: 4250000,
   spentAmount: 3100000,
