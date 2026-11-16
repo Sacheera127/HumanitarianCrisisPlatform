@@ -8,6 +8,7 @@ namespace CrisisPlatform.Api.Api.Controllers;
 public record RegisterDto(string Email, string Password, string FullName, string Role = "citizen", string? Phone = null, string PreferredLanguage = "en", string? Skills = null);
 public record LoginDto(string Email, string Password);
 public record GoogleLoginDto(string Email, string FullName, string? Picture = null, double? Lat = null, double? Lng = null);
+public record VerifyGoogleDto(string Email, string? FullName = null, string? Picture = null, double? Lat = null, double? Lng = null);
 public record UpdateLocationDto(double Lat, double Lng);
 
 [Route("api/auth")]
@@ -24,6 +25,14 @@ public class AuthController : ApiControllerBase
     /// <summary>Login — returns a JWT bearer token (12h).</summary>
     [HttpPost("login"), AllowAnonymous]
     public async Task<IActionResult> Login(LoginDto d, CancellationToken ct) { var (u, t) = await _auth.LoginAsync(d.Email, d.Password, HttpContext.Connection.RemoteIpAddress?.ToString(), ct); return Ok(new { user = u, token = t }); }
+
+    /// <summary>Verify Google identity, auto-register if missing as 'Affected Person', and generate JWT with roles list.</summary>
+    [HttpPost("verify"), AllowAnonymous]
+    public async Task<IActionResult> Verify([FromBody] VerifyGoogleDto d, CancellationToken ct)
+    {
+        var (u, t) = await _auth.VerifyGoogleUserAsync(d.Email, d.FullName, d.Picture, d.Lat, d.Lng, ct);
+        return Ok(new { user = u, token = t });
+    }
 
     /// <summary>Google OAuth citizen sync / login — creates or retrieves citizen and returns JWT token.</summary>
     [HttpPost("google-login"), AllowAnonymous]

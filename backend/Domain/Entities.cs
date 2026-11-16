@@ -7,8 +7,57 @@ public static class Roles
     public const string Citizen = "citizen", Coordinator = "coordinator", CaseManager = "case_manager", LogisticsManager = "logistics_manager",
         ShelterAdmin = "shelter_admin", VolunteerCoordinator = "volunteer_coordinator", Volunteer = "volunteer", Donor = "donor",
         PartnerOfficer = "partner_officer", Admin = "admin";
-    public static readonly string[] All = { Citizen, Coordinator, CaseManager, LogisticsManager, ShelterAdmin, VolunteerCoordinator, Volunteer, Donor, PartnerOfficer, Admin };
-    public static readonly string[] Staff = { Coordinator, CaseManager, LogisticsManager, ShelterAdmin, VolunteerCoordinator, PartnerOfficer, Admin };
+
+    // Standard Friendly Role Names
+    public const string AffectedPersonRole = "Affected Person";
+    public const string EmergencyCoordinatorRole = "Emergency Coordinator";
+    public const string LogisticsManagerRole = "Logistics Manager";
+    public const string VolunteerCoordinatorRole = "Volunteer Coordinator";
+    public const string CaseManagerRole = "Case Manager";
+    public const string SystemAdminRole = "System Admin";
+    public const string ShelterAdminRole = "Shelter Admin";
+    public const string PartnerOfficerRole = "Partner Officer";
+    public const string VolunteerRole = "Volunteer";
+    public const string DonorRole = "Donor";
+
+    public static readonly string[] All = { 
+        Citizen, Coordinator, CaseManager, LogisticsManager, ShelterAdmin, VolunteerCoordinator, Volunteer, Donor, PartnerOfficer, Admin,
+        AffectedPersonRole, EmergencyCoordinatorRole, LogisticsManagerRole, VolunteerCoordinatorRole, CaseManagerRole, SystemAdminRole, ShelterAdminRole, PartnerOfficerRole, VolunteerRole, DonorRole
+    };
+    public static readonly string[] Staff = { 
+        Coordinator, CaseManager, LogisticsManager, ShelterAdmin, VolunteerCoordinator, PartnerOfficer, Admin,
+        EmergencyCoordinatorRole, LogisticsManagerRole, VolunteerCoordinatorRole, CaseManagerRole, SystemAdminRole, ShelterAdminRole, PartnerOfficerRole
+    };
+
+    public static string Normalize(string? role) => (role ?? "").Trim() switch
+    {
+        "Affected Person" => Citizen,
+        "Emergency Coordinator" => Coordinator,
+        "Logistics Manager" => LogisticsManager,
+        "Volunteer Coordinator" => VolunteerCoordinator,
+        "Case Manager" => CaseManager,
+        "System Admin" => Admin,
+        "Shelter Admin" => ShelterAdmin,
+        "Partner Officer" => PartnerOfficer,
+        "Volunteer" => Volunteer,
+        "Donor" => Donor,
+        _ => role ?? Citizen
+    };
+
+    public static string ToFriendly(string? role) => (role ?? "").Trim() switch
+    {
+        Citizen => AffectedPersonRole,
+        Coordinator => EmergencyCoordinatorRole,
+        LogisticsManager => LogisticsManagerRole,
+        VolunteerCoordinator => VolunteerCoordinatorRole,
+        CaseManager => CaseManagerRole,
+        Admin => SystemAdminRole,
+        ShelterAdmin => ShelterAdminRole,
+        PartnerOfficer => PartnerOfficerRole,
+        Volunteer => VolunteerRole,
+        Donor => DonorRole,
+        _ => role ?? AffectedPersonRole
+    };
 }
 public static class Policies
 {
@@ -18,6 +67,14 @@ public static class Policies
 public enum RequestStatus { Submitted, UnderReview, Verified, Assigned, InProgress, Fulfilled, Closed, Rejected, Merged }
 public enum AiDecision { Pending, Approved, Modified, Rejected, Deferred }
 public enum JobStatus { Pending, Processing, Done, Dead }
+
+public class UserRole
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public User? User { get; set; }
+    [MaxLength(50)] public string Role { get; set; } = "";
+}
 
 public class Organisation
 {
@@ -35,7 +92,8 @@ public class User
     [MaxLength(200)] public string Email { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     [MaxLength(120)] public string FullName { get; set; } = "";
-    [MaxLength(40)] public string Role { get; set; } = Roles.Citizen;
+    [MaxLength(50)] public string Role { get; set; } = Roles.Citizen;
+    public List<UserRole> UserRoles { get; set; } = new();
     public int? OrganisationId { get; set; }
     public Organisation? Organisation { get; set; }
     [MaxLength(30)] public string? Phone { get; set; }
@@ -45,6 +103,29 @@ public class User
     public double? Lng { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public List<string> GetRolesList()
+    {
+        var list = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Role))
+        {
+            var friendly = Roles.ToFriendly(Role);
+            if (!list.Contains(friendly)) list.Add(friendly);
+        }
+        if (UserRoles != null)
+        {
+            foreach (var ur in UserRoles)
+            {
+                if (!string.IsNullOrWhiteSpace(ur.Role))
+                {
+                    var friendly = Roles.ToFriendly(ur.Role);
+                    if (!list.Contains(friendly)) list.Add(friendly);
+                }
+            }
+        }
+        if (list.Count == 0) list.Add(Roles.AffectedPersonRole);
+        return list;
+    }
 }
 
 public class CrisisEvent

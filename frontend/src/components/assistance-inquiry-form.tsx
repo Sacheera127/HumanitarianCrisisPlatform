@@ -196,12 +196,14 @@ export default function AssistanceInquiryForm({
       }
     }
 
-    // Save to localStorage for citizen dashboard tracking
+    // Save to localStorage for citizen dashboard tracking (isolated to current user)
     try {
-      const existing = localStorage.getItem("sl_dms_user_inquiries");
+      const uEmail = citizenUser?.email?.toLowerCase().trim();
+      const storageKey = uEmail ? `sl_dms_user_inquiries_${uEmail}` : "sl_dms_user_inquiries";
+      const existing = localStorage.getItem(storageKey);
       const list: InquiryItem[] = existing ? JSON.parse(existing) : [];
       list.unshift(newTicket);
-      localStorage.setItem("sl_dms_user_inquiries", JSON.stringify(list));
+      localStorage.setItem(storageKey, JSON.stringify(list));
       window.dispatchEvent(new CustomEvent("user-inquiries-changed", { detail: newTicket }));
     } catch {}
 
@@ -312,7 +314,11 @@ export default function AssistanceInquiryForm({
 
         {/* Google Sign-In Button (Authenticates in-place, without redirecting away) */}
         <div className="mt-5 max-w-md mx-auto">
-          <GoogleAuthButton label="Sign in with Google to Continue" className="py-3 shadow-xs" />
+          <GoogleAuthButton
+            label="Sign in with Google to Continue"
+            stayOnPage={true}
+            className="py-3 shadow-xs"
+          />
         </div>
 
         <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">

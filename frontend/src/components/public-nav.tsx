@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
+import ProfileDropdown from "@/components/profile-dropdown";
 
 interface PublicNavProps {
   activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts" | "volunteer";
@@ -167,154 +168,8 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               <span>AI Advisor</span>
             </button>
 
-            {/* ── Right Side Corner: Logged in User with Photo & Name, or Sign In Button ── */}
-            {citizenUser ? (
-              <div className="relative" ref={dropdownRef}>
-                <button
-                  type="button"
-                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 p-1 pl-1.5 sm:px-3 sm:py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition shadow-xs cursor-pointer group"
-                  title={`${citizenUser.fullName} (${citizenUser.email})`}
-                >
-                  <img
-                    src={citizenUser.picture}
-                    alt={citizenUser.fullName}
-                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
-                    referrerPolicy="no-referrer"
-                  />
-                  <div className="hidden sm:flex flex-col text-left mr-0.5">
-                    <span className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[110px] md:max-w-[140px]">
-                      {citizenUser.fullName}
-                    </span>
-                    <span className="text-[10px] font-semibold text-emerald-600 leading-none">
-                      {citizenUser.role === "volunteer" ? "Volunteer Verified ✓" : "Citizen Verified ✓"}
-                    </span>
-                  </div>
-                  <svg
-                    className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${
-                      userDropdownOpen ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {/* Dropdown Menu for Logged In User */}
-                {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white p-3 shadow-xl border border-slate-200 z-50 animate-fade-in">
-                    <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-                      <img
-                        src={citizenUser.picture}
-                        alt={citizenUser.fullName}
-                        className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ff8c42]"
-                        referrerPolicy="no-referrer"
-                      />
-                      <div className="truncate">
-                        <p className="text-xs font-bold text-slate-900 truncate">{citizenUser.fullName}</p>
-                        <p className="text-[11px] text-slate-500 font-mono truncate">{citizenUser.email}</p>
-                        <span
-                          className={`inline-block mt-0.5 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
-                            citizenUser.role === "volunteer"
-                              ? "bg-emerald-100 text-emerald-800 border-emerald-300 font-extrabold"
-                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          }`}
-                        >
-                          {citizenUser.role === "volunteer" ? "Emergency Volunteer ✓" : "Citizen (Inquiries Only)"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="py-2 space-y-1 text-xs">
-                      {citizenUser.role === "volunteer" && (
-                        <Link
-                          href="/volunteer"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-emerald-800 bg-emerald-50 hover:bg-emerald-100/90 transition font-extrabold border border-emerald-200 shadow-2xs"
-                        >
-                          <span>🧑‍🚒</span>
-                          <span>Volunteer Command Hub</span>
-                        </Link>
-                      )}
-                      <Link
-                        href="/portal"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-800 bg-orange-50/60 hover:bg-orange-100/70 text-[#ff8c42] transition font-bold"
-                      >
-                        <span>📊</span>
-                        <span>{citizenUser.role === "volunteer" ? "Citizen & Inquiry Portal" : "Citizen Dashboard"}</span>
-                      </Link>
-                      <Link
-                        href="/inquiries"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
-                      >
-                        <span>🆘</span>
-                        <span>Submit Assistance Inquiry</span>
-                      </Link>
-                      <Link
-                        href="/portal?tab=inquiries"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
-                      >
-                        <span>📋</span>
-                        <span>Track My Inquiries</span>
-                      </Link>
-                      <Link
-                        href="/portal?tab=map"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
-                      >
-                        <span>🗺️</span>
-                        <span>Weather Map & Shelters</span>
-                      </Link>
-                      <Link
-                        href="/portal?tab=volunteers"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
-                      >
-                        <span>🧑‍🚒</span>
-                        <span>Volunteer Hub & Apply</span>
-                      </Link>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          logout();
-                          setUserDropdownOpen(false);
-                        }}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold transition cursor-pointer"
-                      >
-                        <span>🚪</span>
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                className="hidden sm:inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition duration-150 whitespace-nowrap"
-                style={{
-                  color: "#ff8c42",
-                  border: "1.5px solid #ff8c42",
-                  backgroundColor: "transparent",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = "rgba(255,140,66,0.08)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = "transparent";
-                }}
-              >
-                Sign In
-              </Link>
-            )}
+            {/* ── Right Side Corner: Multi-Role Dynamic Profile Dropdown or Sign In Button ── */}
+            <ProfileDropdown />
 
             <Link
               href="/inquiries"

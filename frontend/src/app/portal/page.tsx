@@ -216,7 +216,7 @@ function CitizenDashboardContent() {
     }
   }, [applyUserLocation]);
 
-  // Load Inquiries (Backend API + LocalStorage fallback)
+  // Load Inquiries (Backend API + LocalStorage fallback for current user)
   const loadInquiries = useCallback(async () => {
     setInquiriesLoading(true);
     let apiItems: InquiryItem[] = [];
@@ -235,61 +235,32 @@ function CitizenDashboardContent() {
       }
     }
 
-    // Read local tickets saved by Google user
+    // Read local tickets saved specifically by this user's Google account
     let localItems: InquiryItem[] = [];
-    try {
-      const stored = localStorage.getItem("sl_dms_user_inquiries");
-      if (stored) {
-        localItems = JSON.parse(stored);
-      }
-    } catch {}
-
-    // Sample default inquiries if empty for realistic Sri Lanka testing
-    const defaultSample: InquiryItem[] = [
-      {
-        id: "seed-101",
-        referenceCode: "REQ-20261114-RAT01",
-        title: "Family stranded on roof, Kelani floodwaters rising",
-        category: "rescue",
-        status: "in_progress",
-        priorityScore: 92,
-        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-        locationText: "Wadduwa settlement near Kelani bridge",
-        peopleAffected: 5,
-        selfReportedUrgency: 5,
-        description: "Water level rose 4 feet in 1 hour. Need boat evacuation urgently.",
-      },
-      {
-        id: "seed-102",
-        referenceCode: "REQ-20261113-KAL04",
-        title: "Urgent insulin medication for diabetic senior",
-        category: "medicine",
-        status: "fulfilled",
-        priorityScore: 84,
-        createdAt: new Date(Date.now() - 3600000 * 22).toISOString(),
-        locationText: "Kalutara Community Center area",
-        peopleAffected: 2,
-        selfReportedUrgency: 4,
-        feedbackRating: 5,
-        feedbackComment: "1990 ambulance team arrived with supplies within 45 mins. Thank you!",
-      },
-    ];
+    const userEmail = citizenUser?.email?.toLowerCase().trim();
+    if (userEmail) {
+      try {
+        const stored = localStorage.getItem(`sl_dms_user_inquiries_${userEmail}`);
+        if (stored) {
+          localItems = JSON.parse(stored);
+        }
+      } catch {}
+    }
 
     const combined = [...localItems, ...apiItems];
-    if (combined.length === 0) {
-      setInquiries(defaultSample);
-    } else {
-      // Deduplicate by referenceCode
-      const map = new Map<string, InquiryItem>();
-      combined.forEach((item) => {
-        if (!map.has(item.referenceCode)) {
-          map.set(item.referenceCode, item);
-        }
-      });
-      setInquiries(Array.from(map.values()));
-    }
+
+    // Deduplicate by referenceCode
+    const map = new Map<string, InquiryItem>();
+    combined.forEach((item) => {
+      if (!map.has(item.referenceCode)) {
+        map.set(item.referenceCode, item);
+      }
+    });
+
+    // STRICT USER ISOLATION: A new account has zero inquiries. If empty, remain empty ([]).
+    setInquiries(Array.from(map.values()));
     setInquiriesLoading(false);
-  }, []);
+  }, [citizenUser]);
 
   // Load Shelters & Volunteers
   const loadSheltersAndVolunteers = useCallback(async () => {
