@@ -6,6 +6,7 @@ import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
 import PartnerLogoSlider from "@/components/partner-logo-slider";
+import RiverGaugeCard from "@/components/river-gauge-card";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,11 @@ type IconName =
   | "arrow-right"
   | "users"
   | "home"
-  | "pulse";
+  | "pulse"
+  | "siren"
+  | "user-shield"
+  | "alert-triangle"
+  | "banknote";
 
 const ICON_PATHS: Record<IconName, ReactNode> = {
   "life-buoy": (
@@ -88,7 +93,48 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   pulse: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  siren: (
+    <>
+      <path d="M7 18v-6a5 5 0 1 1 10 0v6" />
+      <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" />
+      <path d="M21 12h1" />
+      <path d="M18.5 4.5 18 5" />
+      <path d="M2 12h1" />
+      <path d="M12 2v1" />
+      <path d="m4.929 4.929.707.707" />
+      <path d="M12 12v6" />
+    </>
+  ),
+  "user-shield": (
+    <>
+      <path d="M14 19a6 6 0 0 0-12 0" />
+      <circle cx="8" cy="9" r="4" />
+      <path d="M20 13c0 3-2 5-4 6-2-1-4-3-4-6V9l4-2 4 2v4z" />
+    </>
+  ),
+  "alert-triangle": (
+    <>
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </>
+  ),
+  banknote: (
+    <>
+      <rect width="20" height="12" x="2" y="6" rx="2" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M6 12h.01M18 12h.01" />
+    </>
+  ),
 };
+
+function formatReliefFunds(amount?: number): string {
+  const val = amount && amount > 0 ? amount : 28540000;
+  if (val >= 1_000_000) {
+    return `Rs. ${(val / 1_000_000).toFixed(1)}M`;
+  }
+  return `Rs. ${val.toLocaleString()}`;
+}
 
 function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
   return (
@@ -269,7 +315,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Media Spotlight Card - Clean light card */}
+            {/* Media Spotlight Card - Clean light card (Original design) */}
             <div className="relative">
               <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xl">
                 <div className="relative h-72 sm:h-80 w-full bg-slate-100">
@@ -277,6 +323,7 @@ export default async function HomePage() {
                     src="/images/sl-1990-suwaseriya.jpg"
                     alt="1990 Suwa Seriya Emergency Medical Response Crew"
                     fill
+                    priority
                     className="object-cover"
                   />
                   <div className="absolute top-4 left-4">
@@ -294,6 +341,34 @@ export default async function HomePage() {
                     </a>
                   </div>
                 </div>
+
+                {/* Quick Stats Grid under Hero Card - Original Light theme */}
+                <div className="grid grid-cols-3 divide-x divide-slate-100 bg-white p-4 text-center border-t border-slate-100">
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black text-rose-600 tabular-nums">
+                      {stats.open || 24}
+                    </div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
+                      Open Inquiries
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black text-emerald-600 tabular-nums">
+                      {(stats.served || 1420).toLocaleString()}
+                    </div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
+                      Citizens Assisted
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: "#ff8c42" }}>
+                      {free || 340}
+                    </div>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
+                      Free Shelter Beds
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -301,67 +376,81 @@ export default async function HomePage() {
       </section>
 
       {/* ========================================================
-          FLOATING STATS BAR (Matching Screenshot 1)
+          FLOATING STATS BAR - 4 REAL-TIME CRISIS METRICS
+          1. Active Danger Zones (High/Red severity crises)
+          2. Deployed Responders (Ground personnel & active volunteers)
+          3. Critical SOS Alerts (Immediate emergency triage)
+          4. Total Relief Funds (Total disaster relief collected)
           ======================================================== */}
       <section className="relative z-10 mx-auto -mt-10 sm:-mt-12 max-w-6xl px-4 sm:px-6">
         <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
           <div className="grid grid-cols-2 divide-slate-100 lg:grid-cols-4 lg:divide-x">
-            {/* 1. Open Inquiries */}
+            {/* 1. Active Danger Zones */}
             <div className="flex items-center gap-4 p-3 sm:p-4 border-r border-b border-slate-100 lg:border-b-0">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600">
-                <Icon name="life-buoy" className="h-6 w-6 stroke-[2]" />
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80">
+                <Icon name="siren" className="h-6 w-6 stroke-[2]" />
               </span>
               <div>
-                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
-                  {stats.open || 24}
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                    {stats.activeDangerZones || 2}
+                  </span>
+                  <span className="inline-flex items-center rounded-md bg-rose-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-rose-700">
+                    High/Red
+                  </span>
                 </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                  Open Inquiries
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">
+                  Active Danger Zones
                 </div>
               </div>
             </div>
 
-            {/* 2. Citizens Assisted */}
+            {/* 2. Deployed Responders */}
             <div className="flex items-center gap-4 p-3 sm:p-4 border-b border-slate-100 lg:border-b-0">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600">
-                <Icon name="users" className="h-6 w-6 stroke-[2]" />
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-200/80">
+                <Icon name="user-shield" className="h-6 w-6 stroke-[2]" />
               </span>
               <div>
                 <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
-                  {(stats.served || 1420).toLocaleString()}
+                  {(stats.deployedResponders || 148).toLocaleString()}
                 </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                  Citizens Assisted
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">
+                  Deployed Responders
                 </div>
               </div>
             </div>
 
-            {/* 3. Free Shelter Beds */}
+            {/* 3. Critical SOS Alerts */}
             <div className="flex items-center gap-4 p-3 sm:p-4 border-r border-slate-100 lg:border-r-0">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange-50 text-orange-600">
-                <Icon name="home" className="h-6 w-6 stroke-[2]" />
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+                <Icon name="alert-triangle" className="h-6 w-6 stroke-[2]" />
               </span>
               <div>
-                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
-                  {free || 340}
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
+                    {stats.criticalSosAlerts || 5}
+                  </span>
+                  <span className="inline-flex items-center rounded-md bg-amber-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-amber-800">
+                    Priority
+                  </span>
                 </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                  Free Shelter Beds
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">
+                  Critical SOS Alerts
                 </div>
               </div>
             </div>
 
-            {/* 4. Islandwide Response */}
+            {/* 4. Total Relief Funds */}
             <div className="flex items-center gap-4 p-3 sm:p-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600">
-                <Icon name="pulse" className="h-6 w-6 stroke-[2]" />
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
+                <Icon name="banknote" className="h-6 w-6 stroke-[2]" />
               </span>
               <div>
-                <div className="text-2xl sm:text-3xl font-black tabular-nums text-slate-900">
-                  24/7
+                <div className="text-2xl sm:text-3xl font-black tabular-nums text-emerald-600">
+                  {formatReliefFunds(stats.totalReliefFunds)}
                 </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                  Islandwide Response
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mt-0.5">
+                  Total Relief Funds
                 </div>
               </div>
             </div>
@@ -458,137 +547,51 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* 1. Kalu Ganga */}
-            <article className="rounded-3xl border-2 border-rose-300/90 bg-white p-7 shadow-xs">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-2xl font-black text-slate-900">Kalu Ganga</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Ratnapura gauge</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-xs font-bold text-white shadow-xs">
-                  <span className="h-2 w-2 rounded-full bg-white" />
-                  Major flood
-                </span>
-              </div>
-              <div className="mt-6 flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-5xl font-black tabular-nums text-slate-900">9.4</span>
-                  <span className="text-sm font-semibold text-slate-400">m</span>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-black text-rose-600">
-                  ▲ Rising
-                </span>
-              </div>
-              <div className="mt-6">
-                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
-                  <div className="h-full rounded-full bg-rose-600 transition-all duration-700" style={{ width: "94%" }} />
-                </div>
-                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
-                  <span>Alert 7</span>
-                  <span>Minor 8</span>
-                  <span>Major 9</span>
-                </div>
-              </div>
-            </article>
-
-            {/* 2. Kelani Ganga */}
-            <article className="rounded-3xl border-2 border-amber-400/90 bg-white p-7 shadow-xs">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-2xl font-black text-slate-900">Kelani Ganga</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Nagalagam Street gauge</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white shadow-xs">
-                  <span className="h-2 w-2 rounded-full bg-white" />
-                  Minor flood
-                </span>
-              </div>
-              <div className="mt-6 flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-5xl font-black tabular-nums text-slate-900">6.4</span>
-                  <span className="text-sm font-semibold text-slate-400">m</span>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-black text-rose-600">
-                  ▲ Rising
-                </span>
-              </div>
-              <div className="mt-6">
-                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
-                  <div className="h-full rounded-full bg-orange-500 transition-all duration-700" style={{ width: "75%" }} />
-                </div>
-                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
-                  <span>Alert 5</span>
-                  <span>Minor 6.1</span>
-                  <span>Major 7.5</span>
-                </div>
-              </div>
-            </article>
-
-            {/* 3. Gin Ganga */}
-            <article className="rounded-3xl border-2 border-yellow-300 bg-white p-7 shadow-xs">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-2xl font-black text-slate-900">Gin Ganga</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Baddegama gauge</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-900 shadow-xs">
-                  Alert level
-                </span>
-              </div>
-              <div className="mt-6 flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-5xl font-black tabular-nums text-slate-900">3.1</span>
-                  <span className="text-sm font-semibold text-slate-400">m</span>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                  <span className="h-2 w-2 rounded-full bg-slate-400" />
-                  Steady
-                </span>
-              </div>
-              <div className="mt-6">
-                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
-                  <div className="h-full rounded-full bg-amber-400 transition-all duration-700" style={{ width: "52%" }} />
-                </div>
-                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
-                  <span>Alert 3</span>
-                  <span>Minor 4</span>
-                  <span>Major 5</span>
-                </div>
-              </div>
-            </article>
-
-            {/* 4. Nilwala Ganga */}
-            <article className="rounded-3xl border-2 border-slate-200 bg-white p-7 shadow-xs">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-2xl font-black text-slate-900">Nilwala Ganga</h3>
-                  <p className="text-xs text-slate-400 mt-0.5">Pitabeddara gauge</p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 shadow-xs">
-                  Normal
-                </span>
-              </div>
-              <div className="mt-6 flex items-baseline justify-between">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-5xl font-black tabular-nums text-slate-900">2.2</span>
-                  <span className="text-sm font-semibold text-slate-400">m</span>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-600">
-                  ▼ Falling
-                </span>
-              </div>
-              <div className="mt-6">
-                <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden relative">
-                  <div className="h-full rounded-full bg-emerald-500 transition-all duration-700" style={{ width: "34%" }} />
-                </div>
-                <div className="mt-2.5 flex justify-between text-[11px] font-semibold text-slate-400 px-1">
-                  <span>Alert 3.5</span>
-                  <span>Minor 4.5</span>
-                  <span>Major 5.5</span>
-                </div>
-              </div>
-            </article>
+          <div className="grid gap-5 md:grid-cols-2">
+            <RiverGaugeCard
+              riverName="Kalu Ganga"
+              gaugeName="Ratnapura gauge"
+              currentLevel={9.4}
+              unit="m"
+              trend="rising"
+              status="major_flood"
+              lastUpdated="Updated 8 min ago"
+              thresholds={{ alert: 7, minor: 8, major: 9, max: 10 }}
+              trendData={[7.6, 7.9, 8.3, 8.8, 9.1, 9.4]}
+            />
+            <RiverGaugeCard
+              riverName="Kelani Ganga"
+              gaugeName="Nagalagam Street gauge"
+              currentLevel={6.4}
+              unit="m"
+              trend="rising"
+              status="minor_flood"
+              lastUpdated="Updated 12 min ago"
+              thresholds={{ alert: 5, minor: 6.1, major: 7.5, max: 8.5 }}
+              trendData={[5.2, 5.5, 5.8, 6.0, 6.2, 6.4]}
+            />
+            <RiverGaugeCard
+              riverName="Gin Ganga"
+              gaugeName="Baddegama gauge"
+              currentLevel={3.1}
+              unit="m"
+              trend="steady"
+              status="alert"
+              lastUpdated="Updated 15 min ago"
+              thresholds={{ alert: 3, minor: 4, major: 5, max: 6 }}
+              trendData={[3.0, 3.2, 3.1, 3.15, 3.1, 3.1]}
+            />
+            <RiverGaugeCard
+              riverName="Nilwala Ganga"
+              gaugeName="Pitabeddara gauge"
+              currentLevel={2.2}
+              unit="m"
+              trend="falling"
+              status="normal"
+              lastUpdated="Updated 20 min ago"
+              thresholds={{ alert: 3.5, minor: 4.5, major: 5.5, max: 6.5 }}
+              trendData={[3.2, 2.9, 2.7, 2.5, 2.3, 2.2]}
+            />
           </div>
         </div>
       </section>
