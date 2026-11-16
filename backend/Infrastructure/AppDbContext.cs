@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
     public DbSet<ResourceAllocation> ResourceAllocations => Set<ResourceAllocation>();
     public DbSet<VolunteerProfile> VolunteerProfiles => Set<VolunteerProfile>();
     public DbSet<VolunteerTask> VolunteerTasks => Set<VolunteerTask>();
+    public DbSet<VolunteerApplication> VolunteerApplications => Set<VolunteerApplication>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -101,6 +102,9 @@ public class AppDbContext : DbContext
         b.Entity<OutboxJob>().Property(j => j.Status).HasConversion(jobStatusConverter).HasMaxLength(20);
         b.Entity<AuditEvent>().HasIndex(a => new { a.EntityType, a.EntityId });
         b.Entity<VolunteerProfile>().HasIndex(v => v.UserId).IsUnique();
+        b.Entity<VolunteerApplication>().HasIndex(v => v.ReferenceCode).IsUnique();
+        b.Entity<VolunteerApplication>().HasIndex(v => v.Email);
+        b.Entity<VolunteerApplication>().HasIndex(v => v.Status);
         b.Entity<Campaign>().Property(c => c.GoalAmount).HasPrecision(18, 2);
         b.Entity<Campaign>().Property(c => c.RaisedAmount).HasPrecision(18, 2);
         b.Entity<Campaign>().Property(c => c.SpentAmount).HasPrecision(18, 2);

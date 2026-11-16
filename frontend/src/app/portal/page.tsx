@@ -12,6 +12,7 @@ import { Badge, priorityLabel, priorityTone, statusTone } from "@/components/ui"
 import type { ShelterMarker, VolunteerMarker } from "@/components/weather-crisis-map";
 import VolunteerApplicationForm from "@/components/volunteer-application-form";
 import {
+  fetchMyVolunteerApplicationsApi,
   getMyVolunteerApplications,
   type VolunteerApplication,
 } from "@/lib/volunteer-applications";
@@ -109,15 +110,19 @@ function CitizenDashboardContent() {
     setMounted(true);
   }, []);
 
-  const [activeTab, setActiveTab] = useState<"inquiries" | "new" | "map" | "shelters" | "volunteers">(
-    initialTab as "inquiries" | "new" | "map" | "shelters" | "volunteers"
+  const [activeTab, setActiveTab] = useState<"inquiries" | "map" | "shelters" | "volunteers">(
+    (initialTab === "new" ? "inquiries" : initialTab) as "inquiries" | "map" | "shelters" | "volunteers"
   );
 
   // Sync tab with URL param if it changes
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t && ["inquiries", "new", "map", "shelters", "volunteers"].includes(t)) {
-      setActiveTab(t as "inquiries" | "new" | "map" | "shelters" | "volunteers");
+    if (t === "new") {
+      window.location.href = "/inquiries";
+      return;
+    }
+    if (t && ["inquiries", "map", "shelters", "volunteers"].includes(t)) {
+      setActiveTab(t as "inquiries" | "map" | "shelters" | "volunteers");
     }
   }, [searchParams]);
 
@@ -139,37 +144,36 @@ function CitizenDashboardContent() {
   const [rawVolunteers, setRawVolunteers] = useState<VolunteerMarker[]>([]);
   const [sheltersLoading, setSheltersLoading] = useState(true);
 
-  // New Request Form State
-  const [formCategory, setFormCategory] = useState("flood");
-  const [formTitle, setFormTitle] = useState("");
-  const [formDescription, setFormDescription] = useState("");
-  const [formDistrict, setFormDistrict] = useState("Ratnapura");
-  const [formLocationText, setFormLocationText] = useState("");
-  const [formPeople, setFormPeople] = useState("2");
-  const [formUrgency, setFormUrgency] = useState("4");
-  const [formPhone, setFormPhone] = useState("");
-  const [formVulnerable, setFormVulnerable] = useState(false);
-  const [formMedical, setFormMedical] = useState(false);
-  const [formBusy, setFormBusy] = useState(false);
-  const [formSuccessRef, setFormSuccessRef] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
-
   // Volunteer Sub-tab & Applications State
   const [volunteerSubTab, setVolunteerSubTab] = useState<"responders" | "apply" | "my_apps">("responders");
   const [myVolApps, setMyVolApps] = useState<VolunteerApplication[]>([]);
   const [previewNicModal, setPreviewNicModal] = useState<VolunteerApplication | null>(null);
 
-  // Load Volunteer Applications (Only user's own submissions, never dummy data)
-  const loadVolApplications = useCallback(() => {
-    const mySubmissions = getMyVolunteerApplications(citizenUser?.email);
-    setMyVolApps(mySubmissions);
-  }, [citizenUser?.email]);
+  // Load Volunteer Applications directly from database table
+  const loadVolApplications = useCallback(async () => {
+    try {
+      const dbSubmissions = await fetchMyVolunteerApplicationsApi(citizenUser?.email);
+      setMyVolApps(dbSubmissions);
+      const isApproved = dbSubmissions.some((a) => a.status === "approved");
+      if (isApproved && citizenUser && citizenUser.role !== "volunteer") {
+        const promoted = { ...citizenUser, role: "volunteer" as const };
+        localStorage.setItem("sl_dms_google_user", JSON.stringify(promoted));
+        window.dispatchEvent(new CustomEvent("sl-dms-auth-change", { detail: promoted }));
+      }
+    } catch {
+      setMyVolApps(getMyVolunteerApplications(citizenUser?.email));
+    }
+  }, [citizenUser]);
 
   useEffect(() => {
     loadVolApplications();
     const handleSync = () => loadVolApplications();
     window.addEventListener("volunteer-applications-changed", handleSync);
-    return () => window.removeEventListener("volunteer-applications-changed", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("volunteer-applications-changed", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
   }, [loadVolApplications]);
 
   // Load User Location (using previous method)
@@ -444,79 +448,6 @@ function CitizenDashboardContent() {
       .sort((a, b) => (a.distanceKm || 0) - (b.distanceKm || 0));
   }, [rawVolunteers, coords.lat, coords.lng]);
 
-  // Handle Request Submission from Dashboard
-  async function handleFormSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!formTitle.trim()) {
-      setFormError("Please provide a summary of your urgent assistance request.");
-      return;
-    }
-
-    setFormBusy(true);
-    setFormError(null);
-
-    const refCode = `REQ-${formDistrict.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const fullLoc = formLocationText.trim() ? `${formLocationText.trim()}, ${formDistrict}` : `${formDistrict}, Sri Lanka`;
-
-    const newTicket: InquiryItem = {
-      id: `local-${Date.now()}`,
-      referenceCode: refCode,
-      title: formTitle.trim(),
-      category: formCategory,
-      status: "submitted",
-      priorityScore: Number(formUrgency) * 18 + (formMedical ? 10 : 0),
-      createdAt: new Date().toISOString(),
-      locationText: fullLoc,
-      peopleAffected: Number(formPeople) || 1,
-      selfReportedUrgency: Number(formUrgency),
-      description: formDescription.trim() || `Urgent assistance requested by ${citizenUser?.fullName || "Citizen"}.`,
-      isLocal: true,
-    };
-
-    const token = getToken();
-    const hasValidJwt = Boolean(token && token.split(".").length === 3);
-
-    if (hasValidJwt) {
-      try {
-        // Attempt backend dispatch
-        await api<{ id: number }>("/api/requests", {
-          method: "POST",
-          json: {
-            category: formCategory,
-            title: formTitle.trim(),
-            description: formDescription.trim() || `Citizen request. Phone: ${formPhone}. Medical: ${formMedical}.`,
-            peopleAffected: Number(formPeople),
-            selfReportedUrgency: Number(formUrgency),
-            locationText: fullLoc,
-            lat: coords.lat,
-            lng: coords.lng,
-            hasVulnerablePersons: formVulnerable,
-            medicalEmergency: formMedical,
-          },
-        });
-      } catch {
-        // Graceful offline save
-      }
-    }
-
-    // Save to local storage for instant reactivity
-    try {
-      const existing = localStorage.getItem("sl_dms_user_inquiries");
-      const list: InquiryItem[] = existing ? JSON.parse(existing) : [];
-      list.unshift(newTicket);
-      localStorage.setItem("sl_dms_user_inquiries", JSON.stringify(list));
-    } catch {}
-
-    setInquiries((prev) => [newTicket, ...prev]);
-    setFormSuccessRef(refCode);
-    setFormBusy(false);
-
-    // Reset fields
-    setFormTitle("");
-    setFormDescription("");
-    setFormLocationText("");
-  }
-
   // Quick stats
   const activeCount = inquiries.filter((i) => !["fulfilled", "closed", "rejected", "merged"].includes(i.status)).length;
   const fulfilledCount = inquiries.filter((i) => ["fulfilled", "closed"].includes(i.status)).length;
@@ -542,6 +473,45 @@ function CitizenDashboardContent() {
       activeCount={activeCount}
     >
       <div className="space-y-6">
+        {/* ========================================================
+            OFFICIAL VOLUNTEER PROMOTION BANNER
+            ======================================================== */}
+        {(citizenUser?.role === "volunteer" || myVolApps.some((a) => a.status === "approved")) && (
+          <div className="rounded-3xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 sm:p-7 text-white shadow-xl animate-fade-in">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="flex items-center gap-4">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20 text-3xl shadow-inner backdrop-blur-xs shrink-0">
+                  🧑‍🚒
+                </span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 shadow-xs">
+                      Official Emergency Volunteer Verified ✓
+                    </span>
+                    <span className="text-[11px] text-emerald-100 font-bold">Account Promoted</span>
+                  </div>
+                  <h2 className="mt-1 text-xl sm:text-2xl font-black text-white">
+                    Volunteer Command Hub Activated
+                  </h2>
+                  <p className="text-xs sm:text-sm text-emerald-100 mt-0.5 max-w-xl">
+                    Your volunteer application has been approved by the Volunteer Coordinator. Your account has been upgraded to <strong>Emergency Volunteer</strong> with direct access to field tasks, availability controls, and relief deployment.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/volunteer"
+                  className="rounded-2xl bg-white hover:bg-emerald-50 px-6 py-3 text-xs font-black text-emerald-800 shadow-md hover:shadow-lg transition cursor-pointer flex items-center gap-2"
+                >
+                  <span>Open Volunteer Hub & Tasks</span>
+                  <span>→</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ========================================================
             DASHBOARD HERO & USER LOCATION STRIP
             ======================================================== */}
@@ -681,7 +651,6 @@ function CitizenDashboardContent() {
         <div className="flex border-b border-slate-200 overflow-x-auto gap-2 sm:gap-4 no-scrollbar pb-1">
           {[
             { id: "inquiries", label: "📋 My Inquiries & History", badge: inquiries.length },
-            { id: "new", label: "🆘 Submit Emergency Request" },
             { id: "map", label: "🗺️ Weather Radar & Crisis Map" },
             { id: "shelters", label: "🏠 Nearby Shelters", badge: rawShelters.length },
             { id: "volunteers", label: "🧑‍🚒 Nearby Responders", badge: rawVolunteers.length },
@@ -726,14 +695,13 @@ function CitizenDashboardContent() {
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("new")}
-                className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5"
+              <Link
+                href="/inquiries"
+                className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5 hover:opacity-95"
                 style={{ backgroundColor: "#ff8c42" }}
               >
-                <span>🆘 Submit New Inquiry</span>
-              </button>
+                <span>🆘 Submit Assistance Inquiry</span>
+              </Link>
             </div>
 
             {inquiriesLoading ? (
@@ -748,14 +716,14 @@ function CitizenDashboardContent() {
                 <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
                   You have not submitted any emergency assistance requests. If you or your community are affected, click below to submit an inquiry.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("new")}
-                  className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer"
+                <Link
+                  href="/inquiries"
+                  className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95"
                   style={{ backgroundColor: "#ff8c42" }}
                 >
-                  + Submit Your First Assistance Inquiry
-                </button>
+                  <span>🆘</span>
+                  <span>+ Submit Your First Assistance Inquiry</span>
+                </Link>
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -856,250 +824,7 @@ function CitizenDashboardContent() {
           </div>
         )}
 
-        {/* ── TAB 2: SUBMIT EMERGENCY ASSISTANCE REQUEST ── */}
-        {activeTab === "new" && (
-          <div className="mt-8 max-w-3xl mx-auto animate-fade-in">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xl">
-              {formSuccessRef ? (
-                <div className="text-center py-6">
-                  <div className="h-16 w-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-3xl shadow-xs">
-                    ✓
-                  </div>
-                  <span className="mt-4 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                    Inquiry Queued for Emergency Dispatch
-                  </span>
-                  <h3 className="mt-2 text-2xl font-black text-slate-900">
-                    Assistance Request Logged
-                  </h3>
-                  <p className="mt-1 font-mono font-bold text-[#ff8c42] text-sm">
-                    Reference Code: {formSuccessRef}
-                  </p>
-                  <p className="mt-3 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                    Your request has been broadcast to the nearest Divisional Secretariat desk and volunteer rescue teams. You can track its live status in your inquiries list.
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap gap-3 justify-center">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormSuccessRef(null);
-                        setActiveTab("inquiries");
-                      }}
-                      className="rounded-xl px-6 py-3 text-xs font-bold text-white shadow-xs transition cursor-pointer"
-                      style={{ backgroundColor: "#ff8c42" }}
-                    >
-                      📋 View in My Inquiries List
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFormSuccessRef(null)}
-                      className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-5 py-3 text-xs font-bold text-slate-700 transition cursor-pointer"
-                    >
-                      + Submit Another Request
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <div>
-                      <span
-                        className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider"
-                        style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-                      >
-                        Official Disaster Dispatch Request
-                      </span>
-                      <h2 className="mt-2 text-2xl font-extrabold text-slate-900">
-                        Submit Assistance Inquiry
-                      </h2>
-                    </div>
-                    <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
-                      ⚡ Response Triage: &lt; 15 mins
-                    </span>
-                  </div>
-
-                  {formError && (
-                    <div className="mt-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-semibold">
-                      {formError}
-                    </div>
-                  )}
-
-                  <form onSubmit={handleFormSubmit} className="space-y-4 mt-6">
-                    {/* Category Selector */}
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        What Assistance Do You Need?
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {CATEGORIES_LIST.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => setFormCategory(c.id)}
-                            className={`p-2.5 rounded-xl border text-left text-xs transition cursor-pointer ${
-                              formCategory === c.id
-                                ? "border-[#ff8c42] bg-orange-50 text-slate-900 font-bold shadow-xs"
-                                : "border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-slate-700"
-                            }`}
-                          >
-                            <div className="font-bold text-[12px]">{c.label}</div>
-                            <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{c.desc}</div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Situation Title */}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Urgent Summary Title *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={formTitle}
-                        onChange={(e) => setFormTitle(e.target.value)}
-                        placeholder="e.g. 4 family members trapped by floodwater on roof"
-                        className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                      />
-                    </div>
-
-                    {/* District & Location */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
-                          District *
-                        </label>
-                        <select
-                          value={formDistrict}
-                          onChange={(e) => setFormDistrict(e.target.value)}
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                        >
-                          {SRI_LANKA_DISTRICTS.map((d) => (
-                            <option key={d.name} value={d.name.split(" ")[0]}>
-                              {d.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
-                          Contact Phone (for SMS dispatch)
-                        </label>
-                        <input
-                          type="text"
-                          value={formPhone}
-                          onChange={(e) => setFormPhone(e.target.value)}
-                          placeholder="+94 77 123 4567"
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Exact Location Landmark */}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Exact Location or Landmark
-                      </label>
-                      <input
-                        type="text"
-                        value={formLocationText}
-                        onChange={(e) => setFormLocationText(e.target.value)}
-                        placeholder="e.g. Near Kalutara North railway gate, Temple road"
-                        className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-                      />
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        GPS will automatically use your current coordinates: ({coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E)
-                      </p>
-                    </div>
-
-                    {/* People & Urgency */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
-                          People Affected
-                        </label>
-                        <input
-                          type="number"
-                          min="1"
-                          max="250"
-                          value={formPeople}
-                          onChange={(e) => setFormPeople(e.target.value)}
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
-                          Urgency Level
-                        </label>
-                        <select
-                          value={formUrgency}
-                          onChange={(e) => setFormUrgency(e.target.value)}
-                          className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                        >
-                          <option value="5">🚨 Life Threatening (Immediate Rescue)</option>
-                          <option value="4">⚠️ Critical (Within 2-4 Hours)</option>
-                          <option value="3">Within 24 Hours</option>
-                          <option value="2">Within 2-3 Days</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Checkboxes */}
-                    <div className="space-y-2 pt-1 text-xs text-slate-700 font-medium">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formVulnerable}
-                          onChange={(e) => setFormVulnerable(e.target.checked)}
-                          className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
-                        />
-                        <span>Includes infants, elderly, pregnant, or disabled persons</span>
-                      </label>
-
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formMedical}
-                          onChange={(e) => setFormMedical(e.target.checked)}
-                          className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
-                        />
-                        <span>Medical emergency (Request immediate 1990 Suwa Seriya ambulance)</span>
-                      </label>
-                    </div>
-
-                    {/* Detailed Notes */}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Detailed Description (Optional)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={formDescription}
-                        onChange={(e) => setFormDescription(e.target.value)}
-                        placeholder="Add any specific needs (e.g. insulin cold chain, baby formula, boat access directions)..."
-                        className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={formBusy}
-                      className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition cursor-pointer disabled:opacity-50"
-                      style={{ backgroundColor: "#ff8c42" }}
-                    >
-                      {formBusy ? "Broadcasting to Emergency Desk…" : "🚀 Submit Assistance Request to Coordination Queue"}
-                    </button>
-                  </form>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ── TAB 3: WEATHER RADAR & CRISIS MAP ── */}
+        {/* ── TAB 2: WEATHER RADAR & CRISIS MAP ── */}
         {activeTab === "map" && (
           <div className="mt-8 space-y-6 animate-fade-in">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1407,18 +1132,26 @@ function CitizenDashboardContent() {
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
                                 app.status === "approved"
-                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs"
                                   : app.status === "rejected"
-                                  ? "bg-rose-100 text-rose-800 border border-rose-200"
-                                  : "bg-amber-100 text-amber-800 border border-amber-200"
+                                  ? "bg-rose-100 text-rose-800 border border-rose-300"
+                                  : "bg-amber-100 text-amber-800 border border-amber-300"
                               }`}
                             >
-                              <span className="h-2 w-2 rounded-full bg-current" />
+                              <span
+                                className={`h-2 w-2 rounded-full ${
+                                  app.status === "approved"
+                                    ? "bg-emerald-600"
+                                    : app.status === "rejected"
+                                    ? "bg-rose-600"
+                                    : "bg-amber-500 animate-pulse"
+                                }`}
+                              />
                               {app.status === "approved"
-                                ? "Approved by Coordinator"
+                                ? "✓ Verified & Approved Volunteer"
                                 : app.status === "rejected"
-                                ? "Declined"
-                                : "Pending Coordinator Review"}
+                                ? "✕ Application Declined"
+                                : "⏳ Pending Coordinator Review"}
                             </span>
                           </div>
                         </div>
@@ -1447,6 +1180,54 @@ function CitizenDashboardContent() {
                           </p>
                         </div>
 
+                        {/* Coordinator Reviewer Remarks / Feedback */}
+                        {(app.reviewedBy || app.reviewNotes) && (
+                          <div
+                            className={`mt-3 rounded-2xl p-3 border text-xs ${
+                              app.status === "approved"
+                                ? "bg-emerald-50/80 border-emerald-200 text-emerald-900"
+                                : app.status === "rejected"
+                                ? "bg-rose-50/80 border-rose-200 text-rose-900"
+                                : "bg-amber-50/80 border-amber-200 text-amber-900"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between font-bold text-[11px] mb-1">
+                              <span>
+                                {app.status === "approved"
+                                  ? "✓ Coordinator Verification & Deployment Remarks:"
+                                  : app.status === "rejected"
+                                  ? "✕ Reviewer Feedback / Reason for Decline:"
+                                  : "Coordinator Note:"}
+                              </span>
+                              {app.reviewedBy && (
+                                <span className="font-normal text-slate-500">
+                                  by {app.reviewedBy}
+                                </span>
+                              )}
+                            </div>
+                            {app.reviewNotes && (
+                              <p className="italic font-medium">{app.reviewNotes}</p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Re-apply action if declined */}
+                        {app.status === "rejected" && (
+                          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span className="text-xs text-rose-700 font-medium">
+                              Review the coordinator remarks above and submit an updated application.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setVolunteerSubTab("apply")}
+                              className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer hover:opacity-90"
+                              style={{ backgroundColor: "#ff8c42" }}
+                            >
+                              Re-Apply / Update Details →
+                            </button>
+                          </div>
+                        )}
+
                         {app.nicImageUrl && (
                           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <div className="flex items-center gap-2.5">
@@ -1461,7 +1242,7 @@ function CitizenDashboardContent() {
                             <button
                               type="button"
                               onClick={() => setPreviewNicModal(app)}
-                              className="text-xs font-bold text-[#ff8c42] hover:underline"
+                              className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer"
                             >
                               Inspect NIC Document →
                             </button>

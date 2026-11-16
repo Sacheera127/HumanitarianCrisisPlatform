@@ -11,7 +11,7 @@ export interface GoogleCitizenUser {
   familyName?: string;
   email: string;
   picture: string;
-  role: "citizen";
+  role: "citizen" | "volunteer";
   authMethod: "google";
   loggedInAt: string;
 }

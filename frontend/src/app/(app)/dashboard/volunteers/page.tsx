@@ -19,8 +19,12 @@ import {
   PageHeader,
 } from "@/components/ui";
 import {
-  getCoordinatorVolunteerApplications,
-  updateVolunteerApplicationStatus,
+  fetchCoordinatorVolunteerApplicationsApi,
+  approveVolunteerApplicationApi,
+  rejectVolunteerApplicationApi,
+  reviveVolunteerApplicationApi,
+  deleteVolunteerApplicationApi,
+  getStoredVolunteerApplications,
   type VolunteerApplication,
   SRI_LANKA_DISTRICTS_LIST,
 } from "@/lib/volunteer-applications";
@@ -91,18 +95,28 @@ export default function VolunteersPage() {
   const [appFilter, setAppFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [appSearch, setAppSearch] = useState("");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
-  const [previewNicApp, setPreviewNicApp] = useState<VolunteerApplication | null>(null);
+  const [reviewModalApp, setReviewModalApp] = useState<VolunteerApplication | null>(null);
+  const [reviewNotesInput, setReviewNotesInput] = useState<string>("");
 
-  // Load volunteer applications for coordinator review
-  const loadApplications = () => {
-    setApplications(getCoordinatorVolunteerApplications());
+  // Load volunteer applications for coordinator review directly from database table
+  const loadApplications = async () => {
+    try {
+      const dbApps = await fetchCoordinatorVolunteerApplicationsApi();
+      setApplications(dbApps);
+    } catch {
+      setApplications(getStoredVolunteerApplications());
+    }
   };
 
   useEffect(() => {
     loadApplications();
     const handleSync = () => loadApplications();
     window.addEventListener("volunteer-applications-changed", handleSync);
-    return () => window.removeEventListener("volunteer-applications-changed", handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener("volunteer-applications-changed", handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
   }, []);
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
@@ -116,19 +130,70 @@ export default function VolunteersPage() {
     }
   };
 
-  // Coordinator Approval Handlers
-  const handleApproveApp = (app: VolunteerApplication) => {
-    const reviewerName = me?.name || "Volunteer Coordinator";
-    updateVolunteerApplicationStatus(app.id, "approved", reviewerName, "NIC and qualifications verified.");
-    setMsg(`✓ Approved volunteer application for ${app.fullName} (${app.nicNumber}) from ${app.district}.`);
-    loadApplications();
+  // Open full review modal
+  const openReviewModal = (app: VolunteerApplication) => {
+    setReviewModalApp(app);
+    setReviewNotesInput(app.reviewNotes || "");
   };
 
-  const handleRejectApp = (app: VolunteerApplication) => {
-    const reviewerName = me?.name || "Volunteer Coordinator";
-    updateVolunteerApplicationStatus(app.id, "rejected", reviewerName, "NIC details or requirements incomplete.");
-    setMsg(`Declined application for ${app.fullName}.`);
-    loadApplications();
+  // Coordinator Approval Handlers - Updates database table and promotes user
+  const handleApproveApp = async (app: VolunteerApplication, customNotes?: string) => {
+    const notes = customNotes !== undefined ? customNotes : (app.reviewNotes || "NIC and qualifications verified. Approved for emergency deployment.");
+    try {
+      const updated = await approveVolunteerApplicationApi(app, notes);
+      setMsg(`✓ Approved volunteer application for ${app.fullName} (${app.nicNumber}) from ${app.district}. Account promoted to Volunteer in database!`);
+      await loadApplications();
+      reload(); // Refresh roster
+      if (reviewModalApp?.id === app.id) {
+        setReviewModalApp(updated);
+      }
+    } catch (err: any) {
+      setMsg(`Failed to approve: ${err.message}`);
+    }
+  };
+
+  const handleRejectApp = async (app: VolunteerApplication, customNotes?: string) => {
+    const notes = customNotes !== undefined ? customNotes : (app.reviewNotes || "Application declined: NIC verification incomplete or district requirements not met.");
+    try {
+      const updated = await rejectVolunteerApplicationApi(app, notes);
+      setMsg(`✕ Declined application for ${app.fullName}.`);
+      await loadApplications();
+      if (reviewModalApp?.id === app.id) {
+        setReviewModalApp(updated);
+      }
+    } catch (err: any) {
+      setMsg(`Failed to decline: ${err.message}`);
+    }
+  };
+
+  // Coordinator Revive Handler (Sets application back to Pending Review in database)
+  const handleReviveApp = async (app: VolunteerApplication, customNotes?: string) => {
+    const notes = customNotes !== undefined ? customNotes : "Application revived and returned to pending review.";
+    try {
+      const updated = await reviveVolunteerApplicationApi(app, notes);
+      setMsg(`🔄 Revived application for ${app.fullName}. It is now back in Pending Review.`);
+      await loadApplications();
+      if (reviewModalApp?.id === app.id) {
+        setReviewModalApp(updated);
+      }
+    } catch (err: any) {
+      setMsg(`Failed to revive: ${err.message}`);
+    }
+  };
+
+  // Coordinator Delete Handler (Deletes record permanently from database)
+  const handleDeleteApp = async (app: VolunteerApplication) => {
+    if (!confirm(`Permanently remove application ${app.id} for ${app.fullName} from the database?`)) return;
+    try {
+      await deleteVolunteerApplicationApi(app);
+      setMsg(`Application ${app.id} removed from database.`);
+      await loadApplications();
+      if (reviewModalApp?.id === app.id) {
+        setReviewModalApp(null);
+      }
+    } catch (err: any) {
+      setMsg(`Failed to delete: ${err.message}`);
+    }
   };
 
   // Filtered applications
@@ -341,9 +406,9 @@ export default function VolunteersPage() {
                       <div className="flex items-center gap-3">
                         {app.nicImageUrl ? (
                           <div
-                            onClick={() => setPreviewNicApp(app)}
+                            onClick={() => openReviewModal(app)}
                             className="relative h-12 w-20 cursor-pointer overflow-hidden rounded-lg border border-slate-300 bg-slate-100 hover:opacity-90 group"
-                            title="Click to zoom NIC card image"
+                            title="Click to inspect full application and NIC"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -352,7 +417,7 @@ export default function VolunteersPage() {
                               className="h-full w-full object-cover transition group-hover:scale-105"
                             />
                             <div className="absolute inset-0 bg-black/20 flex items-center justify-center text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition">
-                              🔍 Zoom
+                              🔍 Inspect
                             </div>
                           </div>
                         ) : (
@@ -361,22 +426,21 @@ export default function VolunteersPage() {
                           </div>
                         )}
                         <div>
-                          <p className="text-xs font-bold text-slate-800">NIC Identity Card Photo</p>
+                          <p className="text-xs font-bold text-slate-800">NIC Identity Card Document</p>
                           <p className="text-[11px] text-slate-500">
-                            {app.nicImageUrl ? "Click photo to open high-res verification modal" : "No file attached"}
+                            {app.nicImageUrl ? "Photo uploaded · Click to inspect dossier" : "No photo attached"}
                           </p>
                         </div>
                       </div>
 
-                      {app.nicImageUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewNicApp(app)}
-                          className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-xs font-bold text-slate-700 transition"
-                        >
-                          View Card
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => openReviewModal(app)}
+                        className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>🔍</span>
+                        <span>Review</span>
+                      </button>
                     </div>
 
                     {/* Reason to Join */}
@@ -384,7 +448,7 @@ export default function VolunteersPage() {
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
                         Reason to Join as a Volunteer:
                       </span>
-                      <p className="rounded-xl bg-orange-50/50 border border-orange-200/60 p-2.5 text-xs text-slate-700 italic leading-relaxed">
+                      <p className="rounded-xl bg-orange-50/50 border border-orange-200/60 p-2.5 text-xs text-slate-700 italic leading-relaxed line-clamp-2">
                         &ldquo;{app.reason}&rdquo;
                       </p>
                     </div>
@@ -404,57 +468,78 @@ export default function VolunteersPage() {
                       </span>
                     </div>
 
-                    <div className="mt-2 text-[10px] text-slate-400">
-                      Applied {fmtAgo(app.appliedAt)}
+                    <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                      <span>Applied {fmtAgo(app.appliedAt)}</span>
                       {app.reviewedBy && (
-                        <span> · Reviewed by {app.reviewedBy}</span>
+                        <span className="font-medium text-slate-500">Reviewed by {app.reviewedBy}</span>
                       )}
                     </div>
                   </div>
 
                   {/* Actions Bar for Volunteer Coordinator */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openReviewModal(app)}
+                      className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition cursor-pointer flex items-center gap-1 shadow-2xs"
+                    >
+                      <span>🔍</span>
+                      <span>Review Details</span>
+                    </button>
+
                     {isPending ? (
-                      <>
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleRejectApp(app)}
-                          className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition"
+                          className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition cursor-pointer"
                         >
-                          ✕ Decline Application
+                          ✕ Decline
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApproveApp(app)}
-                          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-1.5 text-xs font-bold text-white transition shadow-xs flex items-center gap-1.5"
+                          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white transition shadow-xs flex items-center gap-1 cursor-pointer"
                         >
-                          <span>✓ Approve as Verified Volunteer</span>
+                          <span>✓ Approve</span>
                         </button>
-                      </>
+                      </div>
                     ) : isApproved ? (
-                      <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-                          <span>✓</span> Verified by Volunteer Coordinator
-                        </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleReviveApp(app)}
+                          className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition cursor-pointer flex items-center gap-1"
+                          title="Revive application back to Pending Review status"
+                        >
+                          <span>🔄</span>
+                          <span>Revive to Pending</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleRejectApp(app)}
-                          className="text-[11px] font-medium text-slate-400 hover:text-rose-600"
+                          className="text-[11px] font-medium text-slate-400 hover:text-rose-600 cursor-pointer"
                         >
-                          Revoke Verification
+                          Revoke
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-between w-full">
-                        <span className="text-xs font-bold text-rose-600">
-                          Application Declined
-                        </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleReviveApp(app)}
+                          className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition cursor-pointer flex items-center gap-1 shadow-2xs"
+                          title="Revive application and return it to Pending Review"
+                        >
+                          <span>🔄</span>
+                          <span>Revive Application</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleApproveApp(app)}
-                          className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
+                          className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer"
                         >
-                          Re-evaluate & Approve
+                          ✓ Re-evaluate & Approve
                         </button>
                       </div>
                     )}
@@ -716,92 +801,328 @@ export default function VolunteersPage() {
       </div>
 
       {/* ========================================================
-          MODAL: FULL RESOLUTION NIC DOCUMENT INSPECTION MODAL
+          MODAL: COMPREHENSIVE VOLUNTEER APPLICATION REVIEW & REVIVE MODAL
           ======================================================== */}
-      {previewNicApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
+      {reviewModalApp && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="relative w-full max-w-3xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            {/* Header: Title, Status, and Close */}
+            <div className="flex items-start justify-between border-b border-slate-200 pb-4 mb-5">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Document Authentication
-                </span>
-                <h3 className="font-bold text-base text-slate-900">
-                  National Identity Card (NIC) Verification
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-[#ff8c42] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">
+                    {reviewModalApp.id}
+                  </span>
+                  <Badge tone={statusTone(reviewModalApp.status)}>
+                    {reviewModalApp.status === "pending"
+                      ? "⏳ Awaiting Coordinator Review"
+                      : reviewModalApp.status === "approved"
+                      ? "✓ Verified Volunteer"
+                      : "✕ Application Declined"}
+                  </Badge>
+                  {reviewModalApp.isSample && (
+                    <span className="rounded-md bg-slate-100 text-[10px] text-slate-500 font-semibold px-1.5 py-0.5">
+                      Sample Dossier
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mt-1">
+                  Volunteer Application & Credential Review
                 </h3>
-                <p className="text-xs text-slate-600 font-mono mt-0.5">
-                  {previewNicApp.fullName} · NIC: <strong className="text-slate-900">{previewNicApp.nicNumber}</strong>
+                <p className="text-xs text-slate-500">
+                  Applied {fmtAgo(reviewModalApp.appliedAt)} · {new Date(reviewModalApp.appliedAt).toLocaleString()}
                 </p>
               </div>
+
               <button
                 type="button"
-                onClick={() => setPreviewNicApp(null)}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100"
+                onClick={() => setReviewModalApp(null)}
+                className="rounded-xl border border-slate-200 bg-slate-50 p-2 text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
+                title="Close review modal"
               >
                 ✕ Close
               </button>
             </div>
 
-            <div className="relative h-72 w-full rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 flex items-center justify-center shadow-inner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewNicApp.nicImageUrl}
-                alt={`NIC Card of ${previewNicApp.fullName}`}
-                className="max-h-full max-w-full object-contain"
-              />
+            {/* 2-Column Responsive Body */}
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Column 1: NIC Document & Personal Details */}
+              <div className="space-y-4">
+                {/* NIC Document Image */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      National Identity Card (NIC) Scan
+                    </span>
+                    <span className="font-mono font-bold text-slate-900 text-xs bg-slate-100 px-2 py-0.5 rounded">
+                      {reviewModalApp.nicNumber}
+                    </span>
+                  </div>
+
+                  <div className="relative h-56 w-full rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 flex items-center justify-center shadow-inner group">
+                    {reviewModalApp.nicImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={reviewModalApp.nicImageUrl}
+                        alt={`NIC Card of ${reviewModalApp.fullName}`}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : (
+                      <div className="text-center text-slate-400 text-xs">No NIC image provided</div>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-1 italic text-center">
+                    Official Sri Lanka National Identity Document submitted by applicant
+                  </p>
+                </div>
+
+                {/* Personal & Contact Information */}
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-2.5 text-xs text-slate-700">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                    Applicant Identity & Contact
+                  </span>
+                  <div>
+                    <span className="text-slate-400 font-semibold block">Full Legal Name:</span>
+                    <span className="font-bold text-slate-900 text-sm">{reviewModalApp.fullName}</span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200/80">
+                    <div>
+                      <span className="text-slate-400 font-semibold block">Contact Phone:</span>
+                      <a
+                        href={`tel:${reviewModalApp.phone}`}
+                        className="font-bold text-emerald-700 hover:underline flex items-center gap-1"
+                      >
+                        <span>📞</span>
+                        <span>{reviewModalApp.phone}</span>
+                      </a>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 font-semibold block">Email Address:</span>
+                      <a
+                        href={`mailto:${reviewModalApp.email}`}
+                        className="font-bold text-blue-700 hover:underline truncate block"
+                      >
+                        {reviewModalApp.email}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="pt-1.5 border-t border-slate-200/80">
+                    <span className="text-slate-400 font-semibold block">District & City:</span>
+                    <span className="font-bold text-slate-800">
+                      {reviewModalApp.district} District · {reviewModalApp.city} (Postal Code: {reviewModalApp.postalCode})
+                    </span>
+                  </div>
+
+                  <div className="pt-1.5 border-t border-slate-200/80">
+                    <span className="text-slate-400 font-semibold block">Street Location:</span>
+                    <span>{reviewModalApp.location}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Column 2: Qualifications, Motivation & Decision Console */}
+              <div className="space-y-4">
+                {/* Emergency Availability & Skills */}
+                <div className="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 space-y-3 text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                      Deployment Availability
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-900">
+                      ⚡ {reviewModalApp.availability.replace("_", " ").toUpperCase()}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                      Declared Skills & Specialties
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviewModalApp.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs font-semibold text-blue-800"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Motivation / Reason */}
+                <div className="rounded-2xl bg-orange-50/60 border border-orange-200/80 p-4 text-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-900/60 block mb-1">
+                    Applicant Motivation Statement
+                  </span>
+                  <p className="italic text-slate-800 leading-relaxed">
+                    &ldquo;{reviewModalApp.reason}&rdquo;
+                  </p>
+                </div>
+
+                {/* Coordinator Review Console */}
+                <div className="rounded-2xl border border-slate-300 bg-white p-4 space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-900 text-xs uppercase tracking-wide">
+                      Coordinator Reviewer Notes
+                    </span>
+                    {reviewModalApp.reviewedBy && (
+                      <span className="text-[10px] text-slate-500 font-medium">
+                        Last reviewed by: <strong>{reviewModalApp.reviewedBy}</strong>
+                      </span>
+                    )}
+                  </div>
+
+                  <textarea
+                    value={reviewNotesInput}
+                    onChange={(e) => setReviewNotesInput(e.target.value)}
+                    placeholder="Enter coordinator verification notes, deployment instructions, or reason for decline..."
+                    rows={3}
+                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-[#ff8c42] focus:outline-hidden"
+                  />
+
+                  {/* Preset quick notes buttons */}
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      Quick Note Presets:
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setReviewNotesInput("NIC verified. Approved for District Emergency Volunteer Response Team.")}
+                        className="rounded-md bg-slate-100 hover:bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-pointer"
+                      >
+                        ✓ Verified & Approved
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewNotesInput("First Aid and Rescue qualifications vetted. Assigned to active relief roster.")}
+                        className="rounded-md bg-slate-100 hover:bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-pointer"
+                      >
+                        ✓ First Aid & Rescue Vetted
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewNotesInput("NIC document photo is unreadable or obscured. Please re-submit with a clear photo.")}
+                        className="rounded-md bg-slate-100 hover:bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-pointer"
+                      >
+                        ⚠️ Photo Unclear
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewNotesInput("Application declined: Address outside current operational district quota.")}
+                        className="rounded-md bg-slate-100 hover:bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-700 cursor-pointer"
+                      >
+                        ✕ Outside District
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-4 rounded-xl bg-slate-50 p-3.5 border border-slate-200 text-xs space-y-1 text-slate-700">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <span className="text-slate-400 font-bold text-[10px] uppercase block">District</span>
-                  <strong>{previewNicApp.district}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-400 font-bold text-[10px] uppercase block">City & Postal Code</span>
-                  <strong>{previewNicApp.city} ({previewNicApp.postalCode})</strong>
-                </div>
+            {/* Modal Actions Footer */}
+            <div className="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              {/* Left Side: Revive Action */}
+              <div>
+                {reviewModalApp.status === "rejected" ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleReviveApp(reviewModalApp, reviewNotesInput)}
+                      className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-4 py-2 text-xs font-bold text-amber-800 transition cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                    >
+                      <span>🔄</span>
+                      <span>Revive Application (Set to Pending)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteApp(reviewModalApp)}
+                      className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-2 text-xs font-bold text-rose-700 transition cursor-pointer"
+                      title="Permanently delete from database table"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                ) : reviewModalApp.status === "approved" ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleReviveApp(reviewModalApp, reviewNotesInput)}
+                      className="rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 text-xs font-bold text-amber-800 transition cursor-pointer flex items-center gap-1.5"
+                    >
+                      <span>🔄</span>
+                      <span>Revive to Pending Review</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteApp(reviewModalApp)}
+                      className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-2 text-xs font-bold text-rose-700 transition cursor-pointer"
+                      title="Permanently delete from database table"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleRejectApp(reviewModalApp, reviewNotesInput)}
+                      className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-4 py-2 text-xs font-bold text-rose-700 transition cursor-pointer"
+                    >
+                      ✕ Decline Application
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteApp(reviewModalApp)}
+                      className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-2 text-xs font-bold text-rose-700 transition cursor-pointer"
+                      title="Permanently delete from database table"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                )}
               </div>
-              <div className="pt-2 border-t border-slate-200">
-                <span className="text-slate-400 font-bold text-[10px] uppercase block">Street Address</span>
-                <span>{previewNicApp.location}</span>
-              </div>
-              <div className="pt-2 border-t border-slate-200">
-                <span className="text-slate-400 font-bold text-[10px] uppercase block">Reason to Join as Volunteer</span>
-                <p className="italic text-slate-600 mt-0.5">&ldquo;{previewNicApp.reason}&rdquo;</p>
-              </div>
-            </div>
 
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  handleRejectApp(previewNicApp);
-                  setPreviewNicApp(null);
-                }}
-                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
-              >
-                ✕ Reject Application
-              </button>
-
+              {/* Right Side: Primary Actions */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setPreviewNicApp(null)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+                  onClick={() => setReviewModalApp(null)}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                 >
                   Close
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleApproveApp(previewNicApp);
-                    setPreviewNicApp(null);
-                  }}
-                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2 text-xs font-bold text-white transition shadow-xs"
-                >
-                  ✓ Approve as Verified Volunteer
-                </button>
+
+                {reviewModalApp.status === "pending" ? (
+                  <button
+                    type="button"
+                    onClick={() => handleApproveApp(reviewModalApp, reviewNotesInput)}
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2 text-xs font-bold text-white transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>✓</span>
+                    <span>Approve as Verified Volunteer</span>
+                  </button>
+                ) : reviewModalApp.status === "approved" ? (
+                  <button
+                    type="button"
+                    onClick={() => handleRejectApp(reviewModalApp, reviewNotesInput)}
+                    className="rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 px-4 py-2 text-xs font-bold text-rose-700 transition cursor-pointer"
+                  >
+                    Revoke Verification
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleApproveApp(reviewModalApp, reviewNotesInput)}
+                    className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2 text-xs font-bold text-white transition shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>✓</span>
+                    <span>Re-evaluate & Approve</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

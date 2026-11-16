@@ -5,7 +5,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import GoogleAuthButton from "@/components/google-auth-button";
 
-export type CitizenTabKey = "inquiries" | "new" | "map" | "shelters" | "volunteers";
+export type CitizenTabKey = "inquiries" | "map" | "shelters" | "volunteers";
 
 interface CitizenShellProps {
   activeTab?: CitizenTabKey;
@@ -19,7 +19,6 @@ interface CitizenShellProps {
 
 const NAV_ITEMS: { key: CitizenTabKey; label: string; icon: string; countKey?: boolean }[] = [
   { key: "inquiries", label: "My Inquiries", icon: "📋", countKey: true },
-  { key: "new", label: "Request Assistance", icon: "🆘" },
   { key: "map", label: "Weather & Crisis Map", icon: "🗺️" },
   { key: "shelters", label: "Approved Shelters", icon: "🏠" },
   { key: "volunteers", label: "Volunteer Responders", icon: "🧑‍🚒" },
@@ -64,7 +63,7 @@ export default function CitizenShell({
       </div>
 
       {/* ── PRIMARY "BACK TO HOME WEBSITE" BUTTON ── */}
-      <div className="p-3.5 pb-2">
+      <div className="p-3.5 pb-1 space-y-1.5">
         <Link
           href="/"
           className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-orange-50/60 hover:border-orange-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#ff8c42] transition shadow-2xs group"
@@ -74,6 +73,16 @@ export default function CitizenShell({
             <span>Back to Home Website</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
+        </Link>
+        <Link
+          href="/inquiries"
+          className="flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group"
+        >
+          <span className="flex items-center gap-2">
+            <span>🆘</span>
+            <span>Submit Assistance Inquiry</span>
+          </span>
+          <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">→</span>
         </Link>
       </div>
 
@@ -152,6 +161,23 @@ export default function CitizenShell({
                 </li>
               );
             })}
+
+            {citizenUser?.role === "volunteer" && (
+              <li className="pt-2 border-t border-slate-100">
+                <Link
+                  href="/volunteer"
+                  className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold shadow-2xs hover:bg-emerald-100 transition"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-600 text-white text-sm">
+                      🧑‍🚒
+                    </span>
+                    <span className="truncate">Volunteer Hub & Tasks</span>
+                  </div>
+                  <span className="text-emerald-700">→</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
 

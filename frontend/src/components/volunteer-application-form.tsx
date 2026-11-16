@@ -4,6 +4,7 @@ import { useState, useRef, type ChangeEvent, type FormEvent } from "react";
 import Image from "next/image";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import {
+  submitVolunteerApplicationApi,
   saveVolunteerApplication,
   type VolunteerApplication,
   SRI_LANKA_DISTRICTS_LIST,
@@ -95,8 +96,8 @@ export default function VolunteerApplicationForm({
   };
 
 
-  // Handle Form Submission
-  const handleSubmit = (e: FormEvent) => {
+  // Handle Form Submission - Directly saves to SQL Server database table
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
@@ -157,7 +158,7 @@ export default function VolunteerApplicationForm({
     setSubmitting(true);
 
     try {
-      const application = saveVolunteerApplication({
+      const application = await submitVolunteerApplicationApi({
         fullName: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),

@@ -129,6 +129,203 @@ public class VolunteersController : ApiControllerBase
     [HttpPost("tasks"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> CreateTask(VolunteerTask t, CancellationToken ct) { t.Id = 0; t.Status = "open"; _db.VolunteerTasks.Add(t); await _db.SaveChangesAsync(ct); return Created(t); }
     [HttpPost("tasks/{id:int}/assign"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> Assign(int id, TaskAssignDto d, CancellationToken ct) => Ok(await _svc.AssignAsync(Me, id, d.VolunteerId, d.AiRecommendationId, d.Note, ct));
     [HttpPost("tasks/{id:int}/status")] public async Task<IActionResult> Status(int id, TaskStatusDto d, CancellationToken ct) => Ok(await _svc.SetStatusAsync(Me, id, d.Status, ct));
+
+    // ========================================================
+    // VOLUNTEER APPLICATIONS (DATABASE TABLE PIPELINE)
+    // ========================================================
+
+    [HttpPost("applications"), AllowAnonymous]
+    public async Task<IActionResult> SubmitApplication([FromBody] CreateVolunteerApplicationDto dto, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(dto.FullName) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.NicNumber))
+        {
+            return BadRequest(new { error = "Full name, email, and NIC number are required." });
+        }
+
+        var refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
+        while (await _db.VolunteerApplications.AnyAsync(a => a.ReferenceCode == refCode, ct))
+        {
+            refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
+        }
+
+        var emailClean = dto.Email.Trim().ToLower();
+        var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+
+        var app = new VolunteerApplication
+        {
+            ReferenceCode = refCode,
+            UserId = matchedUser?.Id,
+            FullName = dto.FullName.Trim(),
+            Email = dto.Email.Trim(),
+            Phone = dto.Phone.Trim(),
+            NicNumber = dto.NicNumber.Trim().ToUpper(),
+            NicImageUrl = dto.NicImageUrl,
+            Location = dto.Location.Trim(),
+            District = dto.District.Trim(),
+            City = dto.City.Trim(),
+            PostalCode = dto.PostalCode.Trim(),
+            Reason = dto.Reason.Trim(),
+            Skills = dto.Skills.Trim(),
+            Availability = string.IsNullOrWhiteSpace(dto.Availability) ? "available" : dto.Availability.Trim(),
+            Status = "pending",
+            AppliedAt = DateTime.UtcNow
+        };
+
+        _db.VolunteerApplications.Add(app);
+        await _db.SaveChangesAsync(ct);
+        return Created(app);
+    }
+
+    [HttpGet("applications"), Authorize(Policy = Policies.VolunteerMgmt)]
+    public async Task<IActionResult> ListApplications([FromQuery] string? status, [FromQuery] string? district, [FromQuery] string? search, CancellationToken ct)
+    {
+        var q = _db.VolunteerApplications.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(status) && status.ToLower() != "all")
+        {
+            q = q.Where(a => a.Status == status.ToLower());
+        }
+
+        if (!string.IsNullOrWhiteSpace(district) && district.ToLower() != "all")
+        {
+            q = q.Where(a => a.District == district);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var s = search.Trim().ToLower();
+            q = q.Where(a => a.FullName.ToLower().Contains(s) || a.NicNumber.ToLower().Contains(s) || a.City.ToLower().Contains(s) || a.Skills.ToLower().Contains(s) || a.Email.ToLower().Contains(s) || a.ReferenceCode.ToLower().Contains(s));
+        }
+
+        var list = await q.OrderByDescending(a => a.AppliedAt).ToListAsync(ct);
+        return Ok(list);
+    }
+
+    [HttpGet("applications/my"), AllowAnonymous]
+    public async Task<IActionResult> MyApplications([FromQuery] string? email, CancellationToken ct)
+    {
+        var userEmail = (email ?? (User?.Identity?.IsAuthenticated == true ? Me?.Email : null))?.Trim().ToLower();
+        if (string.IsNullOrWhiteSpace(userEmail))
+        {
+            return Ok(new List<VolunteerApplication>());
+        }
+
+        var list = await _db.VolunteerApplications.AsNoTracking()
+            .Where(a => a.Email.ToLower() == userEmail)
+            .OrderByDescending(a => a.AppliedAt)
+            .ToListAsync(ct);
+        return Ok(list);
+    }
+
+    [HttpPost("applications/{id:int}/approve"), Authorize(Policy = Policies.VolunteerMgmt)]
+    public async Task<IActionResult> ApproveApplication(int id, [FromBody] ReviewVolunteerApplicationDto? dto, CancellationToken ct)
+    {
+        var app = await _db.VolunteerApplications.FindAsync(new object[] { id }, ct)
+            ?? throw new NotFoundException("Volunteer application not found");
+
+        var reviewer = Me?.FullName ?? "Volunteer Coordinator";
+        app.Status = "approved";
+        app.ReviewedAt = DateTime.UtcNow;
+        app.ReviewedBy = reviewer;
+        app.ReviewNotes = dto?.Note ?? "NIC and volunteer qualifications verified. Approved for field deployment.";
+
+        // Promote user account in database to role = volunteer
+        var emailClean = app.Email.Trim().ToLower();
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+
+        if (user != null)
+        {
+            user.Role = Roles.Volunteer;
+            if (string.IsNullOrWhiteSpace(user.Phone)) user.Phone = app.Phone;
+            if (string.IsNullOrWhiteSpace(user.Address)) user.Address = $"{app.Location}, {app.City}, {app.District}";
+            app.UserId = user.Id;
+        }
+        else
+        {
+            user = new User
+            {
+                Email = app.Email.Trim(),
+                FullName = app.FullName.Trim(),
+                Phone = app.Phone.Trim(),
+                Address = $"{app.Location}, {app.City}, {app.District}",
+                Role = Roles.Volunteer,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Password123!"),
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.Users.Add(user);
+            await _db.SaveChangesAsync(ct);
+            app.UserId = user.Id;
+        }
+
+        // Create or update VolunteerProfile with verified = true
+        var profile = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == user.Id, ct);
+        if (profile != null)
+        {
+            profile.Verified = true;
+            profile.Skills = app.Skills;
+            profile.Availability = app.Availability;
+        }
+        else
+        {
+            _db.VolunteerProfiles.Add(new VolunteerProfile
+            {
+                UserId = user.Id,
+                Skills = app.Skills,
+                Languages = "en, si, ta",
+                Availability = app.Availability,
+                Verified = true,
+                MaxTravelKm = 50,
+                CompletedTasks = 0,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { application = app, userPromoted = true, newRole = Roles.Volunteer, userId = user.Id });
+    }
+
+    [HttpPost("applications/{id:int}/reject"), Authorize(Policy = Policies.VolunteerMgmt)]
+    public async Task<IActionResult> RejectApplication(int id, [FromBody] ReviewVolunteerApplicationDto? dto, CancellationToken ct)
+    {
+        var app = await _db.VolunteerApplications.FindAsync(new object[] { id }, ct)
+            ?? throw new NotFoundException("Volunteer application not found");
+
+        var reviewer = Me?.FullName ?? "Volunteer Coordinator";
+        app.Status = "rejected";
+        app.ReviewedAt = DateTime.UtcNow;
+        app.ReviewedBy = reviewer;
+        app.ReviewNotes = dto?.Note ?? "Application declined: Requirements incomplete or district quota fulfilled.";
+
+        await _db.SaveChangesAsync(ct);
+        return Ok(app);
+    }
+
+    [HttpPost("applications/{id:int}/revive"), Authorize(Policy = Policies.VolunteerMgmt)]
+    public async Task<IActionResult> ReviveApplication(int id, [FromBody] ReviewVolunteerApplicationDto? dto, CancellationToken ct)
+    {
+        var app = await _db.VolunteerApplications.FindAsync(new object[] { id }, ct)
+            ?? throw new NotFoundException("Volunteer application not found");
+
+        app.Status = "pending";
+        app.ReviewedAt = null;
+        app.ReviewedBy = null;
+        app.ReviewNotes = dto?.Note ?? "Application revived and returned to pending review.";
+
+        await _db.SaveChangesAsync(ct);
+        return Ok(app);
+    }
+
+    [HttpDelete("applications/{id:int}"), Authorize(Policy = Policies.VolunteerMgmt)]
+    public async Task<IActionResult> DeleteApplication(int id, CancellationToken ct)
+    {
+        var app = await _db.VolunteerApplications.FindAsync(new object[] { id }, ct)
+            ?? throw new NotFoundException("Volunteer application not found");
+
+        _db.VolunteerApplications.Remove(app);
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { success = true, deletedId = id });
+    }
 }
 
 [Route("api/donations"), Authorize]

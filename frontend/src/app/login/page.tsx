@@ -26,7 +26,17 @@ export default function LoginPage() {
     setBusy(c.email); setError(null);
     try {
       const u = await authenticate("/api/auth/login", c);
-      router.push(u.role === "citizen" ? "/portal" : u.role === "volunteer" ? "/volunteer" : u.role === "donor" ? "/donor" : "/dashboard");
+      router.push(
+        u.role === "citizen"
+          ? "/inquiries"
+          : u.role === "volunteer"
+          ? "/volunteer"
+          : u.role === "donor"
+          ? "/donor"
+          : u.role === "volunteer_coordinator"
+          ? "/dashboard/volunteers"
+          : "/dashboard"
+      );
       router.refresh();
     } catch (err) { setError((err as Error).message); setBusy(null); }
   }
@@ -50,7 +60,7 @@ export default function LoginPage() {
             For affected citizens to submit disaster assistance requests. (Public user role — no management access).
           </p>
         </div>
-        <GoogleAuthButton label="Continue with Google" redirectTo="/portal" />
+        <GoogleAuthButton label="Continue with Google" redirectTo="/inquiries" />
       </div>
 
       {/* ── Divider between Citizen Google Sign-In and Staff Login ── */}
