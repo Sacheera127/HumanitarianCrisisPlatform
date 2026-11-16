@@ -25,6 +25,46 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossOrigin="" />
         <script src="https://accounts.google.com/gsi/client" async defer></script>
+        {/* Strip browser-extension injected attributes like bis_skin_checked to prevent hydration mismatches */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var clean = function(el) {
+                    if (el && el.removeAttribute) {
+                      el.removeAttribute('bis_skin_checked');
+                    }
+                  };
+                  new MutationObserver(function(mutations) {
+                    for (var i = 0; i < mutations.length; i++) {
+                      var m = mutations[i];
+                      if (m.type === 'attributes' && m.attributeName === 'bis_skin_checked') {
+                        clean(m.target);
+                      } else if (m.type === 'childList') {
+                        for (var j = 0; j < m.addedNodes.length; j++) {
+                          var node = m.addedNodes[j];
+                          if (node.nodeType === 1) {
+                            clean(node);
+                            if (node.querySelectorAll) {
+                              var inner = node.querySelectorAll('[bis_skin_checked]');
+                              for (var k = 0; k < inner.length; k++) clean(inner[k]);
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }).observe(document.documentElement, {
+                    attributes: true,
+                    childList: true,
+                    subtree: true,
+                    attributeFilter: ['bis_skin_checked']
+                  });
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
       </head>
       <body className="bg-slate-50 text-slate-900 antialiased" suppressHydrationWarning>
         {children}
