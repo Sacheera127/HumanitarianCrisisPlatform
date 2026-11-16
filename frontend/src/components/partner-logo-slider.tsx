@@ -7,7 +7,6 @@ import Image from "next/image";
 interface PartnerAgency {
   id: string;
   name: string;
-  sinhalaName: string;
   href: string;
   logo: React.ReactNode;
 }
@@ -16,7 +15,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "suwa-seriya",
     name: "1990 Suwa Seriya Ambulance",
-    sinhalaName: "සුවසැරිය ගිලන්රථ සේවය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -40,7 +38,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "police-119",
     name: "Sri Lanka Police (119)",
-    sinhalaName: "ශ්‍රී ලංකා පොලීසිය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -64,7 +61,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "nbro",
     name: "NBRO Landslide Safety",
-    sinhalaName: "ජාතික ගොඩනැගිලි පර්යේෂණ සංවිධානය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -88,7 +84,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "met-dept",
     name: "Department of Meteorology",
-    sinhalaName: "කාලගුණ විද්‍යා දෙපාර්තමේන්තුව",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -112,7 +107,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "tri-forces",
     name: "Tri-Forces Disaster Relief",
-    sinhalaName: "ත්‍රිවිධ හමුදා ආපදා සහන ඒකකය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -136,7 +130,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "sarvodaya",
     name: "Sarvodaya Shramadana Movement",
-    sinhalaName: "සර්වෝදය ආපදා සහන ජාලය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -160,7 +153,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "coast-guard",
     name: "Sri Lanka Coast Guard",
-    sinhalaName: "ශ්‍රී ලංකා වෙරළාරක්ෂක බලකාය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -184,7 +176,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "red-cross",
     name: "Sri Lanka Red Cross Society",
-    sinhalaName: "ශ්‍රී ලංකා රතු කුරුස සමාජය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -208,7 +199,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "wfp-un",
     name: "UN & WFP Sri Lanka",
-    sinhalaName: "එක්සත් ජාතීන්ගේ ආපදා සහන ඒකකය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -232,7 +222,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
   {
     id: "dmc",
     name: "Disaster Management Centre (DMC)",
-    sinhalaName: "ආපදා කළමනාකරණ මධ්‍යස්ථානය",
     href: "/agencies",
     logo: (
       <div className="flex items-center gap-3">
@@ -285,7 +274,7 @@ export default function PartnerLogoSlider() {
               key={`${agency.id}-${idx}`}
               href={agency.href}
               className="flex items-center justify-center h-16 sm:h-18 px-5 rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-md hover:border-rose-400 hover:scale-105 transition-all duration-200 flex-shrink-0 group cursor-pointer"
-              title={`${agency.name} (${agency.sinhalaName})`}
+              title={agency.name}
             >
               {agency.logo}
             </Link>
