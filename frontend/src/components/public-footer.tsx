@@ -49,7 +49,7 @@ export default function PublicFooter() {
           <div>
             <h5 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-3">Citizen & Staff Services</h5>
             <ul className="space-y-2 text-xs text-slate-600">
-              <li><Link href="/portal/new" className="hover:text-slate-900 transition">Assistance Request Form</Link></li>
+              <li><Link href="/inquiries" className="hover:text-slate-900 transition">Submit Assistance Inquiry</Link></li>
               <li><Link href="/portal" className="hover:text-slate-900 transition">Track Inquiry Status</Link></li>
               <li><Link href="/portal?tab=volunteers" className="hover:text-slate-900 transition">Volunteer Response Network</Link></li>
               <li><Link href="/donor" className="hover:text-slate-900 transition">Relief Aid Contributions</Link></li>

@@ -1,7 +1,12 @@
 "use client";
 
+import { api, getToken } from "./api-client";
+import { API_BASE } from "./config";
+
 export interface VolunteerApplication {
-  id: string; // e.g. "VOL-2026-7842"
+  id: string; // e.g. "VOL-2026-7842" (ReferenceCode)
+  dbId?: number; // Integer primary key in database table
+  userId?: number;
   fullName: string;
   email: string;
   phone: string;
@@ -68,193 +73,309 @@ export const AVAILABILITY_OPTIONS = [
   { value: "on_call", label: "On-Call / Standby Notice" },
 ] as const;
 
-const STORAGE_KEY = "sl_dms_volunteer_applications";
-const MY_SUBMISSIONS_KEY = "sl_dms_my_volunteer_submission_ids";
+const STORAGE_KEY = "sl_dms_volunteer_applications_cache";
 
-// Coordinator-only sample applicants for demonstration in the Coordinator review dashboard
-export const COORDINATOR_SAMPLE_APPLICATIONS: VolunteerApplication[] = [
-  {
-    id: "VOL-2026-8912",
-    fullName: "Kasun Thiwanka Perera",
-    email: "kasun.perera@gmail.com",
-    phone: "+94 77 458 9123",
-    nicNumber: "199428503140",
-    nicImageUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=600&h=380&q=80",
-    location: "No. 45/A, Temple Road, Weralupe",
-    district: "Ratnapura",
-    city: "Ratnapura Town",
-    postalCode: "70000",
-    reason: "I have lived in Ratnapura for 25 years and witnessed frequent Kalu Ganga flood inundations. I own a motor boat and hold certified St. John Ambulance First Aid qualifications. I want to actively assist the coordination team during flood rescues and elderly evacuations.",
-    skills: ["First Aid & Paramedic", "Search & Rescue", "Boat Navigation"],
-    availability: "emergency_only",
-    status: "pending",
-    appliedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-    isSample: true,
-  },
-  {
-    id: "VOL-2026-8915",
-    fullName: "Nadeesha Dilhani Fernando",
-    email: "nadeesha.fernando@yahoo.com",
-    phone: "+94 71 892 3410",
-    nicNumber: "967812345V",
-    nicImageUrl: "https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&h=380&q=80",
-    location: "88/2, Riverside Mawatha, Sedawatta",
-    district: "Colombo",
-    city: "Kolonnawa",
-    postalCode: "10600",
-    reason: "I am a registered community nurse. During monsoon disasters, low-income families with infants and bedridden patients need immediate triage, medical checks, and clean water tablets. I want to assist the Volunteer Coordinator on field health missions.",
-    skills: ["First Aid & Paramedic", "Food Distribution & Cooking", "Counseling"],
-    availability: "available",
-    status: "pending",
-    appliedAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-    isSample: true,
-  },
-];
+/** Helper: Normalize database record to frontend VolunteerApplication */
+export function mapDbRecordToApplication(raw: any): VolunteerApplication {
+  const skillsArray = Array.isArray(raw.skills)
+    ? raw.skills
+    : typeof raw.skills === "string" && raw.skills.trim()
+    ? raw.skills.split(",").map((s: string) => s.trim()).filter(Boolean)
+    : [];
 
-const DUMMY_IDS = new Set(["VOL-2026-8912", "VOL-2026-8915"]);
+  return {
+    id: raw.referenceCode || (raw.id ? `VOL-2026-${raw.id}` : `VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`),
+    dbId: typeof raw.id === "number" ? raw.id : undefined,
+    userId: raw.userId ?? undefined,
+    fullName: raw.fullName || "",
+    email: raw.email || "",
+    phone: raw.phone || "",
+    nicNumber: raw.nicNumber || "",
+    nicImageUrl: raw.nicImageUrl || "",
+    location: raw.location || "",
+    district: raw.district || "",
+    city: raw.city || "",
+    postalCode: raw.postalCode || "",
+    reason: raw.reason || "",
+    skills: skillsArray,
+    availability: raw.availability || "available",
+    status: (raw.status?.toLowerCase() as "pending" | "approved" | "rejected") || "pending",
+    appliedAt: raw.appliedAt || new Date().toISOString(),
+    reviewedAt: raw.reviewedAt || undefined,
+    reviewedBy: raw.reviewedBy || undefined,
+    reviewNotes: raw.reviewNotes || undefined,
+    isSample: false,
+  };
+}
 
 /**
- * Returns raw stored applications from localStorage.
- * Does NOT seed dummy data into citizen storage and purges any legacy dummy records.
+ * Fetch all volunteer applications directly from the backend database table.
+ * ONLY returns real records from the database table. ZERO demo data.
  */
+export async function fetchCoordinatorVolunteerApplicationsApi(filters?: {
+  status?: string;
+  district?: string;
+  search?: string;
+}): Promise<VolunteerApplication[]> {
+  try {
+    const params = new URLSearchParams();
+    if (filters?.status && filters.status !== "all") params.append("status", filters.status);
+    if (filters?.district && filters.district !== "all") params.append("district", filters.district);
+    if (filters?.search) params.append("search", filters.search);
+
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    const list = await api<any[]>(`/api/volunteers/applications${qs}`);
+
+    if (Array.isArray(list)) {
+      const mapped = list.map(mapDbRecordToApplication);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mapped));
+      }
+      return mapped;
+    }
+    return [];
+  } catch (err) {
+    console.warn("Falling back to local cache for volunteer applications:", err);
+    return getStoredVolunteerApplications();
+  }
+}
+
+/**
+ * Fetch a citizen's own volunteer applications from the database table by email.
+ */
+export async function fetchMyVolunteerApplicationsApi(userEmail?: string): Promise<VolunteerApplication[]> {
+  const emailParam = userEmail ? `?email=${encodeURIComponent(userEmail.trim().toLowerCase())}` : "";
+  try {
+    const list = await api<any[]>(`/api/volunteers/applications/my${emailParam}`);
+    if (Array.isArray(list)) {
+      return list.map(mapDbRecordToApplication);
+    }
+    return [];
+  } catch {
+    return getMyVolunteerApplications(userEmail);
+  }
+}
+
+/**
+ * Submit a volunteer application into the database table.
+ */
+export async function submitVolunteerApplicationApi(
+  app: Omit<VolunteerApplication, "id" | "status" | "appliedAt">
+): Promise<VolunteerApplication> {
+  const payload = {
+    fullName: app.fullName.trim(),
+    email: app.email.trim(),
+    phone: app.phone.trim(),
+    nicNumber: app.nicNumber.trim().toUpperCase(),
+    nicImageUrl: app.nicImageUrl,
+    location: app.location.trim(),
+    district: app.district,
+    city: app.city.trim(),
+    postalCode: app.postalCode.trim(),
+    reason: app.reason.trim(),
+    skills: Array.isArray(app.skills) ? app.skills.join(", ") : String(app.skills || ""),
+    availability: app.availability,
+  };
+
+  const res = await api<any>("/api/volunteers/applications", {
+    method: "POST",
+    json: payload,
+  });
+
+  const saved = mapDbRecordToApplication(res);
+
+  if (typeof window !== "undefined") {
+    const existing = getStoredVolunteerApplications();
+    const updated = [saved, ...existing.filter((x) => x.id !== saved.id)];
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: saved }));
+  }
+
+  return saved;
+}
+
+/**
+ * Approve a volunteer application in the database table.
+ * Automatically promotes the user's account to "volunteer" role and sets verified = true!
+ */
+export async function approveVolunteerApplicationApi(
+  app: VolunteerApplication,
+  note?: string
+): Promise<VolunteerApplication> {
+  const idToUse = app.dbId || parseInt(app.id.replace(/\D/g, ""), 10) || 1;
+  const res = await api<{ application: any; userPromoted: boolean; newRole: string }>(
+    `/api/volunteers/applications/${idToUse}/approve`,
+    {
+      method: "POST",
+      json: { note },
+    }
+  );
+
+  const updatedApp = mapDbRecordToApplication(res.application || res);
+
+  if (typeof window !== "undefined") {
+    // If the approved user is the currently logged in citizen on this device, promote their local session immediately
+    try {
+      const googleUserRaw = window.localStorage.getItem("sl_dms_google_user");
+      if (googleUserRaw) {
+        const googleUser = JSON.parse(googleUserRaw);
+        if (googleUser?.email && googleUser.email.toLowerCase() === updatedApp.email.toLowerCase()) {
+          googleUser.role = "volunteer";
+          window.localStorage.setItem("sl_dms_google_user", JSON.stringify(googleUser));
+          window.dispatchEvent(new CustomEvent("sl-dms-auth-change", { detail: googleUser }));
+        }
+      }
+    } catch {}
+
+    const existing = getStoredVolunteerApplications();
+    const updated = existing.map((a) => (a.id === updatedApp.id || a.dbId === updatedApp.dbId ? updatedApp : a));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: updatedApp }));
+  }
+
+  return updatedApp;
+}
+
+/**
+ * Reject a volunteer application in the database table.
+ */
+export async function rejectVolunteerApplicationApi(
+  app: VolunteerApplication,
+  note?: string
+): Promise<VolunteerApplication> {
+  const idToUse = app.dbId || parseInt(app.id.replace(/\D/g, ""), 10) || 1;
+  const res = await api<any>(`/api/volunteers/applications/${idToUse}/reject`, {
+    method: "POST",
+    json: { note },
+  });
+
+  const updatedApp = mapDbRecordToApplication(res);
+
+  if (typeof window !== "undefined") {
+    const existing = getStoredVolunteerApplications();
+    const updated = existing.map((a) => (a.id === updatedApp.id || a.dbId === updatedApp.dbId ? updatedApp : a));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: updatedApp }));
+  }
+
+  return updatedApp;
+}
+
+/**
+ * Revive a volunteer application back to pending in the database table.
+ */
+export async function reviveVolunteerApplicationApi(
+  app: VolunteerApplication,
+  note?: string
+): Promise<VolunteerApplication> {
+  const idToUse = app.dbId || parseInt(app.id.replace(/\D/g, ""), 10) || 1;
+  const res = await api<any>(`/api/volunteers/applications/${idToUse}/revive`, {
+    method: "POST",
+    json: { note },
+  });
+
+  const updatedApp = mapDbRecordToApplication(res);
+
+  if (typeof window !== "undefined") {
+    const existing = getStoredVolunteerApplications();
+    const updated = existing.map((a) => (a.id === updatedApp.id || a.dbId === updatedApp.dbId ? updatedApp : a));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: updatedApp }));
+  }
+
+  return updatedApp;
+}
+
+/**
+ * Delete a volunteer application from the database table.
+ */
+export async function deleteVolunteerApplicationApi(app: VolunteerApplication): Promise<boolean> {
+  const idToUse = app.dbId || parseInt(app.id.replace(/\D/g, ""), 10) || 1;
+  await api<{ success: boolean }>(`/api/volunteers/applications/${idToUse}`, {
+    method: "DELETE",
+  });
+
+  if (typeof window !== "undefined") {
+    const existing = getStoredVolunteerApplications();
+    const updated = existing.filter((a) => a.id !== app.id && a.dbId !== app.dbId);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent("volunteer-applications-changed"));
+  }
+
+  return true;
+}
+
+// ========================================================
+// SYNCHRONOUS CACHE / COMPATIBILITY HELPERS
+// ========================================================
+
 export function getStoredVolunteerApplications(): VolunteerApplication[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-
-    // Purge any legacy dummy records that may have been saved previously
-    const cleaned = parsed.filter((item) => !DUMMY_IDS.has(item.id) && !item.isSample);
-    if (cleaned.length !== parsed.length) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
-    }
-    return cleaned;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-/**
- * Returns ONLY applications submitted personally by the current user / device.
- * Guaranteed to NEVER include any dummy or sample data.
- */
-export function getMyVolunteerApplications(userEmail?: string): VolunteerApplication[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const all = getStoredVolunteerApplications();
-    const rawIds = localStorage.getItem(MY_SUBMISSIONS_KEY);
-    const myIds: string[] = rawIds ? JSON.parse(rawIds) : [];
-    const myIdsSet = new Set(Array.isArray(myIds) ? myIds : []);
-
-    const userEmailClean = userEmail?.trim().toLowerCase();
-
-    return all.filter((app) => {
-      // Exclude any dummy/sample items
-      if (app.isSample || DUMMY_IDS.has(app.id)) return false;
-
-      // Match either device submission ID or authenticated email
-      const isMyDeviceApp = myIdsSet.has(app.id);
-      const isMyEmail = userEmailClean && app.email.trim().toLowerCase() === userEmailClean;
-
-      return Boolean(isMyDeviceApp || isMyEmail);
-    });
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Returns applications for the Volunteer Coordinator.
- * Shows all real submissions, and includes coordinator review samples if no submissions exist yet.
- */
 export function getCoordinatorVolunteerApplications(): VolunteerApplication[] {
-  if (typeof window === "undefined") return COORDINATOR_SAMPLE_APPLICATIONS;
-  try {
-    const realApps = getStoredVolunteerApplications();
-    // Return all real user submissions plus coordinator samples so the coordinator can test approval
-    const combined = [...realApps];
-    for (const sample of COORDINATOR_SAMPLE_APPLICATIONS) {
-      if (!combined.some((a) => a.id === sample.id)) {
-        combined.push(sample);
-      }
-    }
-    return combined;
-  } catch {
-    return COORDINATOR_SAMPLE_APPLICATIONS;
-  }
+  return getStoredVolunteerApplications();
+}
+
+export function getMyVolunteerApplications(userEmail?: string): VolunteerApplication[] {
+  const all = getStoredVolunteerApplications();
+  if (!userEmail) return all;
+  const clean = userEmail.trim().toLowerCase();
+  return all.filter((a) => a.email.trim().toLowerCase() === clean);
 }
 
 export function saveVolunteerApplication(
   app: Omit<VolunteerApplication, "id" | "status" | "appliedAt">
 ): VolunteerApplication {
-  const newApp: VolunteerApplication = {
+  // Optimistic local creation + triggers background API persistence
+  const fallbackApp: VolunteerApplication = {
     ...app,
     id: `VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`,
     status: "pending",
     appliedAt: new Date().toISOString(),
-    isSample: false,
   };
 
-  if (typeof window !== "undefined") {
-    // 1. Save to main applications repository
-    const existing = getStoredVolunteerApplications();
-    const updated = [newApp, ...existing];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  submitVolunteerApplicationApi(app).catch((err) => {
+    console.error("Failed to persist volunteer application to backend database:", err);
+  });
 
-    // 2. Track in current user's personal submission IDs
-    try {
-      const rawIds = localStorage.getItem(MY_SUBMISSIONS_KEY);
-      const existingIds: string[] = rawIds ? JSON.parse(rawIds) : [];
-      const updatedIds = [newApp.id, ...(Array.isArray(existingIds) ? existingIds : [])];
-      localStorage.setItem(MY_SUBMISSIONS_KEY, JSON.stringify(updatedIds));
-    } catch {}
-
-    window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: newApp }));
-  }
-
-  return newApp;
+  return fallbackApp;
 }
 
 export function updateVolunteerApplicationStatus(
   id: string,
-  status: "approved" | "rejected",
+  status: "pending" | "approved" | "rejected",
   reviewedBy: string = "Volunteer Coordinator",
   notes?: string
 ): VolunteerApplication | null {
-  if (typeof window === "undefined") return null;
-
-  // Check coordinator samples
-  const isSample = COORDINATOR_SAMPLE_APPLICATIONS.find((s) => s.id === id);
-  if (isSample) {
-    isSample.status = status;
-    isSample.reviewedAt = new Date().toISOString();
-    isSample.reviewedBy = reviewedBy;
-    isSample.reviewNotes = notes;
-  }
-
   const existing = getStoredVolunteerApplications();
-  let updatedItem: VolunteerApplication | null = null;
+  const target = existing.find((a) => a.id === id || String(a.dbId) === id);
 
-  const updated = existing.map((app) => {
-    if (app.id === id) {
-      updatedItem = {
-        ...app,
-        status,
-        reviewedAt: new Date().toISOString(),
-        reviewedBy,
-        reviewNotes: notes,
-      };
-      return updatedItem;
-    }
-    return app;
-  });
+  if (!target) return null;
 
-  if (updatedItem) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  const updated: VolunteerApplication = {
+    ...target,
+    status,
+    reviewedAt: status === "pending" ? undefined : new Date().toISOString(),
+    reviewedBy: status === "pending" ? undefined : reviewedBy,
+    reviewNotes: notes,
+  };
+
+  if (status === "approved") {
+    approveVolunteerApplicationApi(target, notes).catch(console.error);
+  } else if (status === "rejected") {
+    rejectVolunteerApplicationApi(target, notes).catch(console.error);
+  } else {
+    reviveVolunteerApplicationApi(target, notes).catch(console.error);
   }
 
-  window.dispatchEvent(new CustomEvent("volunteer-applications-changed", { detail: updatedItem || isSample }));
-  return updatedItem || isSample || null;
+  return updated;
 }

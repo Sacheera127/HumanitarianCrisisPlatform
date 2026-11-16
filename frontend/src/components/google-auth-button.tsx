@@ -18,8 +18,8 @@ interface GoogleAuthButtonProps {
 }
 
 export default function GoogleAuthButton({
-  label = "Sign in with Google (Citizen Dashboard)",
-  redirectTo = "/portal",
+  label = "Sign in with Google",
+  redirectTo,
   onSuccess,
   className = "",
 }: GoogleAuthButtonProps) {
@@ -124,9 +124,10 @@ export default function GoogleAuthButton({
               saveGoogleCitizenUser(citizenUser);
               setModalOpen(false);
               if (onSuccess) onSuccess(citizenUser);
-              const target = redirectTo || "/portal";
-              router.push(target);
-              router.refresh();
+              if (redirectTo) {
+                router.push(redirectTo);
+                router.refresh();
+              }
             } catch {
               setError("Failed to fetch Google profile details. Please try again or use 1-click citizen access.");
               setModalOpen(true);
@@ -179,9 +180,10 @@ export default function GoogleAuthButton({
     setModalOpen(false);
 
     if (onSuccess) onSuccess(user);
-    const target = redirectTo || "/portal";
-    router.push(target);
-    router.refresh();
+    if (redirectTo) {
+      router.push(redirectTo);
+      router.refresh();
+    }
   }
 
   return (

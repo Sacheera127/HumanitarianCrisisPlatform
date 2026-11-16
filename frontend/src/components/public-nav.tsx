@@ -187,7 +187,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                       {citizenUser.fullName}
                     </span>
                     <span className="text-[10px] font-semibold text-emerald-600 leading-none">
-                      Citizen Verified ✓
+                      {citizenUser.role === "volunteer" ? "Volunteer Verified ✓" : "Citizen Verified ✓"}
                     </span>
                   </div>
                   <svg
@@ -215,28 +215,44 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                       <div className="truncate">
                         <p className="text-xs font-bold text-slate-900 truncate">{citizenUser.fullName}</p>
                         <p className="text-[11px] text-slate-500 font-mono truncate">{citizenUser.email}</p>
-                        <span className="inline-block mt-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700 border border-emerald-200">
-                          Citizen (Inquiries Only)
+                        <span
+                          className={`inline-block mt-0.5 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                            citizenUser.role === "volunteer"
+                              ? "bg-emerald-100 text-emerald-800 border-emerald-300 font-extrabold"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          }`}
+                        >
+                          {citizenUser.role === "volunteer" ? "Emergency Volunteer ✓" : "Citizen (Inquiries Only)"}
                         </span>
                       </div>
                     </div>
 
                     <div className="py-2 space-y-1 text-xs">
+                      {citizenUser.role === "volunteer" && (
+                        <Link
+                          href="/volunteer"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-emerald-800 bg-emerald-50 hover:bg-emerald-100/90 transition font-extrabold border border-emerald-200 shadow-2xs"
+                        >
+                          <span>🧑‍🚒</span>
+                          <span>Volunteer Command Hub</span>
+                        </Link>
+                      )}
                       <Link
                         href="/portal"
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-800 bg-orange-50/60 hover:bg-orange-100/70 text-[#ff8c42] transition font-bold"
                       >
                         <span>📊</span>
-                        <span>Citizen Dashboard</span>
+                        <span>{citizenUser.role === "volunteer" ? "Citizen & Inquiry Portal" : "Citizen Dashboard"}</span>
                       </Link>
                       <Link
-                        href="/portal?tab=new"
+                        href="/inquiries"
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100 transition font-semibold"
                       >
                         <span>🆘</span>
-                        <span>Submit Assistance Request</span>
+                        <span>Submit Assistance Inquiry</span>
                       </Link>
                       <Link
                         href="/portal?tab=inquiries"

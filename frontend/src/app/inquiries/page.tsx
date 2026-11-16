@@ -3,11 +3,9 @@
 import Link from "next/link";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
-import GoogleAuthButton from "@/components/google-auth-button";
-import { useGoogleCitizen } from "@/lib/google-auth";
+import AssistanceInquiryForm from "@/components/assistance-inquiry-form";
 
 export default function InquiriesPage() {
-  const { user: citizenUser, logout } = useGoogleCitizen();
 
   return (
     <main
@@ -20,12 +18,12 @@ export default function InquiriesPage() {
       {/* ========================================================
           HERO SECTION (Matches the Site Styling 100%)
           ======================================================== */}
-      <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 py-14 sm:py-20 border-b border-slate-200/80">
+      <section className="relative overflow-hidden bg-[#f8f9fa] text-slate-900 pt-6 sm:pt-8 pb-12 sm:pb-16 border-b border-slate-200/80">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="grid items-start gap-8 lg:gap-12 lg:grid-cols-2">
 
             {/* Left Side: Hero Info & Direct Hotline Dispatch */}
-            <div>
+            <div className="pt-1 lg:pt-2">
               {/* Trust Badge with template orange accent */}
               <div
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold"
@@ -43,7 +41,7 @@ export default function InquiriesPage() {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
-                Are you, your family, or your community trapped by rising floodwaters, in danger of hillside landslides, or in urgent need of clean drinking water, hot meals, or medical care? Sign in with your Google account to access your <strong>Citizen Emergency Dashboard</strong> for rapid dispatch with <strong>119 Police</strong> and <strong>1990 Suwa Seriya</strong>.
+                Are you, your family, or your community trapped by rising floodwaters, in danger of hillside landslides, or in urgent need of clean drinking water, hot meals, or medical care? Submit your urgent assistance inquiry directly on this page for rapid dispatch with <strong>119 Police</strong> and <strong>1990 Suwa Seriya</strong>.
               </p>
 
               {/* Direct Hotlines Callout Buttons */}
@@ -85,151 +83,10 @@ export default function InquiriesPage() {
               </div>
             </div>
 
-            {/* Right Side: Google Auth Gateway & Dashboard Access */}
+            {/* Right Side: Direct Submit Assistance Inquiry Form on the Visiting Page */}
             <div>
-              <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xl">
-                {!citizenUser ? (
-                  /* ========================================================
-                     State A: GOOGLE AUTH REQUIRED — LINK TO DASHBOARD
-                     ======================================================== */
-                  <div className="text-center py-4 animate-fade-in">
-                    <div className="h-14 w-14 mx-auto rounded-full bg-orange-100 text-[#ff8c42] grid place-items-center text-2xl shadow-xs">
-                      🔐
-                    </div>
-
-                    <span
-                      className="mt-4 inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
-                      style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-                    >
-                      Authentication Required
-                    </span>
-
-                    <h3 className="mt-2 text-2xl font-extrabold text-slate-900">
-                      Sign in with Google First
-                    </h3>
-
-                    <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                      To protect national emergency response queues, prevent false reports, and enable responders to contact you directly, sign in with Google to access your Citizen Emergency Dashboard.
-                    </p>
-
-                    <div className="my-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-1.5">
-                      <div className="flex items-center gap-2 font-semibold text-slate-800">
-                        <span className="text-emerald-600">✓</span>
-                        <span>Access Citizen Emergency Dashboard directly</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-500">
-                        <span className="text-emerald-600">✓</span>
-                        <span>Submit assistance requests & track live dispatch in real time</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-500">
-                        <span className="text-emerald-600">✓</span>
-                        <span>View live weather radar & nearby shelter capacities</span>
-                      </div>
-                    </div>
-
-                    {/* Official Google Auth Trigger Linked to Citizen Dashboard */}
-                    <div className="mt-4">
-                      <GoogleAuthButton
-                        label="Sign in with Google to Open Dashboard"
-                        redirectTo="/portal"
-                      />
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
-                      <span>In immediate life danger without sign in? </span>
-                      <a href="tel:119" className="font-bold text-rose-600 hover:underline">Call 119</a>
-                      <span> or </span>
-                      <a href="tel:1990" className="font-bold text-emerald-600 hover:underline">1990 Ambulance</a>
-                    </div>
-                  </div>
-                ) : (
-                  /* ========================================================
-                     State B: LOGGED IN WITH GOOGLE — OPEN DASHBOARD
-                     ======================================================== */
-                  <div className="animate-fade-in text-center py-2">
-                    {/* Logged in User Status Header */}
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
-                      <div className="flex items-center gap-3 text-left">
-                        <img
-                          src={citizenUser.picture}
-                          alt={citizenUser.fullName}
-                          className="h-11 w-11 rounded-full object-cover ring-2 ring-[#ff8c42]"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="font-bold text-slate-900 text-sm">{citizenUser.fullName}</h4>
-                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                              Verified Citizen ✓
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-slate-500 font-mono">{citizenUser.email}</p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={logout}
-                        className="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition underline cursor-pointer"
-                        title="Sign out of Google"
-                      >
-                        Sign Out
-                      </button>
-                    </div>
-
-                    <div className="my-3">
-                      <span
-                        className="inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
-                        style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-                      >
-                        Citizen Dashboard Ready
-                      </span>
-                      <h3 className="mt-2 text-2xl font-black text-slate-900">
-                        Welcome, {citizenUser.fullName.split(" ")[0]}!
-                      </h3>
-                      <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
-                        Your inquiry form, real-time dispatch tracking, live weather radar, and nearby shelter locators are ready in your Citizen Dashboard.
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex flex-col gap-3">
-                      <Link
-                        href="/portal?tab=new"
-                        className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition text-center flex items-center justify-center gap-2 group"
-                        style={{ backgroundColor: "#ff8c42" }}
-                      >
-                        <span>🆘</span>
-                        <span>Submit Assistance Request in Dashboard</span>
-                        <span className="transition-transform group-hover:translate-x-1">→</span>
-                      </Link>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <Link
-                          href="/portal?tab=inquiries"
-                          className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 font-bold text-slate-700 transition flex items-center justify-center gap-1.5 shadow-xs"
-                        >
-                          <span>📋</span>
-                          <span>Track Inquiries</span>
-                        </Link>
-                        <Link
-                          href="/portal?tab=map"
-                          className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 py-2.5 font-bold text-slate-700 transition flex items-center justify-center gap-1.5 shadow-xs"
-                        >
-                          <span>🗺️</span>
-                          <span>Weather & Shelters</span>
-                        </Link>
-                      </div>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex justify-center gap-4 text-xs font-semibold">
-                      <a href="tel:119" className="text-rose-600 hover:underline">Police: 119</a>
-                      <span className="text-slate-300">·</span>
-                      <a href="tel:1990" className="text-emerald-600 hover:underline">Ambulance: 1990</a>
-                      <span className="text-slate-300">·</span>
-                      <a href="tel:117" className="text-slate-600 hover:underline">DMC: 117</a>
-                    </div>
-                  </div>
-                )}
+              <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-xl">
+                <AssistanceInquiryForm />
               </div>
             </div>
           </div>

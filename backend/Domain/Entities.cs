@@ -233,6 +233,31 @@ public class VolunteerTask
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+public class VolunteerApplication
+{
+    public int Id { get; set; }
+    [MaxLength(50)] public string ReferenceCode { get; set; } = "";
+    public int? UserId { get; set; }
+    public User? User { get; set; }
+    [MaxLength(200)] public string FullName { get; set; } = "";
+    [MaxLength(200)] public string Email { get; set; } = "";
+    [MaxLength(50)] public string Phone { get; set; } = "";
+    [MaxLength(50)] public string NicNumber { get; set; } = "";
+    public string? NicImageUrl { get; set; }
+    [MaxLength(300)] public string Location { get; set; } = "";
+    [MaxLength(100)] public string District { get; set; } = "";
+    [MaxLength(100)] public string City { get; set; } = "";
+    [MaxLength(20)] public string PostalCode { get; set; } = "";
+    public string Reason { get; set; } = "";
+    [MaxLength(500)] public string Skills { get; set; } = "";
+    [MaxLength(50)] public string Availability { get; set; } = "available";
+    [MaxLength(20)] public string Status { get; set; } = "pending"; // pending | approved | rejected
+    public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? ReviewedAt { get; set; }
+    [MaxLength(120)] public string? ReviewedBy { get; set; }
+    public string? ReviewNotes { get; set; }
+}
+
 public class Campaign
 {
     public int Id { get; set; }

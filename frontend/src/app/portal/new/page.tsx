@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 export default function NewRequestRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/portal?tab=new");
+    router.replace("/inquiries");
   }, [router]);
 
   return (

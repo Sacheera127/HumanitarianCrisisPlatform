@@ -11,6 +11,7 @@ public static class DbSeeder
     {
         await db.Database.ExecuteSqlRawAsync(@"
             EXEC sp_MSforeachtable 'ALTER TABLE ? NOCHECK CONSTRAINT all';
+            IF OBJECT_ID('VolunteerApplications', 'U') IS NOT NULL DELETE FROM VolunteerApplications;
             DELETE FROM RequestHistory;
             DELETE FROM AiRecommendations;
             DELETE FROM ShelterAllocations;
@@ -36,8 +37,44 @@ public static class DbSeeder
         ");
     }
 
+    public static async Task EnsureSchemaAsync(AppDbContext db)
+    {
+        await db.Database.ExecuteSqlRawAsync(@"
+            IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'VolunteerApplications')
+            BEGIN
+                CREATE TABLE VolunteerApplications (
+                    Id INT IDENTITY(1,1) PRIMARY KEY,
+                    ReferenceCode NVARCHAR(50) NOT NULL,
+                    UserId INT NULL FOREIGN KEY REFERENCES Users(Id),
+                    FullName NVARCHAR(200) NOT NULL,
+                    Email NVARCHAR(200) NOT NULL,
+                    Phone NVARCHAR(50) NOT NULL,
+                    NicNumber NVARCHAR(50) NOT NULL,
+                    NicImageUrl NVARCHAR(MAX) NULL,
+                    Location NVARCHAR(300) NOT NULL,
+                    District NVARCHAR(100) NOT NULL,
+                    City NVARCHAR(100) NOT NULL,
+                    PostalCode NVARCHAR(20) NOT NULL,
+                    Reason NVARCHAR(MAX) NOT NULL,
+                    Skills NVARCHAR(500) NOT NULL,
+                    Availability NVARCHAR(50) NOT NULL DEFAULT 'available',
+                    Status NVARCHAR(20) NOT NULL DEFAULT 'pending',
+                    AppliedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+                    ReviewedAt DATETIME2 NULL,
+                    ReviewedBy NVARCHAR(120) NULL,
+                    ReviewNotes NVARCHAR(MAX) NULL
+                );
+                CREATE UNIQUE INDEX IX_VolunteerApplications_ReferenceCode ON VolunteerApplications(ReferenceCode);
+                CREATE INDEX IX_VolunteerApplications_Email ON VolunteerApplications(Email);
+                CREATE INDEX IX_VolunteerApplications_Status ON VolunteerApplications(Status);
+            END
+        ");
+    }
+
     public static async Task SeedAsync(AppDbContext db)
     {
+        await EnsureSchemaAsync(db);
+
         var hasAussie = await db.Shelters.AnyAsync(s => s.Name.Contains("Townsville") || s.Address.Contains("QLD") || s.Address.Contains("NSW"));
         var hasSriLanka = await db.CrisisEvents.AnyAsync(c => c.Name.Contains("Kalu Ganga"));
         var hasRequests = await db.AssistanceRequests.AnyAsync();
