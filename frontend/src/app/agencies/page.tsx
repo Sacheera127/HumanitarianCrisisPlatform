@@ -170,22 +170,6 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     categoryColor: "text-cyan-700",
     accentColor: "#2563eb",
   },
-  {
-    name: "UN & World Food Programme",
-    category: "Humanitarian Logistics",
-    badge: "UN Response Hub",
-    description: "Global emergency food security assistance, rapid nutrition supplements for flood-affected families, and supply chain logistics coordination.",
-    locations: "Country Office Colombo",
-    tags: ["UN-WFP", "Food Aid", "Relief Logistics"],
-    phone: "011 250 2479",
-    logo: "/images/partners/wfp-un.png",
-    tile: "from-blue-500 to-indigo-600 shadow-blue-500/30",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-    hoverBorder: "hover:border-blue-300",
-    bar: "bg-blue-600",
-    categoryColor: "text-blue-700",
-    accentColor: "#1d4ed8",
-  },
 ];
 
 const SRI_LANKA_REGIONS = [
