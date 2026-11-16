@@ -5,6 +5,24 @@ import Link from "next/link";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import GoogleAuthButton from "@/components/google-auth-button";
 import { api, getToken } from "@/lib/api-client";
+import {
+  IconWaves,
+  IconMountain,
+  IconPackage,
+  IconDroplet,
+  IconHeartPulse,
+  IconHome,
+  IconTruck,
+  IconSiren,
+  IconCompass,
+  IconLock,
+  IconCheckCircle2,
+  IconShieldCheck,
+  IconAlertTriangle,
+  IconArrowRight,
+  IconPhone,
+  IconMapPin,
+} from "./citizen/icons";
 
 export interface InquiryItem {
   id: number | string;
@@ -24,14 +42,14 @@ export interface InquiryItem {
 }
 
 export const INQUIRY_CATEGORIES = [
-  { id: "flood", label: "🌊 Flood Evacuation", desc: "Rising water, boat rescue" },
-  { id: "landslide", label: "⛰️ Landslide Danger", desc: "Hillside cracks, slope slips" },
-  { id: "food", label: "🍚 Food Rations", desc: "Dry food packs, cooked meals" },
-  { id: "water", label: "💧 Drinking Water", desc: "Clean bottled water, purification" },
-  { id: "medicine", label: "💊 Medical / Ambulance", desc: "Suwa Seriya 1990, insulin, first aid" },
-  { id: "shelter", label: "🏠 Temporary Shelter", desc: "Safe assembly centres & bedding" },
-  { id: "transport", label: "🚐 Safe Transport", desc: "Evacuation from inundated lowlands" },
-  { id: "rescue", label: "🚨 Immediate Rescue", desc: "Trapped individuals in life danger" },
+  { id: "flood", label: "Flood Evacuation", desc: "Rising water, boat rescue", icon: IconWaves, color: "text-blue-600" },
+  { id: "landslide", label: "Landslide Danger", desc: "Hillside cracks, slope slips", icon: IconMountain, color: "text-amber-600" },
+  { id: "food", label: "Food Rations", desc: "Dry food packs, cooked meals", icon: IconPackage, color: "text-purple-600" },
+  { id: "water", label: "Drinking Water", desc: "Clean bottled water, purification", icon: IconDroplet, color: "text-cyan-600" },
+  { id: "medicine", label: "Medical / Ambulance", desc: "Suwa Seriya 1990, insulin, first aid", icon: IconHeartPulse, color: "text-emerald-600" },
+  { id: "shelter", label: "Temporary Shelter", desc: "Safe assembly centres & bedding", icon: IconHome, color: "text-indigo-600" },
+  { id: "transport", label: "Safe Transport", desc: "Evacuation from inundated lowlands", icon: IconTruck, color: "text-sky-600" },
+  { id: "rescue", label: "Immediate Rescue", desc: "Trapped individuals in life danger", icon: IconSiren, color: "text-rose-600" },
 ];
 
 export const SRI_LANKA_DISTRICTS = [
@@ -222,195 +240,210 @@ export default function AssistanceInquiryForm({
   if (submittedTicket) {
     return (
       <div className={`text-center py-6 animate-fade-in ${className}`}>
-        <div className="h-16 w-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-3xl shadow-xs">
-          ✓
+        <div className="h-16 w-16 mx-auto rounded-full bg-emerald-50 text-emerald-600 grid place-items-center shadow-xs">
+          <IconCheckCircle2 className="h-10 w-10 text-emerald-600" />
         </div>
-        <span className="mt-4 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800 uppercase tracking-wider">
+        <span className="mt-4 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
           Inquiry Queued for Emergency Dispatch
         </span>
-        <h3 className="mt-2 text-2xl font-black text-slate-900">
+        <h3 className="mt-2 text-2xl font-extrabold text-[#172033]">
           Assistance Inquiry Logged
         </h3>
-        <p className="mt-1 font-mono font-bold text-[#ff8c42] text-sm sm:text-base">
-          Reference Code: {submittedTicket.referenceCode}
+        <p className="mt-1 font-mono font-bold text-[#F97316] text-sm sm:text-base">
+          Reference Code: #{submittedTicket.referenceCode}
         </p>
 
-        <div className="my-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-700 space-y-1.5 max-w-md mx-auto">
+        <div className="my-5 p-4 rounded-2xl bg-[#F5F7FA] border border-[#E2E8F0] text-left text-xs text-[#172033] space-y-2 max-w-md mx-auto">
           <p>
-            <strong>Summary:</strong> {submittedTicket.title}
+            <strong className="text-slate-600">Summary:</strong> {submittedTicket.title}
           </p>
           <p>
-            <strong>Location:</strong> {submittedTicket.locationText}
+            <strong className="text-slate-600">Location:</strong> {submittedTicket.locationText}
           </p>
           <p>
-            <strong>People Affected:</strong> {submittedTicket.peopleAffected} ·{" "}
-            <strong>Urgency:</strong> Level {submittedTicket.selfReportedUrgency}/5
+            <strong className="text-slate-600">People Affected:</strong> {submittedTicket.peopleAffected} ·{" "}
+            <strong className="text-slate-600">Urgency:</strong> Level {submittedTicket.selfReportedUrgency}/5
           </p>
-          <p className="text-[11px] text-slate-500 pt-1 border-t border-slate-200">
-            📡 Broadcast to Divisional Secretariat, 119 Police, and Red Cross rescue teams.
+          <p className="text-[11px] text-[#64748B] pt-2 border-t border-slate-200">
+            Routed directly to District Disaster Management Centre, 119 Police, and 1990 triage teams.
           </p>
         </div>
 
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href="/portal?tab=inquiries"
-            className="rounded-xl px-5 py-3 text-xs font-bold text-white shadow-xs transition hover:opacity-90 inline-flex items-center justify-center gap-1.5"
-            style={{ backgroundColor: "#ff8c42" }}
+            href="/portal?tab=requests"
+            className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#ea580c] inline-flex items-center justify-center gap-1.5 bg-[#F97316]"
           >
-            <span>📋 Track in Citizen Dashboard</span>
-            <span>→</span>
+            <span>Track in Requests Dashboard</span>
+            <IconArrowRight className="h-3.5 w-3.5" />
           </Link>
           <button
             type="button"
             onClick={() => setSubmittedTicket(null)}
-            className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-5 py-3 text-xs font-bold text-slate-700 transition cursor-pointer"
+            className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-[#172033] transition"
           >
-            + Submit Another Inquiry
+            Submit Another Inquiry
           </button>
         </div>
       </div>
     );
   }
 
-  // ── Authentication Gate: When NOT logged in, show login prompt ONLY (No form visible) ──
+  // ── Authentication Gate: When NOT logged in, show login prompt ONLY ──
   if (!citizenUser) {
     return (
       <div className={`text-center py-6 animate-fade-in ${className}`}>
-        <div className="h-14 w-14 mx-auto rounded-full bg-orange-100 text-[#ff8c42] grid place-items-center text-2xl shadow-xs">
-          🔐
+        <div className="h-14 w-14 mx-auto rounded-2xl bg-orange-50 border border-orange-200 text-[#F97316] grid place-items-center shadow-xs">
+          <IconLock className="h-7 w-7 text-[#F97316]" />
         </div>
 
-        <span
-          className="mt-4 inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
-          style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-        >
-          Sign-In Required
+        <span className="mt-4 inline-block rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+          Citizen Verification Required
         </span>
 
-        <h3 className="mt-2 text-2xl font-black text-slate-900">
+        <h3 className="mt-2 text-2xl font-extrabold text-[#172033]">
           Sign In to Submit Assistance Inquiry
         </h3>
 
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-          To ensure verified identity, prevent duplicate or false reports, and enable 119 Police and 1990 Suwa Seriya to dispatch to you directly, you must sign in with Google first.
+        <p className="mt-2 text-xs sm:text-sm text-[#64748B] max-w-md mx-auto leading-relaxed">
+          To ensure verified identity, prevent duplicate submissions, and allow emergency responders (DMC and 1990 Suwa Seriya) to locate you accurately, please authenticate first.
         </p>
 
-        <div className="my-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-1.5 max-w-md mx-auto">
-          <div className="flex items-center gap-2 font-semibold text-slate-800">
-            <span className="text-emerald-600">✓</span>
-            <span>Unlocks official Emergency Assistance Inquiry Form</span>
+        <div className="my-5 p-4 rounded-2xl bg-[#F5F7FA] border border-[#E2E8F0] text-left text-xs text-slate-700 space-y-2 max-w-md mx-auto">
+          <div className="flex items-center gap-2 font-semibold text-[#172033]">
+            <IconCheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Unlocks official Assistance Inquiry Form</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-500">
-            <span className="text-emerald-600">✓</span>
-            <span>Priority triage with National Disaster Management Centre</span>
+          <div className="flex items-center gap-2 text-[#64748B]">
+            <IconCheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Priority triage with National Disaster Operations Desk</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-500">
-            <span className="text-emerald-600">✓</span>
-            <span>Real-time dispatch tracking in your personal dashboard</span>
+          <div className="flex items-center gap-2 text-[#64748B]">
+            <IconCheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>Real-time dispatch and arrival tracking in your dashboard</span>
           </div>
         </div>
 
-        {/* Google Sign-In Button (Authenticates in-place, without redirecting away) */}
+        {/* Google Sign-In Button */}
         <div className="mt-5 max-w-md mx-auto">
-          <GoogleAuthButton label="Sign in with Google to Continue" className="py-3 shadow-xs" />
+          <GoogleAuthButton label="Sign in with Google to Continue" className="py-2.5 shadow-xs" />
         </div>
 
-        <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
-          <span>In immediate life-threatening danger without sign in? </span>
-          <a href="tel:119" className="font-bold text-rose-600 hover:underline">Call 119</a>
+        <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-[#64748B]">
+          <span>In immediate life danger without sign-in? </span>
+          <a href="tel:119" className="font-bold text-[#DC2626] hover:underline">Call 119</a>
           <span> or </span>
-          <a href="tel:1990" className="font-bold text-emerald-600 hover:underline">1990 Ambulance</a>
+          <a href="tel:1990" className="font-bold text-emerald-700 hover:underline">1990 Ambulance</a>
         </div>
       </div>
     );
   }
 
-  // ── Authorized User View: Full Form ONLY visible after login ──
+  // ── Authorized User View: Full Assistance Inquiry Form ──
   return (
     <div className={`space-y-4 animate-fade-in ${className}`}>
       {/* ── User Header (Verified Account) ── */}
       <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
         <div className="flex items-center gap-3">
-          <img
-            src={citizenUser.picture}
-            alt={citizenUser.fullName}
-            className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ff8c42]"
-            referrerPolicy="no-referrer"
-          />
+          {citizenUser.picture ? (
+            <img
+              src={citizenUser.picture}
+              alt={citizenUser.fullName}
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#F97316]"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="h-9 w-9 rounded-full bg-[#14243B] text-white flex items-center justify-center font-bold text-xs">
+              {citizenUser.fullName.charAt(0)}
+            </div>
+          )}
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-900 text-sm">{citizenUser.fullName}</span>
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                Verified Citizen ✓
+              <span className="font-bold text-[#172033] text-xs">{citizenUser.fullName}</span>
+              <span className="rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+                <IconShieldCheck className="h-3 w-3" />
+                <span>Verified Citizen</span>
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 font-mono">{citizenUser.email}</p>
+            <p className="text-[11px] text-[#64748B] font-mono">{citizenUser.email}</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={logout}
-          className="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition underline cursor-pointer"
-          title="Sign out of Google"
+          className="text-xs font-semibold text-slate-400 hover:text-rose-600 transition underline cursor-pointer"
         >
           Sign Out
         </button>
       </div>
 
-      {/* ── Header Title & Response Badge ── */}
+      {/* ── Form Title & Dispatch Badge ── */}
       <div className="flex items-center justify-between pt-1">
         <div>
-          <span
-            className="inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-            style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
-          >
-            Official Disaster Dispatch
+          <span className="inline-block rounded-md bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
+            National Disaster Operations
           </span>
-          <h2 className="mt-1 text-xl sm:text-2xl font-black text-slate-900">
-            Submit Assistance Inquiry
+          <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#172033] tracking-tight">
+            Assistance Inquiry Form
           </h2>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Submit emergency requests for immediate boat extraction, medical ambulance, shelter, or food relief.
+          </p>
         </div>
-        <span className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-bold hidden sm:inline">
-          ⚡ 24/7 Dispatch Desk
+
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full font-bold">
+          <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>24/7 Dispatch Desk</span>
         </span>
       </div>
 
       {formError && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-semibold">
-          {formError}
+        <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-[#DC2626] font-semibold flex items-center gap-2">
+          <IconAlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{formError}</span>
         </div>
       )}
 
       {/* ── Form Inputs ── */}
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Category Selector */}
+        {/* Category Selector (SVG Icons - No Emojis) */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#172033] mb-2">
             What Assistance Do You Need? *
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {INQUIRY_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setFormCategory(c.id)}
-                className={`p-2 rounded-xl border text-left text-xs transition cursor-pointer ${
-                  formCategory === c.id
-                    ? "border-[#ff8c42] bg-orange-50 text-slate-900 font-bold shadow-2xs ring-1 ring-[#ff8c42]"
-                    : "border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-700"
-                }`}
-              >
-                <div className="font-bold text-[11px] leading-tight">{c.label}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{c.desc}</div>
-              </button>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {INQUIRY_CATEGORIES.map((c) => {
+              const IconComp = c.icon;
+              const isSelected = formCategory === c.id;
+
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setFormCategory(c.id)}
+                  className={`p-3 rounded-xl border text-left text-xs transition cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    isSelected
+                      ? "border-[#F97316] bg-orange-50/70 text-[#172033] font-bold shadow-2xs ring-1 ring-[#F97316]"
+                      : "border-slate-200 bg-white hover:bg-[#F5F7FA] text-slate-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={`p-1.5 rounded-lg ${isSelected ? "bg-[#F97316] text-white" : "bg-slate-100 " + c.color}`}>
+                      <IconComp className="h-4 w-4" />
+                    </span>
+                    <span className="font-bold text-xs leading-tight">{c.label}</span>
+                  </div>
+                  <span className="text-[10px] text-[#64748B] line-clamp-1">{c.desc}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Situation Title */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#172033] mb-1">
             Urgent Summary Title *
           </label>
           <input
@@ -418,58 +451,64 @@ export default function AssistanceInquiryForm({
             required
             value={formTitle}
             onChange={(e) => setFormTitle(e.target.value)}
-            placeholder="e.g. 4 family members trapped by floodwater on roof"
-            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
+            placeholder="e.g. 4 family members trapped on roof due to river flooding"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
           />
         </div>
 
         {/* District & Contact Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-[#172033] mb-1">
               District *
             </label>
-            <select
-              value={formDistrict}
-              onChange={(e) => setFormDistrict(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
-            >
-              {SRI_LANKA_DISTRICTS.map((d) => (
-                <option key={d.name} value={d.name.split(" ")[0]}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <IconMapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
+              <select
+                value={formDistrict}
+                onChange={(e) => setFormDistrict(e.target.value)}
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs font-semibold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+              >
+                {SRI_LANKA_DISTRICTS.map((d) => (
+                  <option key={d.name} value={d.name.split(" ")[0]}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Contact Phone (for SMS dispatch) *
+            <label className="block text-xs font-bold text-[#172033] mb-1">
+              Contact Telephone (for SMS & Dispatch) *
             </label>
-            <input
-              type="text"
-              required
-              value={formPhone}
-              onChange={(e) => setFormPhone(e.target.value)}
-              placeholder="+94 77 123 4567"
-              className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
-            />
+            <div className="relative">
+              <IconPhone className="absolute left-3 top-3 h-4 w-4 text-slate-400 pointer-events-none" />
+              <input
+                type="text"
+                required
+                value={formPhone}
+                onChange={(e) => setFormPhone(e.target.value)}
+                placeholder="+94 77 123 4567"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+              />
+            </div>
           </div>
         </div>
 
         {/* Location Landmark & GPS */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-bold text-slate-700">
+            <label className="text-xs font-bold text-[#172033]">
               Exact Location Landmark or Address
             </label>
             <button
               type="button"
               onClick={handleDetectGps}
-              className="text-[10px] font-bold text-[#ff8c42] hover:underline cursor-pointer flex items-center gap-1"
+              className="text-xs font-semibold text-[#F97316] hover:underline cursor-pointer flex items-center gap-1.5"
             >
-              <span>GPS 🎯</span>
-              <span>Detect Device</span>
+              <IconCompass className="h-3.5 w-3.5 text-[#F97316]" />
+              <span>Detect Device GPS</span>
             </button>
           </div>
           <input
@@ -477,17 +516,17 @@ export default function AssistanceInquiryForm({
             value={formLocationText}
             onChange={(e) => setFormLocationText(e.target.value)}
             placeholder="e.g. Near Kalutara North railway gate, Temple road"
-            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ff8c42]"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
           />
-          <p className="mt-1 text-[10px] text-slate-500 font-mono">
-            Coordinates: {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
+          <p className="mt-1 text-[11px] text-[#64748B] font-mono">
+            GPS Coordinates: {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
           </p>
         </div>
 
         {/* People & Urgency */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-[#172033] mb-1">
               People Affected
             </label>
             <input
@@ -496,71 +535,77 @@ export default function AssistanceInquiryForm({
               max="250"
               value={formPeople}
               onChange={(e) => setFormPeople(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-[#172033] mb-1">
               Urgency Level
             </label>
             <select
               value={formUrgency}
               onChange={(e) => setFormUrgency(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-bold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
             >
-              <option value="5">🚨 Life Threatening (Immediate Rescue)</option>
-              <option value="4">⚠️ Critical (Within 2-4 Hours)</option>
-              <option value="3">Within 24 Hours</option>
-              <option value="2">Within 2-3 Days</option>
+              <option value="5">Life Threatening (Immediate Rescue)</option>
+              <option value="4">Critical (Within 2-4 Hours)</option>
+              <option value="3">High Priority (Within 24 Hours)</option>
+              <option value="2">Normal Priority (Within 2-3 Days)</option>
             </select>
           </div>
         </div>
 
-        {/* Checkboxes */}
+        {/* Priority Checkboxes */}
         <div className="space-y-2 pt-1 text-xs text-slate-700 font-medium">
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex items-center gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               checked={formVulnerable}
               onChange={(e) => setFormVulnerable(e.target.checked)}
-              className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
+              className="h-4 w-4 rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
             />
-            <span>Includes infants, elderly, pregnant, or disabled persons</span>
+            <span className="text-[#172033]">Includes infants, elderly, pregnant, or disabled persons</span>
           </label>
 
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex items-center gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               checked={formMedical}
               onChange={(e) => setFormMedical(e.target.checked)}
-              className="rounded border-slate-300 text-[#ff8c42] focus:ring-[#ff8c42]"
+              className="h-4 w-4 rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
             />
-            <span>Medical emergency (Request immediate 1990 Suwa Seriya ambulance)</span>
+            <span className="text-[#172033]">Medical emergency (Dispatch immediate 1990 Suwa Seriya ambulance)</span>
           </label>
         </div>
 
         {/* Detailed Notes */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
+          <label className="block text-xs font-bold text-[#172033] mb-1">
             Detailed Description (Optional)
           </label>
           <textarea
             rows={2}
             value={formDescription}
             onChange={(e) => setFormDescription(e.target.value)}
-            placeholder="Add specific needs (e.g. insulin cold chain, baby food, flood water rising fast)..."
-            className="w-full rounded-xl bg-slate-50 border border-slate-300 px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:border-[#ff8c42]"
+            placeholder="Add specific details (e.g. water level rising past first floor, diabetic patient requiring insulin cold chain)..."
+            className="w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
           />
         </div>
 
         <button
           type="submit"
           disabled={formBusy}
-          className="w-full rounded-xl py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition cursor-pointer disabled:opacity-50"
-          style={{ backgroundColor: "#ff8c42" }}
+          className="w-full h-11 rounded-xl bg-[#F97316] hover:bg-[#ea580c] font-bold text-white text-xs shadow-xs transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
         >
-          {formBusy ? "Broadcasting to Emergency Desk…" : "🚀 Submit Assistance Inquiry"}
+          {formBusy ? (
+            <span>Broadcasting to Emergency Desk…</span>
+          ) : (
+            <>
+              <span>Submit Assistance Inquiry</span>
+              <IconArrowRight className="h-4 w-4" />
+            </>
+          )}
         </button>
       </form>
     </div>
