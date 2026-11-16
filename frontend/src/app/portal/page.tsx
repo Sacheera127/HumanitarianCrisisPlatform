@@ -11,6 +11,7 @@ import { api, fmtAgo, fmtDate, getToken } from "@/lib/api-client";
 import { Badge, priorityLabel, priorityTone, statusTone } from "@/components/ui";
 import type { ShelterMarker, VolunteerMarker } from "@/components/weather-crisis-map";
 import VolunteerApplicationForm from "@/components/volunteer-application-form";
+import AssistanceInquiryForm from "@/components/assistance-inquiry-form";
 import {
   fetchMyVolunteerApplicationsApi,
   getMyVolunteerApplications,
@@ -110,19 +111,15 @@ function CitizenDashboardContent() {
     setMounted(true);
   }, []);
 
-  const [activeTab, setActiveTab] = useState<"inquiries" | "map" | "shelters" | "volunteers">(
-    (initialTab === "new" ? "inquiries" : initialTab) as "inquiries" | "map" | "shelters" | "volunteers"
+  const [activeTab, setActiveTab] = useState<"inquiries" | "new" | "map" | "shelters" | "volunteers">(
+    (initialTab as "inquiries" | "new" | "map" | "shelters" | "volunteers") || "inquiries"
   );
 
   // Sync tab with URL param if it changes
   useEffect(() => {
     const t = searchParams.get("tab");
-    if (t === "new") {
-      window.location.href = "/inquiries";
-      return;
-    }
-    if (t && ["inquiries", "map", "shelters", "volunteers"].includes(t)) {
-      setActiveTab(t as "inquiries" | "map" | "shelters" | "volunteers");
+    if (t && ["inquiries", "new", "map", "shelters", "volunteers"].includes(t)) {
+      setActiveTab(t as "inquiries" | "new" | "map" | "shelters" | "volunteers");
     }
   }, [searchParams]);
 
@@ -651,6 +648,7 @@ function CitizenDashboardContent() {
         <div className="flex border-b border-slate-200 overflow-x-auto gap-2 sm:gap-4 no-scrollbar pb-1">
           {[
             { id: "inquiries", label: "📋 My Inquiries & History", badge: inquiries.length },
+            { id: "new", label: "🆘 Submit Emergency Request" },
             { id: "map", label: "🗺️ Weather Radar & Crisis Map" },
             { id: "shelters", label: "🏠 Nearby Shelters", badge: rawShelters.length },
             { id: "volunteers", label: "🧑‍🚒 Nearby Responders", badge: rawVolunteers.length },
@@ -695,13 +693,14 @@ function CitizenDashboardContent() {
                 </p>
               </div>
 
-              <Link
-                href="/inquiries"
+              <button
+                type="button"
+                onClick={() => setActiveTab("new")}
                 className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5 hover:opacity-95"
                 style={{ backgroundColor: "#ff8c42" }}
               >
                 <span>🆘 Submit Assistance Inquiry</span>
-              </Link>
+              </button>
             </div>
 
             {inquiriesLoading ? (
@@ -716,14 +715,15 @@ function CitizenDashboardContent() {
                 <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
                   You have not submitted any emergency assistance requests. If you or your community are affected, click below to submit an inquiry.
                 </p>
-                <Link
-                  href="/inquiries"
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("new")}
                   className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95"
                   style={{ backgroundColor: "#ff8c42" }}
                 >
                   <span>🆘</span>
                   <span>+ Submit Your First Assistance Inquiry</span>
-                </Link>
+                </button>
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -824,7 +824,19 @@ function CitizenDashboardContent() {
           </div>
         )}
 
-        {/* ── TAB 2: WEATHER RADAR & CRISIS MAP ── */}
+        {/* ── TAB 2: SUBMIT EMERGENCY ASSISTANCE REQUEST ── */}
+        {activeTab === "new" && (
+          <div className="mt-8 max-w-4xl mx-auto animate-fade-in">
+            <AssistanceInquiryForm
+              onSuccess={() => {
+                loadInquiries();
+                setActiveTab("inquiries");
+              }}
+            />
+          </div>
+        )}
+
+        {/* ── TAB 3: WEATHER RADAR & CRISIS MAP ── */}
         {activeTab === "map" && (
           <div className="mt-8 space-y-6 animate-fade-in">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

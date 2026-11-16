@@ -5,7 +5,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import GoogleAuthButton from "@/components/google-auth-button";
 
-export type CitizenTabKey = "inquiries" | "map" | "shelters" | "volunteers";
+export type CitizenTabKey = "inquiries" | "new" | "map" | "shelters" | "volunteers";
 
 interface CitizenShellProps {
   activeTab?: CitizenTabKey;
@@ -19,6 +19,7 @@ interface CitizenShellProps {
 
 const NAV_ITEMS: { key: CitizenTabKey; label: string; icon: string; countKey?: boolean }[] = [
   { key: "inquiries", label: "My Inquiries", icon: "📋", countKey: true },
+  { key: "new", label: "Request Assistance", icon: "🆘" },
   { key: "map", label: "Weather & Crisis Map", icon: "🗺️" },
   { key: "shelters", label: "Approved Shelters", icon: "🏠" },
   { key: "volunteers", label: "Volunteer Responders", icon: "🧑‍🚒" },
@@ -74,16 +75,20 @@ export default function CitizenShell({
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
         </Link>
-        <Link
-          href="/inquiries"
-          className="flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group"
+        <button
+          type="button"
+          onClick={() => {
+            if (onTabChange) onTabChange("new");
+            else window.location.href = "/portal?tab=new";
+          }}
+          className="w-full flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group cursor-pointer text-left"
         >
           <span className="flex items-center gap-2">
             <span>🆘</span>
             <span>Submit Assistance Inquiry</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">→</span>
-        </Link>
+        </button>
       </div>
 
       {/* ── Dashboard Navigation Links ── */}

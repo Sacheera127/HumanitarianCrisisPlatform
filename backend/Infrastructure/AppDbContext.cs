@@ -67,6 +67,9 @@ public class AppDbContext : DbContext
             _ => JobStatus.Pending
         };
 
+    private static int? ParseNullableInt(string? val) =>
+        string.IsNullOrEmpty(val) ? null : int.TryParse(val, out var i) ? i : null;
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         var reqStatusConverter = new ValueConverter<RequestStatus, string>(
@@ -100,6 +103,12 @@ public class AppDbContext : DbContext
         b.Entity<Notification>().HasIndex(n => n.IdempotencyKey).IsUnique();
         b.Entity<OutboxJob>().HasIndex(j => j.DedupeKey).IsUnique();
         b.Entity<OutboxJob>().Property(j => j.Status).HasConversion(jobStatusConverter).HasMaxLength(20);
+        var entityIdConverter = new ValueConverter<int?, string?>(
+            v => v == null ? null : v.ToString(),
+            v => ParseNullableInt(v)
+        );
+
+        b.Entity<AuditEvent>().Property(a => a.EntityId).HasConversion(entityIdConverter);
         b.Entity<AuditEvent>().HasIndex(a => new { a.EntityType, a.EntityId });
         b.Entity<VolunteerProfile>().HasIndex(v => v.UserId).IsUnique();
         b.Entity<VolunteerApplication>().HasIndex(v => v.ReferenceCode).IsUnique();
