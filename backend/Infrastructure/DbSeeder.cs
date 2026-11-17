@@ -80,6 +80,39 @@ public static class DbSeeder
                 CREATE INDEX IX_VolunteerApplications_Email ON VolunteerApplications(Email);
                 CREATE INDEX IX_VolunteerApplications_Status ON VolunteerApplications(Status);
             END
+            ELSE
+            BEGIN
+                IF COL_LENGTH('VolunteerApplications', 'NicImageUrl') IS NULL
+                    ALTER TABLE VolunteerApplications ADD NicImageUrl NVARCHAR(MAX) NULL;
+                IF COL_LENGTH('VolunteerApplications', 'UserId') IS NULL
+                    ALTER TABLE VolunteerApplications ADD UserId INT NULL;
+                IF COL_LENGTH('VolunteerApplications', 'ReferenceCode') IS NULL
+                    ALTER TABLE VolunteerApplications ADD ReferenceCode NVARCHAR(50) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'Phone') IS NULL
+                    ALTER TABLE VolunteerApplications ADD Phone NVARCHAR(50) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'District') IS NULL
+                    ALTER TABLE VolunteerApplications ADD District NVARCHAR(100) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'City') IS NULL
+                    ALTER TABLE VolunteerApplications ADD City NVARCHAR(100) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'PostalCode') IS NULL
+                    ALTER TABLE VolunteerApplications ADD PostalCode NVARCHAR(20) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'Reason') IS NULL
+                    ALTER TABLE VolunteerApplications ADD Reason NVARCHAR(MAX) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'Skills') IS NULL
+                    ALTER TABLE VolunteerApplications ADD Skills NVARCHAR(500) NOT NULL DEFAULT '';
+                IF COL_LENGTH('VolunteerApplications', 'Availability') IS NULL
+                    ALTER TABLE VolunteerApplications ADD Availability NVARCHAR(50) NOT NULL DEFAULT 'available';
+                IF COL_LENGTH('VolunteerApplications', 'Status') IS NULL
+                    ALTER TABLE VolunteerApplications ADD Status NVARCHAR(20) NOT NULL DEFAULT 'pending';
+                IF COL_LENGTH('VolunteerApplications', 'AppliedAt') IS NULL
+                    ALTER TABLE VolunteerApplications ADD AppliedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE();
+                IF COL_LENGTH('VolunteerApplications', 'ReviewedAt') IS NULL
+                    ALTER TABLE VolunteerApplications ADD ReviewedAt DATETIME2 NULL;
+                IF COL_LENGTH('VolunteerApplications', 'ReviewedBy') IS NULL
+                    ALTER TABLE VolunteerApplications ADD ReviewedBy NVARCHAR(120) NULL;
+                IF COL_LENGTH('VolunteerApplications', 'ReviewNotes') IS NULL
+                    ALTER TABLE VolunteerApplications ADD ReviewNotes NVARCHAR(MAX) NULL;
+            END
         ");
     }
 

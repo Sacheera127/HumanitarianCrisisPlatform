@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace CrisisPlatform.Api.Domain;
 
@@ -72,7 +73,7 @@ public class UserRole
 {
     public int Id { get; set; }
     public int UserId { get; set; }
-    public User? User { get; set; }
+    [JsonIgnore] public User? User { get; set; }
     [MaxLength(50)] public string Role { get; set; } = "";
 }
 
@@ -90,7 +91,7 @@ public class User
 {
     public int Id { get; set; }
     [MaxLength(200)] public string Email { get; set; } = "";
-    public string PasswordHash { get; set; } = "";
+    [JsonIgnore] public string PasswordHash { get; set; } = "";
     [MaxLength(120)] public string FullName { get; set; } = "";
     [MaxLength(50)] public string Role { get; set; } = Roles.Citizen;
     public List<UserRole> UserRoles { get; set; } = new();
@@ -284,7 +285,7 @@ public class VolunteerProfile
 {
     public int Id { get; set; }
     public int UserId { get; set; }
-    public User? User { get; set; }
+    [JsonIgnore] public User? User { get; set; }
     [MaxLength(300)] public string Skills { get; set; } = "";
     [MaxLength(100)] public string Languages { get; set; } = "en";
     [MaxLength(20)] public string Availability { get; set; } = "available";
@@ -319,7 +320,7 @@ public class VolunteerApplication
     public int Id { get; set; }
     [MaxLength(50)] public string ReferenceCode { get; set; } = "";
     public int? UserId { get; set; }
-    public User? User { get; set; }
+    [JsonIgnore] public User? User { get; set; }
     [MaxLength(200)] public string FullName { get; set; } = "";
     [MaxLength(200)] public string Email { get; set; } = "";
     [MaxLength(50)] public string Phone { get; set; } = "";
