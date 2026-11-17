@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   IconDashboard,
   IconAlertTriangle,
@@ -122,8 +123,15 @@ export default function CitizenSidebar({
         {/* Top Header: System Brand */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800/80 px-5">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#14243B] border border-slate-700/60 shadow-xs">
-              <IconShield className="h-5 w-5 text-[#F97316]" />
+            <div className="relative h-10 w-10 shrink-0 rounded-xl overflow-hidden border border-slate-700/60 shadow-xs bg-white flex items-center justify-center">
+              <Image
+                src="/images/sl-dms-logo.jpg"
+                alt="SL-DMS Logo"
+                width={50}
+                height={50}
+                className="h-full w-full object-contain scale-[1.5]"
+                priority
+              />
             </div>
             <div className="min-w-0">
               <span className="block text-xs font-semibold uppercase tracking-wider text-[#F97316]">
