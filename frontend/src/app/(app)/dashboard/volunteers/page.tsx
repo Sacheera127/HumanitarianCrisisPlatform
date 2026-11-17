@@ -77,7 +77,7 @@ export default function VolunteersPage() {
   const { data: vols, reload } = useApi<Vol[]>("/api/volunteers");
   const { data: tasks, reload: reloadT } = useApi<Task[]>("/api/volunteers/tasks");
   const { data: me } = useApi<{ name?: string; role: string }>("/api/auth/me");
-  const canManage = !me || ["volunteer_coordinator", "coordinator", "admin", "lead"].includes(me.role);
+  const canManage = !me || ["volunteer_coordinator", "coordinator", "admin", "lead", "volunteer coordinator", "emergency coordinator", "system admin"].includes(me.role?.toLowerCase() ?? "");
 
   const [msg, setMsg] = useState<string | null>(null);
   const [match, setMatch] = useState<{ taskId: number; m: Match } | null>(null);

@@ -77,11 +77,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddAuthorization(o =>
 {
     o.AddPolicy(Policies.Staff, p => p.RequireRole(Roles.Staff));
-    o.AddPolicy(Policies.Decision, p => p.RequireRole(Roles.Coordinator, Roles.CaseManager, Roles.Admin));
-    o.AddPolicy(Policies.Logistics, p => p.RequireRole(Roles.LogisticsManager, Roles.Coordinator, Roles.Admin, Roles.PartnerOfficer));
-    o.AddPolicy(Policies.Shelter, p => p.RequireRole(Roles.ShelterAdmin, Roles.Coordinator, Roles.Admin));
-    o.AddPolicy(Policies.VolunteerMgmt, p => p.RequireRole(Roles.VolunteerCoordinator, Roles.Coordinator, Roles.Admin));
-    o.AddPolicy(Policies.AdminOnly, p => p.RequireRole(Roles.Admin));
+    o.AddPolicy(Policies.Decision, p => p.RequireRole(
+        Roles.Coordinator, Roles.CaseManager, Roles.Admin,
+        Roles.EmergencyCoordinatorRole, Roles.CaseManagerRole, Roles.SystemAdminRole));
+    o.AddPolicy(Policies.Logistics, p => p.RequireRole(
+        Roles.LogisticsManager, Roles.Coordinator, Roles.Admin, Roles.PartnerOfficer,
+        Roles.LogisticsManagerRole, Roles.EmergencyCoordinatorRole, Roles.SystemAdminRole, Roles.PartnerOfficerRole));
+    o.AddPolicy(Policies.Shelter, p => p.RequireRole(
+        Roles.ShelterAdmin, Roles.Coordinator, Roles.Admin,
+        Roles.ShelterAdminRole, Roles.EmergencyCoordinatorRole, Roles.SystemAdminRole));
+    o.AddPolicy(Policies.VolunteerMgmt, p => p.RequireRole(
+        Roles.VolunteerCoordinator, Roles.Coordinator, Roles.Admin,
+        Roles.VolunteerCoordinatorRole, Roles.EmergencyCoordinatorRole, Roles.SystemAdminRole));
+    o.AddPolicy(Policies.AdminOnly, p => p.RequireRole(
+        Roles.Admin, Roles.SystemAdminRole));
 });
 
 // ---------------------------------------------------------------- Abuse protection

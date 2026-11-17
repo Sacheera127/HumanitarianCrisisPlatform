@@ -212,36 +212,57 @@ export default function CitizenTopNav({
                 </div>
               </div>
 
-              <div className="space-y-0.5 text-xs font-medium text-[#172033]">
+              <div className="space-y-1 text-xs font-medium text-[#172033]">
                 <Link
                   href="/"
-                  className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-slate-100 transition"
+                  className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-slate-100 transition text-slate-600"
                   onClick={() => setShowUserMenu(false)}
                 >
-                  <span>Public Portal</span>
+                  <span>Public Home</span>
                   <IconExternalLink className="h-3.5 w-3.5 text-slate-400" />
                 </Link>
+
+                {/* 1. Citizen Dashboard */}
+                <Link
+                  href="/portal"
+                  className="flex items-center justify-between rounded-xl px-3 py-2 bg-orange-50/80 text-[#ff8c42] font-bold border border-orange-200/70 hover:bg-orange-100 transition"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span>🙋</span>
+                    <span>Citizen Dashboard</span>
+                  </span>
+                  <span className="text-[10px] text-orange-600 font-black">Active</span>
+                </Link>
+
+                {/* 2. Volunteer Dashboard (Appears right under Citizen Dashboard when promoted) */}
                 {isVolunteerApproved && (
                   <Link
                     href="/volunteer"
-                    className="flex items-center justify-between rounded-xl px-3 py-2 text-emerald-700 hover:bg-emerald-50 transition"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 hover:bg-emerald-100 transition animate-fade-in"
                     onClick={() => setShowUserMenu(false)}
                   >
-                    <span>Volunteer Command Hub</span>
-                    <IconExternalLink className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="flex items-center gap-1.5">
+                      <span>🧑‍🚒</span>
+                      <span>Volunteer Dashboard</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-emerald-600" />
                   </Link>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    onLogout();
-                  }}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-rose-600 hover:bg-rose-50 transition"
-                >
-                  <span>Sign Out</span>
-                  <IconLogOut className="h-3.5 w-3.5 text-rose-500" />
-                </button>
+
+                <div className="border-t border-slate-100 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      onLogout();
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-rose-600 hover:bg-rose-50 transition"
+                  >
+                    <span>Sign Out</span>
+                    <IconLogOut className="h-3.5 w-3.5 text-rose-500" />
+                  </button>
+                </div>
               </div>
             </div>
           )}
