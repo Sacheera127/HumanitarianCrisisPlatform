@@ -136,6 +136,19 @@ function CitizenDashboardContent() {
   const [inquiriesLoading, setInquiriesLoading] = useState(true);
   const [selectedInquiry, setSelectedInquiry] = useState<InquiryItem | null>(null);
 
+  // Sort inquiries: Ongoing / active first, completed / closed at the bottom
+  const sortedInquiries = useMemo(() => {
+    const isCompleted = (status: string) =>
+      ["fulfilled", "closed", "resolved", "rejected", "merged"].includes(status?.toLowerCase());
+    return [...inquiries].sort((a, b) => {
+      const aDone = isCompleted(a.status);
+      const bDone = isCompleted(b.status);
+      if (aDone && !bDone) return 1;
+      if (!aDone && bDone) return -1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [inquiries]);
+
   // Shelters & Volunteers data
   const [rawShelters, setRawShelters] = useState<ShelterMarker[]>([]);
   const [rawVolunteers, setRawVolunteers] = useState<VolunteerMarker[]>([]);
@@ -727,22 +740,32 @@ function CitizenDashboardContent() {
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
-                {inquiries.map((req) => {
+                {sortedInquiries.map((req) => {
                   const stepIdx = PROGRESS_STEPS.indexOf(req.status);
-                  const isClosed = ["fulfilled", "closed"].includes(req.status);
-                  const isRejected = ["rejected", "merged"].includes(req.status);
+                  const isClosed = ["fulfilled", "closed", "resolved"].includes(req.status?.toLowerCase());
+                  const isRejected = ["rejected", "merged"].includes(req.status?.toLowerCase());
                   const icon = CATEGORY_ICONS[req.category] || "📌";
 
                   return (
                     <div
                       key={req.id}
-                      className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                      className={`group rounded-3xl border transition-all duration-300 ease-out flex flex-col justify-between ${
+                        isClosed
+                          ? "bg-gradient-to-b from-white to-slate-50/60 border-slate-200/80 hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1"
+                          : "bg-white border-slate-200/90 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.995]"
+                      } p-5 sm:p-6`}
                     >
                       <div>
                         {/* Header: Category Icon, Ref Code & Status Badge */}
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-2xl border border-orange-100 shrink-0">
+                            <span
+                              className={`grid h-12 w-12 place-items-center rounded-2xl text-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2 ${
+                                isClosed
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-100"
+                                  : "bg-orange-50 text-orange-900 border-orange-100 shadow-xs"
+                              }`}
+                            >
                               {icon}
                             </span>
                             <div>
@@ -757,14 +780,18 @@ function CitizenDashboardContent() {
                             </div>
                           </div>
 
-                          <Badge tone={statusTone(req.status)}>{req.status.replace("_", " ")}</Badge>
+                          <Badge tone={statusTone(req.status)}>
+                            {req.status === "fulfilled" || req.status === "closed"
+                              ? "Fulfilled"
+                              : req.status.replace("_", " ")}
+                          </Badge>
                         </div>
 
                         {/* Location & People Details */}
-                        <div className="mt-3.5 text-xs text-slate-600 space-y-1">
+                        <div className="mt-3.5 text-xs text-slate-600 space-y-1 pl-0.5">
                           <div className="flex items-center gap-1.5">
                             <span className="text-slate-400">📍</span>
-                            <span className="truncate">{req.locationText}</span>
+                            <span className="truncate font-medium">{req.locationText}</span>
                           </div>
                           <div className="flex items-center gap-4 text-slate-500">
                             <span>👥 <strong>{req.peopleAffected}</strong> people affected</span>
@@ -774,46 +801,99 @@ function CitizenDashboardContent() {
                           </div>
                         </div>
 
-                        {/* Progress Stepper Bar */}
-                        <div className="mt-4">
-                          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                            <span>Dispatch Progression</span>
-                            <span className="text-[#ff8c42]">
-                              {isClosed ? "Assistance Complete ✓" : req.status.replace("_", " ")}
+                        {/* Progression Area: Completed Box vs Active Progression Bar */}
+                        {isClosed ? (
+                          /* Beautiful Completion Message Box (Replacing the progress bar) */
+                          <div className="mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50/30 border border-emerald-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-emerald-200">
+                                ✓
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-bold text-emerald-950">
+                                    Assistance Completed & Verified
+                                  </span>
+                                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                </div>
+                                <p className="text-[11px] text-emerald-700/90 truncate mt-0.5">
+                                  Response team deployed & relief delivered to site
+                                </p>
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-2.5 py-1 rounded-full shrink-0 border border-emerald-200/70">
+                              Resolved ✓
                             </span>
                           </div>
-                          {isRejected ? (
-                            <p className="text-xs text-rose-600 bg-rose-50 p-2 rounded-xl">
-                              This inquiry was merged or marked duplicate. Call 117 for details.
-                            </p>
-                          ) : (
-                            <div className="flex items-center gap-1">
-                              {PROGRESS_STEPS.map((s, idx) => (
-                                <div
-                                  key={s}
-                                  className={`h-2 flex-1 rounded-full transition-all ${
-                                    idx <= stepIdx || isClosed ? "bg-emerald-500" : "bg-slate-200"
-                                  }`}
-                                  title={`Step ${idx + 1}: ${s}`}
-                                />
-                              ))}
+                        ) : isRejected ? (
+                          <div className="mt-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+                            <span>⚠️</span>
+                            <span>This inquiry was merged or marked duplicate. Call 117 for details.</span>
+                          </div>
+                        ) : (
+                          /* Active Ongoing Dispatch Progression Stepper */
+                          <div className="mt-4">
+                            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                              <span className="flex items-center gap-1.5">
+                                <span className="h-2 w-2 rounded-full bg-[#ff8c42] animate-ping inline-block" />
+                                <span>Active Dispatch Progression</span>
+                              </span>
+                              <span className="text-[#ff8c42] font-black uppercase">
+                                {req.status.replace("_", " ")}
+                              </span>
                             </div>
-                          )}
-                        </div>
+                            <div className="flex items-center gap-1.5">
+                              {PROGRESS_STEPS.map((s, idx) => {
+                                const isPassed = idx < stepIdx;
+                                const isCurrent = idx === stepIdx;
+                                return (
+                                  <div
+                                    key={s}
+                                    className={`h-2 flex-1 rounded-full transition-all duration-300 relative ${
+                                      isPassed
+                                        ? "bg-emerald-500"
+                                        : isCurrent
+                                        ? "bg-[#ff8c42] shadow-[0_0_8px_rgba(255,140,66,0.5)]"
+                                        : "bg-slate-200"
+                                    }`}
+                                    title={`Step ${idx + 1}: ${s}`}
+                                  >
+                                    {isCurrent && (
+                                      <span className="absolute inset-0 rounded-full bg-[#ff8c42] animate-pulse" />
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                              <span>Received</span>
+                              <span className="text-[#ff8c42] font-semibold capitalize">Status: {req.status.replace("_", " ")}</span>
+                              <span>Fulfilled</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Card Footer: Priority Badge & Details Action */}
-                      <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <Badge tone={priorityTone(req.priorityScore)}>
-                          Priority: {priorityLabel(req.priorityScore)}
-                        </Badge>
+                      <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Badge tone={priorityTone(req.priorityScore)}>
+                            Priority: {priorityLabel(req.priorityScore)}
+                          </Badge>
+                          {req.feedbackRating && (
+                            <span className="text-amber-500 text-xs font-semibold flex items-center gap-0.5">
+                              {"★".repeat(req.feedbackRating)}
+                            </span>
+                          )}
+                        </div>
 
                         <button
                           type="button"
                           onClick={() => setSelectedInquiry(req)}
-                          className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer flex items-center gap-1"
+                          className="text-xs font-bold text-[#ff8c42] hover:text-[#e07530] transition-colors cursor-pointer flex items-center gap-1 group/btn"
                         >
-                          <span>View Full Details →</span>
+                          <span>View Full Details</span>
+                          <span className="inline-block transition-transform duration-200 group-hover/btn:translate-x-1 font-bold">→</span>
                         </button>
                       </div>
                     </div>
@@ -895,12 +975,31 @@ function CitizenDashboardContent() {
             <div className="grid gap-4 md:grid-cols-2">
               {sortedShelters.map((s) => {
                 const freeBeds = Math.max(0, s.capacity - s.occupancy);
-                const hasSpace = freeBeds > 0;
+                const occupancyPct = Math.round((s.occupancy / (s.capacity || 1)) * 100);
+                const isFull = occupancyPct >= 90 || freeBeds <= 5;
+                const isModerate = !isFull && occupancyPct >= 65;
+
+                // Color styling based on occupancy level: Red if full/nearly full (>=90%), Amber if moderate (>=65%), Green if available (<65%)
+                const barColor = isFull
+                  ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]"
+                  : isModerate
+                  ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.35)]"
+                  : "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.35)]";
+
+                const badgeTone = isFull
+                  ? "bg-rose-50 border border-rose-200 text-rose-700"
+                  : isModerate
+                  ? "bg-amber-50 border border-amber-200 text-amber-800"
+                  : "bg-emerald-50 border border-emerald-200 text-emerald-700";
+
+                const badgeText = freeBeds === 0
+                  ? "Full"
+                  : `${freeBeds} Free Beds`;
 
                 return (
                   <div
                     key={s.id}
-                    className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                    className="group rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -916,26 +1015,39 @@ function CitizenDashboardContent() {
                         </div>
 
                         <span
-                          className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider shrink-0 ${
-                            hasSpace ? "bg-emerald-50 border border-emerald-200 text-emerald-700" : "bg-rose-50 border border-rose-200 text-rose-700"
-                          }`}
+                          className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider shrink-0 ${badgeTone}`}
                         >
-                          {hasSpace ? `${freeBeds} Free Beds` : "Full"}
+                          {badgeText}
                         </span>
                       </div>
 
-                      {/* Bed Capacity Bar */}
+                      {/* Bed Capacity Bar (Color based on occupancy percentage) */}
                       <div className="mt-4">
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                          <span>Occupancy</span>
-                          <span>
-                            {s.occupancy} / {s.capacity} beds filled ({Math.round((s.occupancy / s.capacity) * 100)}%)
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                          <span className="flex items-center gap-1.5">
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                isFull ? "bg-rose-500 animate-pulse" : isModerate ? "bg-amber-500" : "bg-emerald-500"
+                              }`}
+                            />
+                            <span>Occupancy</span>
+                          </span>
+                          <span className="tabular-nums">
+                            {s.occupancy} / {s.capacity} beds filled (
+                            <span
+                              className={`font-bold ${
+                                isFull ? "text-rose-600" : isModerate ? "text-amber-700" : "text-emerald-700"
+                              }`}
+                            >
+                              {occupancyPct}%
+                            </span>
+                            )
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${hasSpace ? "bg-emerald-500" : "bg-rose-500"}`}
-                            style={{ width: `${Math.min(100, (s.occupancy / s.capacity) * 100)}%` }}
+                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                            style={{ width: `${Math.min(100, Math.max(3, occupancyPct))}%` }}
                           />
                         </div>
                       </div>
@@ -1426,25 +1538,53 @@ function CitizenDashboardContent() {
               )}
             </div>
 
-            {/* Stepper */}
-            <div className="mt-5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Progress Status
-              </span>
-              <div className="mt-1 flex items-center gap-1">
-                {PROGRESS_STEPS.map((step, i) => {
-                  const currentIdx = PROGRESS_STEPS.indexOf(selectedInquiry.status);
-                  const isDone = i <= currentIdx || ["fulfilled", "closed"].includes(selectedInquiry.status);
-                  return (
-                    <div
-                      key={step}
-                      className={`h-2 flex-1 rounded-full ${isDone ? "bg-emerald-500" : "bg-slate-200"}`}
-                      title={step}
-                    />
-                  );
-                })}
+            {/* Stepper / Completion Status */}
+            {["fulfilled", "closed", "resolved"].includes(selectedInquiry.status.toLowerCase()) ? (
+              <div className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50/30 border border-emerald-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+                <div className="flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 ring-2 ring-emerald-200">
+                    ✓
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-emerald-950">Assistance Request Completed & Verified</h4>
+                    <p className="text-[11px] text-emerald-700/90 mt-0.5">Field operations confirmed relief dispatch was delivered successfully.</p>
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200/70 shrink-0">
+                  Resolved ✓
+                </span>
               </div>
-            </div>
+            ) : (
+              <div className="mt-5">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#ff8c42] animate-ping inline-block" />
+                    <span>Dispatch Progress Status</span>
+                  </span>
+                  <span className="text-[#ff8c42] font-black uppercase">{selectedInquiry.status.replace("_", " ")}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {PROGRESS_STEPS.map((step, i) => {
+                    const currentIdx = PROGRESS_STEPS.indexOf(selectedInquiry.status);
+                    const isDone = i < currentIdx;
+                    const isCurrent = i === currentIdx;
+                    return (
+                      <div
+                        key={step}
+                        className={`h-2.5 flex-1 rounded-full transition-all ${
+                          isDone
+                            ? "bg-emerald-500"
+                            : isCurrent
+                            ? "bg-[#ff8c42] shadow-[0_0_8px_rgba(255,140,66,0.5)]"
+                            : "bg-slate-200"
+                        }`}
+                        title={step}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Feedback display if fulfilled */}
             {selectedInquiry.feedbackRating && (
