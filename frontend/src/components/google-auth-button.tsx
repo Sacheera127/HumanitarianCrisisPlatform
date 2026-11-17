@@ -33,7 +33,7 @@ export default function GoogleAuthButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [emailInput, setEmailInput] = useState("");
-  const [nameInput, setNameInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
   const [showManualInput, setShowManualInput] = useState(false);
 
   useEffect(() => {
@@ -181,7 +181,7 @@ export default function GoogleAuthButton({
       setError("Please enter a valid Google email address.");
       return;
     }
-    handleSuccessfulAuth(emailInput.trim(), nameInput.trim() || undefined);
+    handleSuccessfulAuth(emailInput.trim());
   }
 
   return (
@@ -243,13 +243,13 @@ export default function GoogleAuthButton({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Display Name (Optional)
+                Password
               </label>
               <input
-                type="text"
-                placeholder="e.g. Emergency Coordinator"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
+                type="password"
+                placeholder="••••••••"
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-500 focus:bg-white transition"
               />
             </div>
