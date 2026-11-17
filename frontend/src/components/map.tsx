@@ -43,6 +43,7 @@ export default function CrisisMap({
   const layerRef = useRef<L.LayerGroup | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+  const initialFitDone = useRef(false);
 
   useEffect(() => {
     if (!ref.current || mapRef.current) return;
@@ -115,8 +116,8 @@ export default function CrisisMap({
       L.marker([picked.lat, picked.lng]).bindPopup("Selected location").addTo(layer);
     }
 
-    // Auto-fit to markers if available and no user pick
-    if (!picked && (validMarkers.length > 0 || validCircles.length > 0)) {
+    // Auto-fit to markers only on initial mount if available and no user pick
+    if (!initialFitDone.current && !picked && (validMarkers.length > 0 || validCircles.length > 0)) {
       const allPoints: [number, number][] = [
         ...validMarkers.map((m) => [m.lat, m.lng] as [number, number]),
         ...validCircles.map((c) => [c.lat, c.lng] as [number, number]),
@@ -125,10 +126,28 @@ export default function CrisisMap({
         try {
           const bounds = L.latLngBounds(allPoints);
           map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
+          initialFitDone.current = true;
         } catch {}
       }
     }
   }, [markers, circles, picked]);
+
+  // Dynamically fly to new center and zoom when props change
+  useEffect(() => {
+    if (
+      mapRef.current &&
+      center &&
+      center.lat != null &&
+      center.lng != null &&
+      !isNaN(center.lat) &&
+      !isNaN(center.lng)
+    ) {
+      mapRef.current.flyTo([center.lat, center.lng], zoom ?? 10, {
+        animate: true,
+        duration: 1.2,
+      });
+    }
+  }, [center.lat, center.lng, zoom]);
 
   useEffect(() => {
     if (mapRef.current && picked && picked.lat != null && picked.lng != null) {
