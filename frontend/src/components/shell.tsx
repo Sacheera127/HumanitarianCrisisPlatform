@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import type { SessionUser } from "@/lib/auth";
+import { normalizeRole, type SessionUser } from "@/lib/auth";
 import { api, fmtAgo, signOut } from "@/lib/api-client";
 import { Badge } from "./ui";
 
@@ -57,7 +57,8 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notification[]>([]);
-  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => n.roles.includes(user.role)) })).filter((g) => g.items.length);
+  const userRole = normalizeRole(user.role);
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => n.roles.includes(userRole)) })).filter((g) => g.items.length);
 
   useEffect(() => {
     let alive = true;

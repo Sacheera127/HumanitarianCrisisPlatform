@@ -328,7 +328,11 @@ export default function AssistanceInquiryForm({
 
         {/* Google Sign-In Button */}
         <div className="mt-5 max-w-md mx-auto">
-          <GoogleAuthButton label="Sign in with Google to Continue" className="py-2.5 shadow-xs" />
+          <GoogleAuthButton
+            label="Sign in with Google to Continue"
+            stayOnPage={true}
+            className="py-2.5 shadow-xs"
+          />
         </div>
 
         <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-[#64748B]">

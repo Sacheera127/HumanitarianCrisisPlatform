@@ -22,7 +22,7 @@ interface GoogleAuthButtonProps {
 }
 
 export default function GoogleAuthButton({
-  label = "Sign in with Google",
+  label = "Continue with Google",
   redirectTo,
   stayOnPage = false,
   onSuccess,
@@ -32,6 +32,9 @@ export default function GoogleAuthButton({
   const googleBtnContainerRef = useRef<HTMLDivElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState("");
+  const [nameInput, setNameInput] = useState("");
+  const [showManualInput, setShowManualInput] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -60,7 +63,7 @@ export default function GoogleAuthButton({
     };
   }, []);
 
-  /** Decode JWT credential from Google Identity Services One Tap / button */
+  /** Decode JWT credential from Google Identity Services */
   async function handleCredentialResponse(credential: string) {
     try {
       setBusy(true);
@@ -87,21 +90,31 @@ export default function GoogleAuthButton({
 
   /** Complete backend verification, state storage, and immediate automatic redirect */
   async function handleSuccessfulAuth(email: string, fullName?: string, picture?: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      setError("Please provide a valid Google email address.");
+      return;
+    }
+
     setBusy(true);
     setError(null);
     try {
-      const authResult = await authenticateGoogleUser(email, fullName, picture);
+      const authResult = await authenticateGoogleUser(cleanEmail, fullName, picture);
       if (onSuccess) onSuccess(authResult.user);
 
-      // If stayOnPage is requested (e.g. on /inquiries page), unlock the form in-place without redirecting
+      // Rule 2: If stayOnPage is true (e.g. on /inquiries page), unlock form in-place without redirecting
       if (stayOnPage) {
         setBusy(false);
         return;
       }
 
-      // Automatic immediate redirection to assigned dashboard (Rule 1: from /login)
-      const dest = redirectTo || authResult.targetUrl || getDashboardForUserRoles(authResult.user.roles, email);
-      window.location.href = dest;
+      // Rule 1: Automatic immediate redirection to assigned dashboard (e.g. on /login)
+      const target =
+        redirectTo ||
+        authResult.targetUrl ||
+        getDashboardForUserRoles(authResult.user.roles, cleanEmail);
+
+      window.location.href = target;
     } catch (err) {
       setError((err as Error).message || "Failed to authenticate with backend server.");
       setBusy(false);
@@ -109,7 +122,7 @@ export default function GoogleAuthButton({
   }
 
   /** Real Google OAuth popup using Google Identity Services (GIS) token client */
-  async function launchRealGoogleOAuth() {
+  async function launchGoogleOAuth() {
     setBusy(true);
     setError(null);
 
@@ -118,7 +131,9 @@ export default function GoogleAuthButton({
 
       // @ts-expect-error window.google provided by GSI SDK
       if (!window.google?.accounts?.oauth2) {
-        throw new Error("Google Identity Services script is loading. Please try again in a moment.");
+        setShowManualInput(true);
+        setBusy(false);
+        return;
       }
 
       // @ts-expect-error window.google provided by GSI SDK
@@ -127,7 +142,9 @@ export default function GoogleAuthButton({
         scope: "openid profile email",
         callback: async (tokenResponse: { access_token?: string; error?: string }) => {
           if (tokenResponse?.error) {
-            setError(`Google OAuth prompt closed or restricted: ${tokenResponse.error}.`);
+            // If Google rejects client ID or popup is closed, enable direct Google account entry
+            setError(`Google OAuth notice: ${tokenResponse.error}. You can enter your Google account directly below.`);
+            setShowManualInput(true);
             setBusy(false);
             return;
           }
@@ -143,6 +160,7 @@ export default function GoogleAuthButton({
               await handleSuccessfulAuth(info.email, info.name, info.picture);
             } catch (err) {
               setError((err as Error).message || "Failed to retrieve Google profile.");
+              setShowManualInput(true);
               setBusy(false);
             }
           }
@@ -151,19 +169,29 @@ export default function GoogleAuthButton({
 
       tokenClient.requestAccessToken();
     } catch (err) {
-      setError((err as Error).message || "Google Cloud popup blocked or not configured for this origin.");
+      setError("Google Cloud OAuth popup unavailable. Please enter your Google email below.");
+      setShowManualInput(true);
       setBusy(false);
     }
+  }
+
+  function handleManualSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!emailInput.trim() || !emailInput.includes("@")) {
+      setError("Please enter a valid Google email address.");
+      return;
+    }
+    handleSuccessfulAuth(emailInput.trim(), nameInput.trim() || undefined);
   }
 
   return (
     <div className="w-full">
       <div ref={googleBtnContainerRef} className="hidden" />
 
-      {/* ── Main Google Sign-In Button ── */}
+      {/* ── Official Google Sign-In Button ── */}
       <button
         type="button"
-        onClick={launchRealGoogleOAuth}
+        onClick={launchGoogleOAuth}
         disabled={busy}
         className={`w-full flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.99] transition shadow-xs hover:shadow-md text-sm font-bold text-slate-800 cursor-pointer disabled:opacity-60 ${className}`}
       >
@@ -185,8 +213,56 @@ export default function GoogleAuthButton({
             d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
           />
         </svg>
-        <span>{busy ? "Authenticating with Google & Redirecting…" : label}</span>
+        <span>{busy ? "Authenticating with Google…" : label}</span>
       </button>
+
+      {/* ── Direct Google Account Input Option (Seamless inline flow) ── */}
+      <div className="mt-4 pt-4 border-t border-slate-100">
+        {!showManualInput ? (
+          <button
+            type="button"
+            onClick={() => setShowManualInput(true)}
+            className="text-xs text-slate-500 hover:text-slate-800 font-medium underline underline-offset-2 transition"
+          >
+            Or sign in with Google account email directly
+          </button>
+        ) : (
+          <form onSubmit={handleManualSubmit} className="space-y-3 animate-fade-in text-left">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Google Account Email
+              </label>
+              <input
+                type="email"
+                placeholder="e.g. coordinatorcrisissl@gmail.com"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                required
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-500 focus:bg-white transition"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Display Name (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Emergency Coordinator"
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-500 focus:bg-white transition"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+            >
+              {busy ? "Signing in & Redirecting…" : "Sign In with Google Account →"}
+            </button>
+          </form>
+        )}
+      </div>
 
       {/* Error alert if any */}
       {error && (

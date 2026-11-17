@@ -13,12 +13,12 @@ export default function LoginPage() {
       <Link href="/" className="text-xs font-medium text-slate-500 hover:text-slate-800">
         ← Public information
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
       <p className="mt-1 text-sm text-slate-500">
         Role-Based Access Control via Official Google Authentication.
       </p>
 
-      {/* ── Primary Hero: Google Authentication ── */}
+      {/* ── Official Google Authentication Card ── */}
       <div className="mt-6 p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
         <div className="mb-5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
@@ -28,10 +28,11 @@ export default function LoginPage() {
             Sign In with Google
           </h3>
           <p className="text-xs text-slate-500 leading-relaxed mt-1">
-            Sign in using your authorized organization Google account. New unlisted Google accounts are automatically provisioned as <strong>Affected Person</strong> and routed to the Citizen Dashboard.
+            Sign in using your authorized organization Google account. New unlisted Google accounts are automatically provisioned as <strong>Affected Person</strong> and routed to a clean Citizen Dashboard.
           </p>
         </div>
 
+        {/* Google Authentication Component: automatic immediate redirect upon sign in */}
         <GoogleAuthButton label="Continue with Google" />
       </div>
     </AuthPanel>
