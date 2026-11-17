@@ -42,6 +42,19 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     return Array.from(set);
   }, [user]);
 
+  // Check if user has an approved volunteer application in local storage/cache (called before any return)
+  const hasApprovedVolunteerApp = useMemo(() => {
+    if (typeof window === "undefined" || !user?.email) return false;
+    try {
+      const raw = window.localStorage.getItem("sl_dms_volunteer_applications_cache");
+      if (raw) {
+        const list = JSON.parse(raw);
+        return Array.isArray(list) && list.some((a: any) => a.email?.toLowerCase() === user.email.toLowerCase() && a.status === "approved");
+      }
+    } catch {}
+    return false;
+  }, [user]);
+
   if (!user) {
     return (
       <Link
@@ -60,8 +73,8 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     return effectiveRoles.some((r) => targets.includes(r.toLowerCase().trim()));
   };
 
-  const isAffectedPerson = hasRole("Affected Person", "citizen");
-  const isVolunteer = hasRole("Volunteer", "volunteer");
+  const isAffectedPerson = hasRole("Affected Person", "citizen") || effectiveRoles.length === 0;
+  const isVolunteer = hasRole("Volunteer", "volunteer") || hasApprovedVolunteerApp;
   const isCoordinator = hasRole("Emergency Coordinator", "coordinator");
   const isLogistics = hasRole("Logistics Manager", "logistics_manager", "logistics");
   const isVolCoord = hasRole("Volunteer Coordinator", "volunteer_coordinator");

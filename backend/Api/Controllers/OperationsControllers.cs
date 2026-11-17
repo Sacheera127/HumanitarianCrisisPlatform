@@ -156,16 +156,16 @@ public class VolunteersController : ApiControllerBase
             ReferenceCode = refCode,
             UserId = matchedUser?.Id,
             FullName = dto.FullName.Trim(),
-            Email = dto.Email.Trim(),
-            Phone = dto.Phone.Trim(),
+            Email = emailClean,
+            Phone = (dto.Phone ?? "").Trim(),
             NicNumber = dto.NicNumber.Trim().ToUpper(),
             NicImageUrl = dto.NicImageUrl,
-            Location = dto.Location.Trim(),
-            District = dto.District.Trim(),
-            City = dto.City.Trim(),
-            PostalCode = dto.PostalCode.Trim(),
-            Reason = dto.Reason.Trim(),
-            Skills = dto.Skills.Trim(),
+            Location = (dto.Location ?? "").Trim(),
+            District = (dto.District ?? "").Trim(),
+            City = (dto.City ?? "").Trim(),
+            PostalCode = (dto.PostalCode ?? "").Trim(),
+            Reason = (dto.Reason ?? "").Trim(),
+            Skills = (dto.Skills ?? "").Trim(),
             Availability = string.IsNullOrWhiteSpace(dto.Availability) ? "available" : dto.Availability.Trim(),
             Status = "pending",
             AppliedAt = DateTime.UtcNow
@@ -176,7 +176,7 @@ public class VolunteersController : ApiControllerBase
         return Created(app);
     }
 
-    [HttpGet("applications"), Authorize(Policy = Policies.VolunteerMgmt)]
+    [HttpGet("applications"), Authorize(Policy = Policies.Staff)]
     public async Task<IActionResult> ListApplications([FromQuery] string? status, [FromQuery] string? district, [FromQuery] string? search, CancellationToken ct)
     {
         var q = _db.VolunteerApplications.AsNoTracking().AsQueryable();
@@ -217,7 +217,7 @@ public class VolunteersController : ApiControllerBase
         return Ok(list);
     }
 
-    [HttpPost("applications/{id:int}/approve"), Authorize(Policy = Policies.VolunteerMgmt)]
+    [HttpPost("applications/{id:int}/approve"), Authorize(Policy = Policies.Staff)]
     public async Task<IActionResult> ApproveApplication(int id, [FromBody] ReviewVolunteerApplicationDto? dto, CancellationToken ct)
     {
         var app = await _db.VolunteerApplications.FindAsync(new object[] { id }, ct)
@@ -231,27 +231,42 @@ public class VolunteersController : ApiControllerBase
 
         // Promote user account in database to role = volunteer
         var emailClean = app.Email.Trim().ToLower();
-        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+        var user = await _db.Users.Include(u => u.UserRoles).FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
 
         if (user != null)
         {
-            user.Role = Roles.Volunteer;
+            user.Role = Roles.VolunteerRole;
             if (string.IsNullOrWhiteSpace(user.Phone)) user.Phone = app.Phone;
-            if (string.IsNullOrWhiteSpace(user.Address)) user.Address = $"{app.Location}, {app.City}, {app.District}";
+            if (string.IsNullOrWhiteSpace(user.Address)) user.Address = $"{app.Location}, {app.City}, {app.District}".Trim(',', ' ');
             app.UserId = user.Id;
+
+            // Ensure both Volunteer and Affected Person roles exist in UserRoles table
+            if (!user.UserRoles.Any(r => r.Role.Equals(Roles.VolunteerRole, StringComparison.OrdinalIgnoreCase) || r.Role.Equals(Roles.Volunteer, StringComparison.OrdinalIgnoreCase)))
+            {
+                user.UserRoles.Add(new UserRole { UserId = user.Id, Role = Roles.VolunteerRole });
+            }
+            if (!user.UserRoles.Any(r => r.Role.Equals(Roles.AffectedPersonRole, StringComparison.OrdinalIgnoreCase) || r.Role.Equals(Roles.Citizen, StringComparison.OrdinalIgnoreCase)))
+            {
+                user.UserRoles.Add(new UserRole { UserId = user.Id, Role = Roles.AffectedPersonRole });
+            }
         }
         else
         {
             user = new User
             {
-                Email = app.Email.Trim(),
+                Email = emailClean,
                 FullName = app.FullName.Trim(),
                 Phone = app.Phone.Trim(),
-                Address = $"{app.Location}, {app.City}, {app.District}",
-                Role = Roles.Volunteer,
+                Address = $"{app.Location}, {app.City}, {app.District}".Trim(',', ' '),
+                Role = Roles.VolunteerRole,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword("Password123!"),
                 IsActive = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                UserRoles = new List<UserRole>
+                {
+                    new() { Role = Roles.AffectedPersonRole },
+                    new() { Role = Roles.VolunteerRole }
+                }
             };
             _db.Users.Add(user);
             await _db.SaveChangesAsync(ct);
@@ -282,7 +297,7 @@ public class VolunteersController : ApiControllerBase
         }
 
         await _db.SaveChangesAsync(ct);
-        return Ok(new { application = app, userPromoted = true, newRole = Roles.Volunteer, userId = user.Id });
+        return Ok(new { application = app, userPromoted = true, newRole = Roles.VolunteerRole, userId = user.Id, roles = user.GetRolesList() });
     }
 
     [HttpPost("applications/{id:int}/reject"), Authorize(Policy = Policies.VolunteerMgmt)]

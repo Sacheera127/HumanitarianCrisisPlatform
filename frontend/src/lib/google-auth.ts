@@ -364,6 +364,40 @@ export function loadGoogleGsi(): Promise<void> {
   });
 }
 
+/** Fetch latest user details & roles directly from backend database */
+export async function refreshUserSessionFromBackend(): Promise<GoogleCitizenUser | null> {
+  if (typeof window === "undefined") return null;
+  const current = getGoogleCitizenUser();
+  if (!current?.email) return null;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: current.email, fullName: current.fullName, picture: current.picture }),
+    });
+    if (res.ok) {
+      const d = await res.json();
+      const backendUser = d?.data?.user;
+      const token = d?.data?.token;
+      if (token) saveToken(token);
+
+      if (backendUser) {
+        const rolesArray: string[] = backendUser.roles || backendUser.rolesList || [backendUser.role || "Affected Person"];
+        const updated: GoogleCitizenUser = {
+          ...current,
+          role: backendUser.role || rolesArray[0],
+          roles: rolesArray,
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: updated }));
+        return updated;
+      }
+    }
+  } catch {}
+  return current;
+}
+
 /** React Hook for consuming the active Google Citizen session across components */
 export function useGoogleCitizen() {
   const [user, setUser] = useState<GoogleCitizenUser | null>(null);
@@ -380,6 +414,11 @@ export function useGoogleCitizen() {
     setMounted(true);
     refreshUser();
 
+    // Actively sync latest roles with database in background
+    refreshUserSessionFromBackend().then((fresh) => {
+      if (fresh) setUser(fresh);
+    }).catch(() => {});
+
     function handleAuthChange(event: Event) {
       const customEvent = event as CustomEvent<GoogleCitizenUser | null>;
       setUser(customEvent.detail ?? null);
@@ -391,12 +430,33 @@ export function useGoogleCitizen() {
       }
     }
 
+    function handleVolAppChange(e: Event) {
+      const custom = e as CustomEvent<any>;
+      const app = custom.detail;
+      const current = getGoogleCitizenUser();
+      if (app && current && app.status === "approved" && app.email?.toLowerCase() === current.email?.toLowerCase()) {
+        const updatedRoles = Array.isArray(current.roles) ? [...current.roles] : [current.role || "Affected Person"];
+        if (!updatedRoles.some((r) => r.toLowerCase().includes("volunteer"))) {
+          updatedRoles.push("Volunteer");
+        }
+        const updatedUser: GoogleCitizenUser = {
+          ...current,
+          role: "Volunteer",
+          roles: updatedRoles,
+        };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));
+        setUser(updatedUser);
+      }
+    }
+
     window.addEventListener(AUTH_EVENT, handleAuthChange);
     window.addEventListener("storage", handleStorage);
+    window.addEventListener("volunteer-applications-changed", handleVolAppChange);
 
     return () => {
       window.removeEventListener(AUTH_EVENT, handleAuthChange);
       window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("volunteer-applications-changed", handleVolAppChange);
     };
   }, [refreshUser]);
 
