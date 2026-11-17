@@ -113,6 +113,22 @@ public static class DbSeeder
                 IF COL_LENGTH('VolunteerApplications', 'ReviewNotes') IS NULL
                     ALTER TABLE VolunteerApplications ADD ReviewNotes NVARCHAR(MAX) NULL;
             END
+
+            IF OBJECT_ID('VolunteerTasks', 'U') IS NOT NULL
+            BEGIN
+                IF COL_LENGTH('VolunteerTasks', 'ShelterId') IS NULL
+                    ALTER TABLE VolunteerTasks ADD ShelterId INT NULL;
+                IF COL_LENGTH('VolunteerTasks', 'CrisisId') IS NULL
+                    ALTER TABLE VolunteerTasks ADD CrisisId INT NULL;
+                IF COL_LENGTH('VolunteerTasks', 'CreatedById') IS NULL
+                    ALTER TABLE VolunteerTasks ADD CreatedById INT NULL;
+            END
+
+            IF OBJECT_ID('VolunteerProfiles', 'U') IS NOT NULL
+            BEGIN
+                IF COL_LENGTH('VolunteerProfiles', 'CreatedAt') IS NULL
+                    ALTER TABLE VolunteerProfiles ADD CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE();
+            END
         ");
     }
 

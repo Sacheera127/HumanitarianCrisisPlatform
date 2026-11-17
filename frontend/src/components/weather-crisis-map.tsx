@@ -381,15 +381,18 @@ export default function WeatherCrisisMap({
     if (showShelters) {
       shelters.forEach((s) => {
         const freeBeds = Math.max(0, s.capacity - s.occupancy);
+        const occupancyPct = Math.round((s.occupancy / (s.capacity || 1)) * 100);
+        const isFull = occupancyPct >= 90 || freeBeds <= 5;
+        const isModerate = !isFull && occupancyPct >= 65;
+        const color = isFull ? "#e11d48" : isModerate ? "#f59e0b" : "#059669";
         const hasSpace = freeBeds > 0;
-        const color = hasSpace ? "#059669" : "#dc2626";
 
         const shelterIcon = L.divIcon({
           className: "custom-shelter-marker",
           html: `
             <div style="background:${color}; color:#fff; border:2px solid #ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.3); border-radius:12px; padding:3px 6px; display:flex; align-items:center; gap:3px; font-size:10px; font-weight:bold; width:max-content; white-space:nowrap;">
               <span>🏠</span>
-              <span>${hasSpace ? `${freeBeds} beds` : "Full"}</span>
+              <span>${freeBeds === 0 ? "Full" : `${freeBeds} beds (${occupancyPct}%)`}</span>
             </div>
           `,
           iconSize: [60, 24],
@@ -400,8 +403,10 @@ export default function WeatherCrisisMap({
         m.bindPopup(`
           <div style="font-family:inherit; min-width:210px; padding:3px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-bottom:4px;">
-              <span style="font-size:10px; font-weight:bold; padding:2px 6px; border-radius:9999px; background:${hasSpace ? "#ecfdf5; color:#047857;" : "#fef2f2; color:#b91c1c;"}">
-                ${hasSpace ? `${freeBeds} Free Beds` : "At Maximum Capacity"}
+              <span style="font-size:10px; font-weight:bold; padding:2px 6px; border-radius:9999px; background:${
+                isFull ? "#fef2f2; color:#b91c1c;" : isModerate ? "#fffbeb; color:#b45309;" : "#ecfdf5; color:#047857;"
+              }">
+                ${freeBeds === 0 ? "At Maximum Capacity (100%)" : `${freeBeds} Free Beds (${occupancyPct}% full)`}
               </span>
               ${s.distanceKm != null ? `<span style="font-size:10px; font-weight:bold; color:#ff8c42;">${s.distanceKm} km away</span>` : ""}
             </div>

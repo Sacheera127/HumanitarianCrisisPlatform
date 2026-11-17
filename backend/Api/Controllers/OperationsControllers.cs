@@ -15,6 +15,7 @@ public record AllocateShelterDto(int People, int? RequestId, int? UserId);
 public record CheckoutDto(int AllocationId);
 public record TaskAssignDto(int VolunteerId, int? AiRecommendationId, string? Note);
 public record TaskStatusDto(string Status);
+public record VolunteerReactionDto(string? Note = null, string? Type = null);
 public record DonationDto(string Kind, int? CampaignId, decimal? Amount, string? ItemDescription, int? ItemQuantity, string Category = "general");
 public record ReviewDto(string Decision, string? Note);
 
@@ -115,15 +116,413 @@ public class VolunteersController : ApiControllerBase
     }
     [HttpGet, Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Roster(CancellationToken ct) => Ok(await _db.VolunteerProfiles.AsNoTracking().Include(v => v.User).Select(v => new { v.Id, Name = v.User!.FullName, Email = v.User!.Email, Phone = v.User!.Phone, v.Skills, v.Languages, v.Availability, v.MaxTravelKm, v.Verified, v.CompletedTasks }).ToListAsync(ct));
     [HttpPost("{id:int}/verify"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> Verify(int id, CancellationToken ct) { var v = await _db.VolunteerProfiles.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("Volunteer not found"); v.Verified = true; await _db.SaveChangesAsync(ct); return Ok(v); }
-    [HttpGet("tasks")] public async Task<IActionResult> Tasks(CancellationToken ct) => Ok(await _db.VolunteerTasks.AsNoTracking().OrderByDescending(t => t.CreatedAt).Select(t => new { t.Id, t.Title, t.Description, t.RequiredSkills, t.RequestId, t.Lat, t.Lng, t.VolunteerId, t.Status, t.CreatedAt, VolunteerName = _db.VolunteerProfiles.Where(v => v.Id == t.VolunteerId).Select(v => v.User!.FullName).FirstOrDefault() }).ToListAsync(ct));
-    [HttpGet("profile"), Authorize(Roles = "volunteer")] public async Task<IActionResult> MyProfile(CancellationToken ct) { var p = await _db.VolunteerProfiles.AsNoTracking().FirstOrDefaultAsync(v => v.UserId == Me.Id, ct); return Ok(new { profile = p, tasks = p == null ? new List<VolunteerTask>() : await _db.VolunteerTasks.AsNoTracking().Where(t => t.VolunteerId == p.Id).ToListAsync(ct) }); }
-    [HttpPut("profile"), Authorize(Roles = "volunteer")]
+    [HttpGet("tasks")]
+    public async Task<IActionResult> Tasks(CancellationToken ct) => Ok(await _db.VolunteerTasks.AsNoTracking().OrderByDescending(t => t.CreatedAt).Select(t => new { t.Id, t.Title, t.Description, t.RequiredSkills, t.RequestId, t.Lat, t.Lng, t.VolunteerId, t.Status, t.CreatedAt, VolunteerName = _db.VolunteerProfiles.Where(v => v.Id == t.VolunteerId).Select(v => v.User!.FullName).FirstOrDefault() }).ToListAsync(ct));
+
+    private static string Trunc(string? s, int max) => string.IsNullOrEmpty(s) ? "" : (s.Length <= max ? s : s[..max]);
+
+    private async Task<User> ResolveCurrentUserAsync(CancellationToken ct)
+    {
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == Me.Id, ct);
+        if (user == null && !string.IsNullOrWhiteSpace(Me.Email))
+        {
+            var emailClean = Me.Email.Trim().ToLowerInvariant();
+            user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+        }
+        return user ?? throw new DomainException("Your volunteer session is outdated. Please sign out and sign in again.", 401);
+    }
+
+    private async Task<VolunteerProfile> GetOrCreateProfileAsync(int userId, string availability, CancellationToken ct)
+    {
+        var profile = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == userId, ct);
+        if (profile == null)
+        {
+            profile = new VolunteerProfile
+            {
+                UserId = userId,
+                Verified = true,
+                Availability = availability,
+                Skills = "First Aid, Search & Rescue",
+                Languages = "en",
+                MaxTravelKm = 30,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.VolunteerProfiles.Add(profile);
+            await _db.SaveChangesAsync(ct);
+        }
+        else if (!string.IsNullOrWhiteSpace(availability))
+        {
+            profile.Availability = availability;
+        }
+        return profile;
+    }
+
+    [HttpGet("profile"), Authorize]
+    public async Task<IActionResult> MyProfile(CancellationToken ct)
+    {
+        var currentUser = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == Me.Id, ct);
+        if (currentUser == null && !string.IsNullOrWhiteSpace(Me.Email))
+        {
+            var emailClean = Me.Email.Trim().ToLowerInvariant();
+            currentUser = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+        }
+        var myUserId = currentUser?.Id ?? Me.Id;
+
+        var p = await _db.VolunteerProfiles.AsNoTracking().FirstOrDefaultAsync(v => v.UserId == myUserId, ct);
+        var myTasks = new List<VolunteerTask>();
+        var openTasks = new List<VolunteerTask>();
+        try
+        {
+            if (p != null)
+            {
+                myTasks = await _db.VolunteerTasks.AsNoTracking().Where(t => t.VolunteerId == p.Id).OrderByDescending(t => t.CreatedAt).ToListAsync(ct);
+            }
+            openTasks = await _db.VolunteerTasks.AsNoTracking()
+                .Where(t => t.VolunteerId == null || t.Status == "open")
+                .OrderByDescending(t => t.CreatedAt)
+                .Take(40)
+                .ToListAsync(ct);
+        }
+        catch { /* Fallback gracefully if VolunteerTasks schema is still migrating */ }
+
+        // Live citizen assistance inquiries from the database
+        var openInquiries = await _db.AssistanceRequests.AsNoTracking()
+            .Include(r => r.Requester)
+            .Where(r => r.Status != RequestStatus.Closed && r.Status != RequestStatus.Rejected && r.Status != RequestStatus.Merged)
+            .OrderByDescending(r => r.PriorityScore)
+            .ThenByDescending(r => r.CreatedAt)
+            .Take(40)
+            .Select(r => new {
+                r.Id,
+                r.ReferenceCode,
+                r.Title,
+                r.Description,
+                r.Category,
+                r.Status,
+                r.PriorityScore,
+                r.PeopleAffected,
+                r.SelfReportedUrgency,
+                r.LocationText,
+                r.Lat,
+                r.Lng,
+                r.MedicalEmergency,
+                r.HasVulnerablePersons,
+                r.Escalated,
+                r.DueAt,
+                r.CreatedAt,
+                RequesterName = r.Requester != null ? r.Requester.FullName : "Citizen",
+                RequesterPhone = r.Requester != null ? r.Requester.Phone : null,
+                AssignedToName = r.AssignedToId != null ? _db.Users.Where(u => u.Id == r.AssignedToId).Select(u => u.FullName).FirstOrDefault() : null,
+                IsClaimedByMe = r.AssignedToId == myUserId
+            })
+            .ToListAsync(ct);
+
+        return Ok(new
+        {
+            profile = p,
+            tasks = myTasks,
+            availableTasks = openTasks,
+            citizenRequests = openInquiries
+        });
+    }
+
+    [HttpPost("respond-request/{requestId:int}"), Authorize]
+    public async Task<IActionResult> RespondToCitizenRequest(int requestId, [FromBody] VolunteerReactionDto? body, CancellationToken ct)
+    {
+        try
+        {
+            var user = await ResolveCurrentUserAsync(ct);
+            var req = await _db.AssistanceRequests.FirstOrDefaultAsync(r => r.Id == requestId, ct)
+                ?? throw new NotFoundException("Assistance inquiry not found");
+
+            var profile = await GetOrCreateProfileAsync(user.Id, "busy", ct);
+
+            var customNote = string.IsNullOrWhiteSpace(body?.Note)
+                ? "Volunteer deployed to provide on-site citizen emergency assistance."
+                : body!.Note!.Trim();
+
+            var prevStatus = req.Status;
+            req.Status = RequestStatus.InProgress;
+            req.AssignedToId = user.Id;
+            req.FirstResponseAt ??= DateTime.UtcNow;
+            req.UpdatedAt = DateTime.UtcNow;
+
+            _db.RequestHistory.Add(new RequestHistory
+            {
+                RequestId = req.Id,
+                ActorId = user.Id,
+                Action = "volunteer_responded",
+                FromStatus = prevStatus,
+                ToStatus = RequestStatus.InProgress,
+                Note = Trunc($"Volunteer {user.FullName} is responding: {customNote}", 980),
+                CreatedAt = DateTime.UtcNow
+            });
+
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Retry once if background AI OutboxWorker updated RowVersion concurrently
+                await _db.Entry(req).ReloadAsync(ct);
+                req.Status = RequestStatus.InProgress;
+                req.AssignedToId = user.Id;
+                req.FirstResponseAt ??= DateTime.UtcNow;
+                req.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync(ct);
+            }
+
+            // Best-effort sync with VolunteerTasks table
+            try
+            {
+                var vTask = await _db.VolunteerTasks.FirstOrDefaultAsync(t => t.RequestId == requestId, ct);
+                if (vTask == null)
+                {
+                    vTask = new VolunteerTask
+                    {
+                        RequestId = requestId,
+                        CrisisId = req.CrisisId,
+                        Title = Trunc($"[RESPONDING] {req.Title}", 138),
+                        Description = Trunc($"{req.Description} | Location: {req.LocationText}", 1950),
+                        RequiredSkills = Trunc(req.Category, 180),
+                        VolunteerId = profile.Id,
+                        Status = "in_progress",
+                        Lat = req.Lat,
+                        Lng = req.Lng,
+                        CreatedById = user.Id,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    _db.VolunteerTasks.Add(vTask);
+                }
+                else
+                {
+                    vTask.VolunteerId = profile.Id;
+                    vTask.Status = "in_progress";
+                }
+                await _db.SaveChangesAsync(ct);
+            }
+            catch { /* AssistanceRequest acceptance already committed */ }
+
+            return Ok(new
+            {
+                success = true,
+                message = $"You have responded to inquiry #{req.ReferenceCode}.",
+                request = new
+                {
+                    req.Id,
+                    req.ReferenceCode,
+                    req.Status,
+                    req.AssignedToId,
+                    assignedToName = user.FullName,
+                    isClaimedByMe = true
+                }
+            });
+        }
+        catch (DomainException) { throw; }
+        catch (Exception ex)
+        {
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            return StatusCode(500, new { error = $"Could not accept inquiry: {detail}" });
+        }
+    }
+
+    [HttpPost("escalate-request/{requestId:int}"), Authorize]
+    public async Task<IActionResult> EscalateCitizenRequest(int requestId, [FromBody] VolunteerReactionDto? body, CancellationToken ct)
+    {
+        try
+        {
+            var user = await ResolveCurrentUserAsync(ct);
+            var req = await _db.AssistanceRequests.FirstOrDefaultAsync(r => r.Id == requestId, ct)
+                ?? throw new NotFoundException("Assistance inquiry not found");
+
+            var escalationType = string.IsNullOrWhiteSpace(body?.Type) ? "general" : body!.Type!.Trim().ToLowerInvariant();
+            var note = (body?.Note ?? "").Trim();
+
+            req.Escalated = true;
+            req.UpdatedAt = DateTime.UtcNow;
+
+            string label;
+            if (escalationType == "medical")
+            {
+                req.MedicalEmergency = true;
+                req.PriorityScore = Math.Max(req.PriorityScore ?? 0, 95);
+                label = "1990 Suwa Seriya Ambulance / Medical Escalation";
+            }
+            else if (escalationType == "rescue")
+            {
+                req.PriorityScore = Math.Max(req.PriorityScore ?? 0, 92);
+                label = "Heavy Rescue / Boat / Military Extraction Escalation";
+            }
+            else
+            {
+                req.PriorityScore = Math.Max(req.PriorityScore ?? 0, 85);
+                label = "Logistics / Supplies / Shelter Escalation";
+            }
+
+            _db.RequestHistory.Add(new RequestHistory
+            {
+                RequestId = req.Id,
+                ActorId = user.Id,
+                Action = Trunc($"volunteer_escalated_{escalationType}", 58),
+                FromStatus = req.Status,
+                ToStatus = req.Status,
+                Note = Trunc($"First-responder Volunteer {user.FullName} triggered {label}. {note}".Trim(), 980),
+                CreatedAt = DateTime.UtcNow
+            });
+
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await _db.Entry(req).ReloadAsync(ct);
+                req.Escalated = true;
+                if (escalationType == "medical") req.MedicalEmergency = true;
+                req.PriorityScore = Math.Max(req.PriorityScore ?? 0, escalationType == "medical" ? 95 : escalationType == "rescue" ? 92 : 85);
+                req.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync(ct);
+            }
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Escalated #{req.ReferenceCode} ({label}) to Command Centre & Emergency Units.",
+                request = new { req.Id, req.ReferenceCode, req.Status, req.PriorityScore, req.Escalated, req.MedicalEmergency }
+            });
+        }
+        catch (DomainException) { throw; }
+        catch (Exception ex)
+        {
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            return StatusCode(500, new { error = $"Could not escalate inquiry: {detail}" });
+        }
+    }
+
+    [HttpPost("complete-request/{requestId:int}"), Authorize]
+    public async Task<IActionResult> CompleteCitizenRequest(int requestId, [FromBody] VolunteerReactionDto? body, CancellationToken ct)
+    {
+        try
+        {
+            var user = await ResolveCurrentUserAsync(ct);
+            var req = await _db.AssistanceRequests.FirstOrDefaultAsync(r => r.Id == requestId, ct)
+                ?? throw new NotFoundException("Assistance inquiry not found");
+
+            var profile = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == user.Id, ct);
+            if (profile != null)
+            {
+                profile.CompletedTasks += 1;
+                profile.Availability = "available";
+            }
+
+            var completionNote = string.IsNullOrWhiteSpace(body?.Note)
+                ? "Volunteer verified emergency situation handled and assistance provided."
+                : body!.Note!.Trim();
+
+            var prevStatus = req.Status;
+            req.Status = RequestStatus.Fulfilled;
+            req.ResolvedAt = DateTime.UtcNow;
+            req.UpdatedAt = DateTime.UtcNow;
+
+            _db.RequestHistory.Add(new RequestHistory
+            {
+                RequestId = req.Id,
+                ActorId = user.Id,
+                Action = "fulfilled",
+                FromStatus = prevStatus,
+                ToStatus = RequestStatus.Fulfilled,
+                Note = Trunc($"Relief operation fulfilled by Volunteer {user.FullName}: {completionNote}", 980),
+                CreatedAt = DateTime.UtcNow
+            });
+
+            try
+            {
+                await _db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await _db.Entry(req).ReloadAsync(ct);
+                req.Status = RequestStatus.Fulfilled;
+                req.ResolvedAt = DateTime.UtcNow;
+                req.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync(ct);
+            }
+
+            try
+            {
+                var vTask = await _db.VolunteerTasks.FirstOrDefaultAsync(t => t.RequestId == requestId, ct);
+                if (vTask != null)
+                {
+                    vTask.Status = "completed";
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+            catch { }
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Inquiry #{req.ReferenceCode} successfully marked as fulfilled.",
+                request = new { req.Id, req.ReferenceCode, req.Status, req.ResolvedAt }
+            });
+        }
+        catch (DomainException) { throw; }
+        catch (Exception ex)
+        {
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            return StatusCode(500, new { error = $"Could not complete inquiry: {detail}" });
+        }
+    }
+
+    [HttpPost("tasks/{id:int}/claim"), Authorize]
+    public async Task<IActionResult> ClaimTask(int id, CancellationToken ct)
+    {
+        try
+        {
+            var user = await ResolveCurrentUserAsync(ct);
+            var task = await _db.VolunteerTasks.FindAsync(new object[] { id }, ct)
+                ?? throw new NotFoundException("Task not found");
+
+            var profile = await GetOrCreateProfileAsync(user.Id, "busy", ct);
+
+            task.VolunteerId = profile.Id;
+            task.Status = "in_progress";
+
+            if (task.RequestId.HasValue)
+            {
+                var req = await _db.AssistanceRequests.FindAsync(new object[] { task.RequestId.Value }, ct);
+                if (req != null)
+                {
+                    req.Status = RequestStatus.InProgress;
+                    req.AssignedToId = user.Id;
+                    req.FirstResponseAt ??= DateTime.UtcNow;
+                    req.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+
+            await _db.SaveChangesAsync(ct);
+            return Ok(new { success = true, task });
+        }
+        catch (DomainException) { throw; }
+        catch (Exception ex)
+        {
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            return StatusCode(500, new { error = $"Could not claim task: {detail}" });
+        }
+    }
+
+    [HttpPut("profile"), Authorize]
     public async Task<IActionResult> UpsertProfile([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
     {
-        var p = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == Me.Id, ct) ?? _db.VolunteerProfiles.Add(new VolunteerProfile { UserId = Me.Id }).Entity;
-        if (b.TryGetProperty("skills", out var s)) p.Skills = s.GetString() ?? ""; if (b.TryGetProperty("languages", out var l)) p.Languages = l.GetString() ?? "en";
-        if (b.TryGetProperty("availability", out var a)) p.Availability = a.GetString() ?? "available"; if (b.TryGetProperty("maxTravelKm", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.Number) p.MaxTravelKm = k.GetDouble();
-        if (b.TryGetProperty("lat", out var la) && la.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lat = la.GetDouble(); if (b.TryGetProperty("lng", out var ln) && ln.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lng = ln.GetDouble();
+        var user = await ResolveCurrentUserAsync(ct);
+        var p = await _db.VolunteerProfiles.FirstOrDefaultAsync(v => v.UserId == user.Id, ct) ?? _db.VolunteerProfiles.Add(new VolunteerProfile { UserId = user.Id, CreatedAt = DateTime.UtcNow }).Entity;
+        if (b.TryGetProperty("skills", out var s)) p.Skills = Trunc(s.GetString() ?? "", 295);
+        if (b.TryGetProperty("languages", out var l)) p.Languages = Trunc(l.GetString() ?? "en", 95);
+        if (b.TryGetProperty("availability", out var a)) p.Availability = Trunc(a.GetString() ?? "available", 18);
+        if (b.TryGetProperty("maxTravelKm", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.Number) p.MaxTravelKm = k.GetDouble();
+        if (b.TryGetProperty("lat", out var la) && la.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lat = la.GetDouble();
+        if (b.TryGetProperty("lng", out var ln) && ln.ValueKind == System.Text.Json.JsonValueKind.Number) p.Lng = ln.GetDouble();
         await _db.SaveChangesAsync(ct); return Ok(p);
     }
     [HttpPost("tasks"), Authorize(Policy = Policies.VolunteerMgmt)] public async Task<IActionResult> CreateTask(VolunteerTask t, CancellationToken ct) { t.Id = 0; t.Status = "open"; _db.VolunteerTasks.Add(t); await _db.SaveChangesAsync(ct); return Created(t); }

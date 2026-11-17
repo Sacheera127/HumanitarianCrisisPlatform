@@ -25,12 +25,13 @@ public class RequestsController : ApiControllerBase
     private readonly RequestService _svc; private readonly AppDbContext _db; private readonly IAiEngine _ai;
     public RequestsController(RequestService svc, AppDbContext db, IAiEngine ai) { _svc = svc; _db = db; _ai = ai; }
 
-    /// <summary>List requests — citizens see their own; staff see all. Filters: status=open|…, overdue=1, escalated=1, suspicious=1.</summary>
+    /// <summary>List requests — citizens see their own; staff and registered volunteers see all. Filters: status=open|…, overdue=1, escalated=1, suspicious=1.</summary>
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] string? status, [FromQuery] bool overdue = false, [FromQuery] bool escalated = false, [FromQuery] bool suspicious = false, CancellationToken ct = default)
     {
         var q = _db.AssistanceRequests.AsNoTracking().Include(r => r.Requester).AsQueryable();
-        if (!Roles.Staff.Contains(Me.Role)) q = q.Where(r => r.RequesterId == Me.Id);
+        var isStaffOrVolunteer = Roles.Staff.Contains(Me.Role) || Me.Role.Equals(Roles.Volunteer, StringComparison.OrdinalIgnoreCase) || Me.Role.Equals(Roles.VolunteerRole, StringComparison.OrdinalIgnoreCase);
+        if (!isStaffOrVolunteer) q = q.Where(r => r.RequesterId == Me.Id);
         var open = new[] { RequestStatus.Submitted, RequestStatus.UnderReview, RequestStatus.Verified, RequestStatus.Assigned, RequestStatus.InProgress };
         if (status == "open") q = q.Where(r => open.Contains(r.Status));
         else if (Enum.TryParse<RequestStatus>(status, true, out var st)) q = q.Where(r => r.Status == st);
@@ -41,9 +42,80 @@ public class RequestsController : ApiControllerBase
         return Ok(rows);
     }
 
-    /// <summary>Submit assistance request — enqueues asynchronous AI analysis (outbox).</summary>
-    [HttpPost, EnableRateLimiting("submit")]
-    public async Task<IActionResult> Submit(SubmitRequestDto d, CancellationToken ct) => Created(await _svc.SubmitAsync(Me, d, ct));
+    /// <summary>Submit assistance request — saves to DB, broadcasts to all registered volunteers, and enqueues AI analysis.</summary>
+    [HttpPost, AllowAnonymous, EnableRateLimiting("submit")]
+    public async Task<IActionResult> Submit(SubmitRequestDto d, CancellationToken ct)
+    {
+        SessionUser actor;
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            actor = Me;
+            if (!string.IsNullOrWhiteSpace(d.Phone))
+            {
+                var dbUser = await _db.Users.FindAsync(new object[] { actor.Id }, ct);
+                if (dbUser != null && string.IsNullOrWhiteSpace(dbUser.Phone))
+                {
+                    dbUser.Phone = d.Phone.Trim();
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+        }
+        else
+        {
+            User? citizen = null;
+            var emailClean = d.RequesterEmail?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(emailClean))
+            {
+                citizen = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+                if (citizen == null)
+                {
+                    citizen = new User
+                    {
+                        Email = emailClean,
+                        FullName = string.IsNullOrWhiteSpace(d.RequesterName) ? "Verified Citizen" : d.RequesterName.Trim(),
+                        Phone = d.Phone?.Trim(),
+                        Role = Roles.AffectedPersonRole,
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N")),
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow,
+                        UserRoles = new List<UserRole> { new() { Role = Roles.AffectedPersonRole } }
+                    };
+                    _db.Users.Add(citizen);
+                    await _db.SaveChangesAsync(ct);
+                }
+                else if (!string.IsNullOrWhiteSpace(d.Phone) && string.IsNullOrWhiteSpace(citizen.Phone))
+                {
+                    citizen.Phone = d.Phone.Trim();
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+
+            if (citizen == null)
+            {
+                citizen = await _db.Users.FirstOrDefaultAsync(u => u.Email == "guest.citizen@crisis.org", ct)
+                    ?? await _db.Users.FirstOrDefaultAsync(u => u.Role == Roles.Citizen || u.Role == Roles.AffectedPersonRole, ct);
+                if (citizen == null)
+                {
+                    citizen = new User
+                    {
+                        Email = "guest.citizen@crisis.org",
+                        FullName = string.IsNullOrWhiteSpace(d.RequesterName) ? "Public Citizen" : d.RequesterName.Trim(),
+                        Phone = d.Phone?.Trim(),
+                        Role = Roles.AffectedPersonRole,
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N")),
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    _db.Users.Add(citizen);
+                    await _db.SaveChangesAsync(ct);
+                }
+            }
+
+            actor = new SessionUser(citizen.Id, citizen.Email, citizen.FullName, citizen.Role, citizen.OrganisationId, citizen.PreferredLanguage);
+        }
+
+        return Created(await _svc.SubmitAsync(actor, d, ct));
+    }
 
     /// <summary>Detail with AI recommendations (staff only), timeline and allocations.</summary>
     [HttpGet("{id:int}")]
@@ -51,11 +123,12 @@ public class RequestsController : ApiControllerBase
     {
         var r = await _svc.GetAsync(id, ct);
         var staff = Roles.Staff.Contains(Me.Role);
-        if (!staff && r.RequesterId != Me.Id) throw new ForbiddenException("Forbidden");
+        var isVolunteer = Me.Role.Equals(Roles.Volunteer, StringComparison.OrdinalIgnoreCase) || Me.Role.Equals(Roles.VolunteerRole, StringComparison.OrdinalIgnoreCase);
+        if (!staff && !isVolunteer && r.RequesterId != Me.Id) throw new ForbiddenException("Forbidden");
         var requester = await _db.Users.FindAsync(new object[] { r.RequesterId }, ct);
         return Ok(new
         {
-            request = r, requester = staff ? new RequesterView(requester!.FullName, requester.Phone, requester.Email, requester.PreferredLanguage) : new RequesterView(requester!.FullName, null, null, null),
+            request = r, requester = (staff || isVolunteer) ? new RequesterView(requester!.FullName, requester.Phone, requester.Email, requester.PreferredLanguage) : new RequesterView(requester!.FullName, null, null, null),
             recommendations = staff ? r.Recommendations.OrderByDescending(a => a.CreatedAt).Select(a => new { a.Id, a.Type, a.Provider, recommendation = J.P(a.RecommendationJson), a.Confidence, a.Rationale, a.Decision, a.DecisionNote, finalValue = J.P(a.FinalValueJson), a.DecidedAt, a.CreatedAt, DeciderName = a.DecisionById == null ? null : _db.Users.Where(u => u.Id == a.DecisionById).Select(u => u.FullName).FirstOrDefault() }).ToList() : null,
             assignee = r.AssignedToId == null ? null : await _db.Users.Where(u => u.Id == r.AssignedToId).Select(u => new { u.FullName }).FirstOrDefaultAsync(ct),
             timeline = r.History.OrderByDescending(h => h.CreatedAt).Select(h => new { h.Id, h.Action, h.FromStatus, h.ToStatus, h.Note, h.CreatedAt, ActorName = h.ActorId == null ? null : _db.Users.Where(u => u.Id == h.ActorId).Select(u => u.FullName).FirstOrDefault(), ActorRole = h.ActorId == null ? "system" : _db.Users.Where(u => u.Id == h.ActorId).Select(u => u.Role).FirstOrDefault() }).ToList(),
