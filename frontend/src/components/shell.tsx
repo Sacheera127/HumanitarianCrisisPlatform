@@ -149,11 +149,17 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
       suppressHydrationWarning
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
-          🆘
+      <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
+        {/* Official SL-DMS Logo */}
+        <div className="relative shrink-0 h-11 w-11">
+          <img
+            src="/images/sl-dms-logo.png"
+            alt="SL-DMS Logo"
+            className="h-11 w-11 rounded-full object-cover ring-2 ring-[#ff8c42]/40 shadow-sm"
+          />
+          {/* Live indicator dot */}
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-        </span>
+        </div>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
           <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
