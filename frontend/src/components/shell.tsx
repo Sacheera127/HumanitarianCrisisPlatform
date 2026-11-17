@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { normalizeRole, type SessionUser } from "@/lib/auth";
 import { api, fmtAgo, signOut } from "@/lib/api-client";
 import { Badge } from "./ui";
+import { getGoogleCitizenUser } from "@/lib/google-auth";
 
 type NavItem = { href: string; label: string; icon: string; roles: string[] };
 const STAFF = ["coordinator", "case_manager", "admin", "logistics_manager", "shelter_admin", "volunteer_coordinator", "partner_officer"];
@@ -79,7 +80,23 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
   const [open, setOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notification[]>([]);
+  const [googlePicture, setGooglePicture] = useState<string | null>(null);
   const userRole = normalizeRole(user.role);
+
+  // Load Google profile picture from localStorage on client
+  useEffect(() => {
+    const googleUser = getGoogleCitizenUser();
+    if (googleUser?.picture) {
+      setGooglePicture(googleUser.picture);
+    }
+    // Listen for auth changes (e.g. after Google sign-in)
+    function handleAuthChange() {
+      const updated = getGoogleCitizenUser();
+      setGooglePicture(updated?.picture ?? null);
+    }
+    window.addEventListener("sl-dms-auth-change", handleAuthChange);
+    return () => window.removeEventListener("sl-dms-auth-change", handleAuthChange);
+  }, []);
 
   const groups = GROUPS.map((g) => ({
     ...g,
@@ -246,9 +263,19 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
       {/* ── User Profile Card at Bottom (Clean Light Surface) ── */}
       <div className="m-3 rounded-2xl bg-[#f8f9fa] border border-slate-200/90 p-3 shadow-2xs">
         <div className="flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#ff8c42]">
-            {initials(user.fullName)}
-          </span>
+          {googlePicture ? (
+            <img
+              src={googlePicture}
+              alt={user.fullName}
+              referrerPolicy="no-referrer"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0"
+              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            />
+          ) : (
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#ff8c42] shrink-0">
+              {initials(user.fullName)}
+            </span>
+          )}
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-slate-900">{user.fullName}</p>
             <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700 truncate max-w-[140px]">
@@ -383,9 +410,23 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
             </div>
 
             {/* User Avatar */}
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] ring-2 ring-[#ff8c42] shrink-0">
-              {initials(user.fullName)}
-            </span>
+            {googlePicture ? (
+              <img
+                src={googlePicture}
+                alt={user.fullName}
+                referrerPolicy="no-referrer"
+                title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
+                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0 cursor-pointer"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+              />
+            ) : (
+              <span
+                title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
+                className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] ring-2 ring-[#ff8c42] shrink-0"
+              >
+                {initials(user.fullName)}
+              </span>
+            )}
           </div>
         </header>
 
