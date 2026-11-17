@@ -7,24 +7,51 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CrisisPlatform.Api.Application.Services;
 
-public record SubmitRequestDto(string Category, string Title, string Description, int PeopleAffected, int SelfReportedUrgency, string LocationText, double Lat, double Lng, bool HasVulnerablePersons, bool MedicalEmergency, string? EvidenceUrl, string? Language, int? CrisisId);
+public record SubmitRequestDto(
+    string Category,
+    string Title,
+    string Description,
+    int PeopleAffected,
+    int SelfReportedUrgency,
+    string LocationText,
+    double Lat,
+    double Lng,
+    bool HasVulnerablePersons,
+    bool MedicalEmergency,
+    string? EvidenceUrl = null,
+    string? Language = null,
+    int? CrisisId = null,
+    string? RequesterName = null,
+    string? RequesterEmail = null,
+    string? Phone = null);
 public record CreateAssistanceRequestDto(string Category, string Title, string Description, int PeopleAffected, int SelfReportedUrgency, string LocationText, double Lat, double Lng, bool HasVulnerablePersons, bool MedicalEmergency, string? EvidenceUrl, string? Language, int? CrisisId);
 
 public class RequestService
 {
-    private static readonly string[] Categories = { "food", "water", "medicine", "shelter", "transport", "rescue", "accessibility", "other" };
+    private static readonly string[] Categories = { "flood", "landslide", "food", "water", "medicine", "medical", "shelter", "transport", "rescue", "accessibility", "other" };
     private static readonly RequestStatus[] Open = { RequestStatus.Submitted, RequestStatus.UnderReview, RequestStatus.Verified, RequestStatus.Assigned, RequestStatus.InProgress };
     private static readonly Dictionary<RequestStatus, RequestStatus[]> Transitions = new()
     {
-        [RequestStatus.Submitted] = new[] { RequestStatus.UnderReview, RequestStatus.Rejected },
-        [RequestStatus.UnderReview] = new[] { RequestStatus.Verified, RequestStatus.Rejected, RequestStatus.Merged, RequestStatus.Assigned },
-        [RequestStatus.Verified] = new[] { RequestStatus.Assigned, RequestStatus.Rejected, RequestStatus.Merged },
+        [RequestStatus.Submitted] = new[] { RequestStatus.UnderReview, RequestStatus.Verified, RequestStatus.Assigned, RequestStatus.InProgress, RequestStatus.Fulfilled, RequestStatus.Rejected },
+        [RequestStatus.UnderReview] = new[] { RequestStatus.Verified, RequestStatus.Rejected, RequestStatus.Merged, RequestStatus.Assigned, RequestStatus.InProgress, RequestStatus.Fulfilled },
+        [RequestStatus.Verified] = new[] { RequestStatus.Assigned, RequestStatus.InProgress, RequestStatus.Fulfilled, RequestStatus.Rejected, RequestStatus.Merged },
         [RequestStatus.Assigned] = new[] { RequestStatus.InProgress, RequestStatus.Verified, RequestStatus.Fulfilled },
         [RequestStatus.InProgress] = new[] { RequestStatus.Fulfilled, RequestStatus.Assigned },
         [RequestStatus.Fulfilled] = new[] { RequestStatus.Closed },
         [RequestStatus.Closed] = Array.Empty<RequestStatus>(), [RequestStatus.Rejected] = Array.Empty<RequestStatus>(), [RequestStatus.Merged] = Array.Empty<RequestStatus>(),
     };
     public static bool CanTransition(RequestStatus from, RequestStatus to) => Transitions.TryGetValue(from, out var t) && t.Contains(to);
+
+    private static string MapCategoryToSkills(string category) => (category ?? "").ToLowerInvariant() switch
+    {
+        "medical" or "medicine" => "First Aid & Paramedic",
+        "flood" => "Boat Navigation / Water Rescue, Search & Rescue",
+        "landslide" or "rescue" => "Search & Rescue, First Aid & Paramedic",
+        "food" or "water" => "Food Distribution & Cooking, Logistics",
+        "shelter" => "Logistics, Counseling & Psychological Support",
+        "transport" => "Heavy Vehicle & 4x4 Driving",
+        _ => "First Aid & Paramedic, Logistics"
+    };
 
     private readonly IUnitOfWork _uow; private readonly IAiEngine _ai; private readonly AuditService _audit; private readonly NotificationService _notify;
     public RequestService(IUnitOfWork uow, IAiEngine ai, AuditService audit, NotificationService notify) { _uow = uow; _ai = ai; _audit = audit; _notify = notify; }
@@ -35,11 +62,18 @@ public class RequestService
 
     public async Task<AssistanceRequest> SubmitAsync(SessionUser actor, SubmitRequestDto d, CancellationToken ct)
     {
-        if (!Categories.Contains(d.Category)) throw new ValidationException("Invalid category");
-        if (d.Title.Trim().Length < 5 || d.Description.Trim().Length < 10) throw new ValidationException("Title (5+) and description (10+) are required");
-        if (d.PeopleAffected < 1 || d.SelfReportedUrgency is < 1 or > 5) throw new ValidationException("peopleAffected >= 1 and urgency 1-5");
+        var cat = (d.Category ?? "other").Trim().ToLowerInvariant();
+        if (!Categories.Contains(cat)) cat = "other";
+
+        var title = (d.Title ?? "").Trim();
+        if (title.Length < 3) throw new ValidationException("Title (3+ chars) is required");
+        var desc = string.IsNullOrWhiteSpace(d.Description) ? title : d.Description.Trim();
+        if (desc.Length < 5) desc = $"{title} — Emergency citizen assistance inquiry.";
+
+        var people = Math.Max(1, d.PeopleAffected);
+        var urgency = Math.Clamp(d.SelfReportedUrgency, 1, 5);
         if (d.Lat is < -90 or > 90 || d.Lng is < -180 or > 180) throw new ValidationException("Invalid coordinates");
-        if (d.EvidenceUrl is not null && !d.EvidenceUrl.StartsWith("http")) throw new ValidationException("Evidence must be an http(s) link");
+        if (!string.IsNullOrWhiteSpace(d.EvidenceUrl) && !d.EvidenceUrl.StartsWith("http")) throw new ValidationException("Evidence must be an http(s) link");
 
         var crisisId = d.CrisisId;
         if (crisisId is null)
@@ -47,20 +81,85 @@ public class RequestService
             var crises = await Db.CrisisEvents.Where(c => c.Status == "active").ToListAsync(ct);
             crisisId = crises.OrderBy(c => Geo.DistanceKm(d.Lat, d.Lng, c.CenterLat, c.CenterLng)).FirstOrDefault()?.Id;
         }
+
+        // Compute immediate initial priority score so first-responder volunteers see urgency immediately
+        var initialPriority = Math.Min(100, urgency * 15 + (d.MedicalEmergency ? 20 : 0) + (d.HasVulnerablePersons ? 10 : 0) + (people >= 5 ? 8 : 0) + (cat is "rescue" or "flood" or "landslide" ? 10 : 0));
+
         var req = new AssistanceRequest
         {
-            ReferenceCode = $"REQ-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..5].ToUpperInvariant()}", RequesterId = actor.Id, CrisisId = crisisId,
-            Category = d.Category, Title = Sanitise(d.Title), Description = Sanitise(d.Description), PeopleAffected = d.PeopleAffected, SelfReportedUrgency = d.SelfReportedUrgency,
-            LocationText = Sanitise(d.LocationText), Lat = d.Lat, Lng = d.Lng, HasVulnerablePersons = d.HasVulnerablePersons, MedicalEmergency = d.MedicalEmergency, EvidenceUrl = d.EvidenceUrl, Language = d.Language ?? actor.PreferredLanguage,
+            ReferenceCode = $"REQ-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..5].ToUpperInvariant()}",
+            RequesterId = actor.Id,
+            CrisisId = crisisId,
+            Category = cat,
+            Title = Sanitise(title),
+            Description = Sanitise(desc),
+            PeopleAffected = people,
+            SelfReportedUrgency = urgency,
+            PriorityScore = initialPriority,
+            LocationText = Sanitise(string.IsNullOrWhiteSpace(d.LocationText) ? "Sri Lanka" : d.LocationText),
+            Lat = d.Lat,
+            Lng = d.Lng,
+            HasVulnerablePersons = d.HasVulnerablePersons,
+            MedicalEmergency = d.MedicalEmergency,
+            EvidenceUrl = d.EvidenceUrl,
+            Language = d.Language ?? actor.PreferredLanguage,
+            DueAt = DateTime.UtcNow.AddHours(urgency >= 4 || d.MedicalEmergency ? 2 : 6),
         };
-        req.History.Add(new RequestHistory { ActorId = actor.Id, Action = "submitted", ToStatus = RequestStatus.Submitted, Note = "Request submitted via citizen portal" });
+        req.History.Add(new RequestHistory { ActorId = actor.Id, Action = "submitted", ToStatus = RequestStatus.Submitted, Note = "Citizen assistance inquiry submitted and broadcast to all registered volunteers." });
 
-        // Transactional outbox: request + job committed atomically
+        // Transactional outbox: request + volunteer open dispatch task + AI job committed atomically
         await using var tx = await _uow.BeginTransactionAsync(ct);
-        Db.AssistanceRequests.Add(req); await _uow.SaveChangesAsync(ct);
+        Db.AssistanceRequests.Add(req);
+        await _uow.SaveChangesAsync(ct);
+
+        // Automatically create an open first-responder VolunteerTask visible to every registered volunteer
+        var rawTaskTitle = $"[{cat.ToUpperInvariant()}] {req.Title}";
+        var rawTaskDesc = $"{req.Description} | Location: {req.LocationText} | Affected: {req.PeopleAffected} | Urgency: {req.SelfReportedUrgency}/5{(req.MedicalEmergency ? " | MEDICAL EMERGENCY" : "")}{(req.HasVulnerablePersons ? " | VULNERABLE PERSONS" : "")}";
+        var volunteerTask = new VolunteerTask
+        {
+            RequestId = req.Id,
+            CrisisId = req.CrisisId,
+            Title = rawTaskTitle.Length > 140 ? rawTaskTitle[..140] : rawTaskTitle,
+            Description = rawTaskDesc.Length > 2000 ? rawTaskDesc[..2000] : rawTaskDesc,
+            RequiredSkills = MapCategoryToSkills(cat),
+            Lat = req.Lat,
+            Lng = req.Lng,
+            VolunteerId = null,
+            Status = "open",
+            CreatedById = actor.Id,
+            CreatedAt = DateTime.UtcNow
+        };
+        Db.VolunteerTasks.Add(volunteerTask);
+
         await Outbox.EnqueueAsync(Db, "request.analyse", new { requestId = req.Id }, $"request.analyse:{req.Id}", ct);
-        await _uow.SaveChangesAsync(ct); await tx.CommitAsync(ct);
+        await _uow.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+
         await _audit.LogAsync(actor, "request.submit", "assistance_request", req.Id, new { req.ReferenceCode, req.Category }, ct);
+
+        // Broadcast real-time alert notification to EVERY registered volunteer in the system
+        try
+        {
+            var profileUserIds = await Db.VolunteerProfiles.AsNoTracking().Select(v => v.UserId).ToListAsync(ct);
+            var roleUserIds = await Db.Users.AsNoTracking()
+                .Where(u => u.Role == Roles.Volunteer || u.Role == Roles.VolunteerRole || u.UserRoles.Any(ur => ur.Role == Roles.Volunteer || ur.Role == Roles.VolunteerRole))
+                .Select(u => u.Id)
+                .ToListAsync(ct);
+
+            var allVolunteerUserIds = profileUserIds.Concat(roleUserIds).Distinct().ToList();
+            foreach (var vUserId in allVolunteerUserIds)
+            {
+                await _notify.NotifyAsync(
+                    vUserId,
+                    $"volunteer:alert:{req.Id}:{vUserId}",
+                    $"New Citizen Emergency ({cat.ToUpperInvariant()}): {req.Title}",
+                    $"Ref #{req.ReferenceCode} at {req.LocationText} ({req.PeopleAffected} affected, urgency {req.SelfReportedUrgency}/5). Open Volunteer Dashboard to respond immediately.",
+                    new[] { "in_app" },
+                    ct);
+            }
+        }
+        catch { /* Non-fatal if notification broadcast encounters transient issue */ }
+
         return req;
     }
 
