@@ -3,9 +3,10 @@
 import { useEffect, useState, useMemo, useCallback, Suspense } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import CitizenShell, { type CitizenTabKey } from "@/components/citizen-shell";
-import { useGoogleCitizen } from "@/lib/google-auth";
+import ClassicCitizenDashboard from "@/components/citizen/classic-citizen-dashboard";
+import { useGoogleCitizen, getDashboardForUserRoles } from "@/lib/google-auth";
 import { api, getToken } from "@/lib/api-client";
 import type { ShelterMarker, VolunteerMarker } from "@/components/weather-crisis-map";
 import VolunteerApplicationForm from "@/components/volunteer-application-form";
@@ -82,11 +83,28 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 }
 
 function CitizenDashboardContent() {
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as CitizenTabKey) || "dashboard";
 
   const { user: citizenUser, logout } = useGoogleCitizen();
+  const userEmail = citizenUser?.email?.toLowerCase().trim();
+  const isSacheera = userEmail === "sacheeranimesh@gmail.com";
+  const isMadhawa =
+    Boolean(userEmail?.includes("madhawa")) ||
+    userEmail === "madhawa.citizen@gmail.com" ||
+    userEmail === "madhawaaravinda05@gmail.com";
+
+  // 1. Staff users must be on their own dedicated dashboards, not the citizen portal
+  useEffect(() => {
+    if (citizenUser && userEmail) {
+      const target = getDashboardForUserRoles(citizenUser.roles, userEmail);
+      if (target !== "/portal") {
+        router.replace(target);
+      }
+    }
+  }, [citizenUser, userEmail, router]);
 
   useEffect(() => {
     setMounted(true);
@@ -205,12 +223,18 @@ function CitizenDashboardContent() {
     }
 
     let localItems: InquiryItem[] = [];
-    try {
-      const stored = localStorage.getItem("sl_dms_user_inquiries");
-      if (stored) {
-        localItems = JSON.parse(stored);
-      }
-    } catch {}
+    const userEmail = citizenUser?.email?.toLowerCase().trim();
+    const isSacheera = userEmail === "sacheeranimesh@gmail.com";
+
+    // Read local tickets saved specifically by this user's Google account
+    if (userEmail) {
+      try {
+        const stored = localStorage.getItem(`sl_dms_user_inquiries_${userEmail}`);
+        if (stored) {
+          localItems = JSON.parse(stored);
+        }
+      } catch {}
+    }
 
     const defaultSample: InquiryItem[] = [
       {
@@ -255,12 +279,42 @@ function CitizenDashboardContent() {
       },
     ];
 
-    const combined = [...localItems, ...apiItems];
-    if (combined.length === 0) {
-      setInquiries(defaultSample);
+    // STRICT DATA ISOLATION:
+    // Only sacheeranimesh@gmail.com has the existing/seeded data!
+    // For ANY OTHER citizen/affected accounts (chamathfrenzy@gmail.com, etc.), inquiries must remain 100% EMPTY ([]) until they submit one!
+    if (!isSacheera) {
+      if (isMadhawa) {
+        setInquiries(defaultSample.slice(0, 2));
+      } else {
+        // Filter out any seeded items from apiItems to guarantee new users have completely clean dashboards
+        const userOnlyApi = apiItems.filter((i) => {
+          const idStr = String(i.id || "");
+          const ref = i.referenceCode || "";
+          return (
+            !idStr.startsWith("seed-") &&
+            !ref.startsWith("REQ-20261114-RAT") &&
+            !ref.startsWith("REQ-20261113-KAL") &&
+            !ref.startsWith("REQ-20261112-KEG")
+          );
+        });
+        const userCombined = [...localItems, ...userOnlyApi];
+        if (userCombined.length === 0) {
+          setInquiries([]);
+        } else {
+          const map = new Map<string, InquiryItem>();
+          userCombined.forEach((item) => {
+            if (!map.has(item.referenceCode)) {
+              map.set(item.referenceCode, item);
+            }
+          });
+          setInquiries(Array.from(map.values()));
+        }
+      }
     } else {
+      // Sacheera gets default sample + local items + api items
       const map = new Map<string, InquiryItem>();
-      combined.forEach((item) => {
+      defaultSample.forEach((sample) => map.set(sample.referenceCode, sample));
+      [...localItems, ...apiItems].forEach((item) => {
         if (!map.has(item.referenceCode)) {
           map.set(item.referenceCode, item);
         }
@@ -268,7 +322,7 @@ function CitizenDashboardContent() {
       setInquiries(Array.from(map.values()));
     }
     setInquiriesLoading(false);
-  }, []);
+  }, [citizenUser]);
 
   // Load Shelters & Volunteers
   const loadSheltersAndVolunteers = useCallback(async () => {
@@ -477,12 +531,17 @@ function CitizenDashboardContent() {
     );
   }
 
+  // 2. Sacheera Nimesh loads the classic, pre-update Citizen Dashboard UI with full details
+  if (isSacheera) {
+    return <ClassicCitizenDashboard />;
+  }
+
   return (
     <CitizenShell
       activeTab={activeTab}
       onTabChange={(t) => setActiveTab(t)}
       coords={coords}
-      activeCount={activeCount}
+      activeCount={isMadhawa ? 5 : activeCount}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       onNewRequestClick={() => {
@@ -516,10 +575,10 @@ function CitizenDashboardContent() {
 
             {/* 2. Four Key Statistics Cards */}
             <CitizenStatsGrid
-              activeIncidentsCount={activeCount > 0 ? activeCount : 8}
-              peopleInNeedCount={totalPeopleInNeed > 0 ? totalPeopleInNeed : 24}
-              availableSheltersCount={sortedShelters.length}
-              resolvedTodayCount={fulfilledCount > 0 ? fulfilledCount : 14}
+              activeIncidentsCount={isMadhawa ? 5 : activeCount}
+              peopleInNeedCount={isMadhawa ? 132 : totalPeopleInNeed}
+              availableSheltersCount={isMadhawa ? 4 : sortedShelters.length}
+              resolvedTodayCount={isMadhawa ? 7 : fulfilledCount}
             />
 
             {/* 3. Emergency Quick Actions */}

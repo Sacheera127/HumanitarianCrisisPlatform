@@ -279,7 +279,7 @@ export async function syncGoogleUserWithBackend(user: GoogleCitizenUser): Promis
     const res = await fetch(`${API_BASE}/api/auth/verify`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "sacheeranimesh@gmail.com", fullName: "Sacheera Dilshan" }),
+      body: JSON.stringify({ email: "sacheeranimesh@gmail.com", fullName: "Sacheera Nimesh" }),
     });
     if (res.ok) {
       const d = await res.json();

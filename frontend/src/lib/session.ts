@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { API_BASE, TOKEN_KEY } from "./config";
-import type { SessionUser } from "./auth";
+import { normalizeRole, type SessionUser } from "./auth";
 
 /** Server-side session check: forwards the bearer token to the API's /api/auth/me. */
 export async function resolveSession(): Promise<SessionUser | null> {
@@ -9,7 +9,11 @@ export async function resolveSession(): Promise<SessionUser | null> {
   try {
     const res = await fetch(`${API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     if (!res.ok) return null;
-    return (await res.json()).data as SessionUser;
+    const data = (await res.json()).data as SessionUser;
+    if (data && data.role) {
+      data.role = normalizeRole(data.role);
+    }
+    return data;
   } catch {
     return null;
   }

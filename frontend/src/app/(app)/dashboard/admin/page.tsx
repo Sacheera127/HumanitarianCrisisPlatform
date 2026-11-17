@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api, fmtAgo, fmtDate, useApi } from "@/lib/api-client";
+import { normalizeRole } from "@/lib/auth";
 import { Alert, Badge, Button, Card, Empty, Field, Stat, Table, inputCls, statusTone, PageHeader } from "@/components/ui";
 
 interface U { id: number; email: string; fullName: string; role: string; isActive: boolean; organisationName: string | null; organisationId: number | null; createdAt: string }
@@ -19,7 +20,7 @@ export default function AdminPage() {
   const { data: integ } = useApi<Integ>("/api/integrations");
   const { data: crises, reload: reloadC } = useApi<Crisis[]>("/api/crises");
   const { data: me } = useApi<{ role: string }>("/api/auth/me");
-  const isAdmin = me?.role === "admin";
+  const isAdmin = normalizeRole(me?.role) === "admin";
   const [msg, setMsg] = useState<string | null>(null);
   const [tab, setTab] = useState<"users" | "crises" | "audit" | "system">("users");
   const [nf, setNf] = useState({ email: "", fullName: "", password: "", role: "coordinator", organisationId: "" });
