@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import GoogleAuthButton from "@/components/google-auth-button";
-import { api, getToken } from "@/lib/api-client";
+import { api } from "@/lib/api-client";
 import {
   IconWaves,
   IconMountain,
@@ -164,57 +164,69 @@ export default function AssistanceInquiryForm({
     setFormError(null);
 
     const cleanDistrict = formDistrict.split(" ")[0].replace(/[^a-zA-Z]/g, "");
-    const refCode = `REQ-${cleanDistrict.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const fallbackRefCode = `REQ-${cleanDistrict.slice(0, 3).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const fullLoc = formLocationText.trim()
       ? `${formLocationText.trim()}, ${formDistrict}`
       : `${formDistrict}, Sri Lanka`;
 
     const requesterName = citizenUser.fullName;
+    const descText = formDescription.trim()
+      ? `${formDescription.trim()} (Contact: ${formPhone.trim()})`
+      : `Urgent ${formCategory} assistance requested by ${requesterName}. Contact: ${formPhone.trim()}.`;
+
+    let savedId: number | string = `local-${Date.now()}`;
+    let savedRef = fallbackRefCode;
+    let savedPriority = Number(formUrgency) * 18 + (formMedical ? 10 : 0);
+    let savedToDb = false;
+
+    try {
+      const dbRes = await api<{ id?: number; Id?: number; referenceCode?: string; ReferenceCode?: string; priorityScore?: number | null; PriorityScore?: number | null }>("/api/requests", {
+        method: "POST",
+        json: {
+          category: formCategory,
+          title: formTitle.trim(),
+          description: descText,
+          peopleAffected: Number(formPeople) || 1,
+          selfReportedUrgency: Number(formUrgency) || 3,
+          locationText: fullLoc,
+          lat: coords.lat,
+          lng: coords.lng,
+          hasVulnerablePersons: formVulnerable,
+          medicalEmergency: formMedical,
+          requesterName,
+          requesterEmail: citizenUser.email,
+          phone: formPhone.trim(),
+        },
+      });
+      if (dbRes) {
+        savedId = dbRes.id ?? dbRes.Id ?? savedId;
+        savedRef = dbRes.referenceCode ?? dbRes.ReferenceCode ?? savedRef;
+        savedPriority = dbRes.priorityScore ?? dbRes.PriorityScore ?? savedPriority;
+        savedToDb = true;
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to submit inquiry to server.";
+      setFormError(`Could not dispatch inquiry to database: ${msg}`);
+      setFormBusy(false);
+      return;
+    }
 
     const newTicket: InquiryItem = {
-      id: `local-${Date.now()}`,
-      referenceCode: refCode,
+      id: savedId,
+      referenceCode: savedRef,
       title: formTitle.trim(),
       category: formCategory,
       status: "submitted",
-      priorityScore: Number(formUrgency) * 18 + (formMedical ? 10 : 0),
+      priorityScore: savedPriority,
       createdAt: new Date().toISOString(),
       locationText: fullLoc,
       peopleAffected: Number(formPeople) || 1,
       selfReportedUrgency: Number(formUrgency),
-      description:
-        formDescription.trim() ||
-        `Urgent assistance inquiry submitted by ${requesterName} (${citizenUser.email}). Phone: ${formPhone}.`,
-      isLocal: true,
+      description: descText,
+      isLocal: !savedToDb,
     };
 
-    // Try backend submission if authorized
-    const token = getToken();
-    const hasValidJwt = Boolean(token && token.split(".").length === 3);
-
-    if (hasValidJwt) {
-      try {
-        await api<{ id: number }>("/api/requests", {
-          method: "POST",
-          json: {
-            category: formCategory,
-            title: formTitle.trim(),
-            description: `${requesterName}: ${formDescription.trim() || formTitle.trim()}. Phone: ${formPhone}`,
-            peopleAffected: Number(formPeople),
-            selfReportedUrgency: Number(formUrgency),
-            locationText: fullLoc,
-            lat: coords.lat,
-            lng: coords.lng,
-            hasVulnerablePersons: formVulnerable,
-            medicalEmergency: formMedical,
-          },
-        });
-      } catch {
-        // Safe fallback to local tracking
-      }
-    }
-
-    // Save to localStorage for citizen dashboard tracking (isolated to current user)
+    // Save to localStorage for instant citizen dashboard tracking (isolated to current user)
     try {
       const uEmail = citizenUser?.email?.toLowerCase().trim();
       const storageKey = uEmail ? `sl_dms_user_inquiries_${uEmail}` : "sl_dms_user_inquiries";
@@ -246,10 +258,10 @@ export default function AssistanceInquiryForm({
           <IconCheckCircle2 className="h-10 w-10 text-emerald-600" />
         </div>
         <span className="mt-4 inline-block rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
-          Inquiry Queued for Emergency Dispatch
+          Broadcast to All Registered Emergency Volunteers
         </span>
         <h3 className="mt-2 text-2xl font-extrabold text-[#172033]">
-          Assistance Inquiry Logged
+          Assistance Inquiry Dispatched
         </h3>
         <p className="mt-1 font-mono font-bold text-[#F97316] text-sm sm:text-base">
           Reference Code: #{submittedTicket.referenceCode}
@@ -266,8 +278,8 @@ export default function AssistanceInquiryForm({
             <strong className="text-slate-600">People Affected:</strong> {submittedTicket.peopleAffected} ·{" "}
             <strong className="text-slate-600">Urgency:</strong> Level {submittedTicket.selfReportedUrgency}/5
           </p>
-          <p className="text-[11px] text-[#64748B] pt-2 border-t border-slate-200">
-            Routed directly to District Disaster Management Centre, 119 Police, and 1990 triage teams.
+          <p className="text-[11px] text-emerald-700 font-medium pt-2 border-t border-slate-200">
+            Saved to the national database and routed immediately to every registered volunteer&apos;s First-Responder Dashboard.
           </p>
         </div>
 
@@ -277,6 +289,13 @@ export default function AssistanceInquiryForm({
             className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#ea580c] inline-flex items-center justify-center gap-1.5 bg-[#F97316]"
           >
             <span>Track in Requests Dashboard</span>
+            <IconArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/volunteer"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-5 py-2.5 text-xs font-bold text-emerald-800 transition inline-flex items-center justify-center gap-1.5"
+          >
+            <span>Volunteer First-Responder Feed</span>
             <IconArrowRight className="h-3.5 w-3.5" />
           </Link>
           <button
