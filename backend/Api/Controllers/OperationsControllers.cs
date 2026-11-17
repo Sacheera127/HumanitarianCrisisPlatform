@@ -137,43 +137,54 @@ public class VolunteersController : ApiControllerBase
     [HttpPost("applications"), AllowAnonymous]
     public async Task<IActionResult> SubmitApplication([FromBody] CreateVolunteerApplicationDto dto, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(dto.FullName) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.NicNumber))
+        try
         {
-            return BadRequest(new { error = "Full name, email, and NIC number are required." });
+            if (string.IsNullOrWhiteSpace(dto.FullName) || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.NicNumber))
+            {
+                return BadRequest(new { error = "Full name, email, and NIC number are required." });
+            }
+
+            var refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
+            while (await _db.VolunteerApplications.AnyAsync(a => a.ReferenceCode == refCode, ct))
+            {
+                refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
+            }
+
+            var emailClean = dto.Email.Trim().ToLower();
+            var matchedUser = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
+
+            var app = new VolunteerApplication
+            {
+                ReferenceCode = refCode,
+                UserId = matchedUser?.Id,
+                FullName = dto.FullName.Trim(),
+                Email = emailClean,
+                Phone = (dto.Phone ?? "").Trim(),
+                NicNumber = dto.NicNumber.Trim().ToUpper(),
+                NicImageUrl = dto.NicImageUrl,
+                Location = (dto.Location ?? "").Trim(),
+                District = (dto.District ?? "").Trim(),
+                City = (dto.City ?? "").Trim(),
+                PostalCode = (dto.PostalCode ?? "").Trim(),
+                Reason = (dto.Reason ?? "").Trim(),
+                Skills = (dto.Skills ?? "").Trim(),
+                Availability = string.IsNullOrWhiteSpace(dto.Availability) ? "available" : dto.Availability.Trim(),
+                Status = "pending",
+                AppliedAt = DateTime.UtcNow
+            };
+
+            _db.VolunteerApplications.Add(app);
+            await _db.SaveChangesAsync(ct);
+
+            // Detach User navigation reference so it is never serialized
+            app.User = null;
+
+            return Created(app);
         }
-
-        var refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
-        while (await _db.VolunteerApplications.AnyAsync(a => a.ReferenceCode == refCode, ct))
+        catch (Exception ex)
         {
-            refCode = $"VOL-2026-{Random.Shared.Next(1000, 9999)}";
+            return StatusCode(500, new { error = $"Application submission failed: {ex.Message}", details = ex.ToString() });
         }
-
-        var emailClean = dto.Email.Trim().ToLower();
-        var matchedUser = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == emailClean, ct);
-
-        var app = new VolunteerApplication
-        {
-            ReferenceCode = refCode,
-            UserId = matchedUser?.Id,
-            FullName = dto.FullName.Trim(),
-            Email = emailClean,
-            Phone = (dto.Phone ?? "").Trim(),
-            NicNumber = dto.NicNumber.Trim().ToUpper(),
-            NicImageUrl = dto.NicImageUrl,
-            Location = (dto.Location ?? "").Trim(),
-            District = (dto.District ?? "").Trim(),
-            City = (dto.City ?? "").Trim(),
-            PostalCode = (dto.PostalCode ?? "").Trim(),
-            Reason = (dto.Reason ?? "").Trim(),
-            Skills = (dto.Skills ?? "").Trim(),
-            Availability = string.IsNullOrWhiteSpace(dto.Availability) ? "available" : dto.Availability.Trim(),
-            Status = "pending",
-            AppliedAt = DateTime.UtcNow
-        };
-
-        _db.VolunteerApplications.Add(app);
-        await _db.SaveChangesAsync(ct);
-        return Created(app);
     }
 
     [HttpGet("applications"), Authorize(Policy = Policies.Staff)]
@@ -297,6 +308,7 @@ public class VolunteersController : ApiControllerBase
         }
 
         await _db.SaveChangesAsync(ct);
+        app.User = null;
         return Ok(new { application = app, userPromoted = true, newRole = Roles.VolunteerRole, userId = user.Id, roles = user.GetRolesList() });
     }
 

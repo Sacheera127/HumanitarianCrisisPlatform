@@ -77,33 +77,59 @@ const STORAGE_KEY = "sl_dms_volunteer_applications_cache";
 
 /** Helper: Normalize database record to frontend VolunteerApplication */
 export function mapDbRecordToApplication(raw: any): VolunteerApplication {
-  const skillsArray = Array.isArray(raw.skills)
-    ? raw.skills
-    : typeof raw.skills === "string" && raw.skills.trim()
-    ? raw.skills.split(",").map((s: string) => s.trim()).filter(Boolean)
+  if (!raw) {
+    return {
+      id: `VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+      fullName: "",
+      email: "",
+      phone: "",
+      nicNumber: "",
+      nicImageUrl: "",
+      location: "",
+      district: "",
+      city: "",
+      postalCode: "",
+      reason: "",
+      skills: [],
+      availability: "available",
+      status: "pending",
+      appliedAt: new Date().toISOString(),
+      isSample: false,
+    };
+  }
+
+  const rawSkills = raw.skills ?? raw.Skills;
+  const skillsArray = Array.isArray(rawSkills)
+    ? rawSkills
+    : typeof rawSkills === "string" && rawSkills.trim()
+    ? rawSkills.split(",").map((s: string) => s.trim()).filter(Boolean)
     : [];
 
+  const rawId = raw.id ?? raw.Id;
+  const rawRef = raw.referenceCode ?? raw.ReferenceCode;
+  const rawStatus = raw.status ?? raw.Status;
+
   return {
-    id: raw.referenceCode || (raw.id ? `VOL-2026-${raw.id}` : `VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`),
-    dbId: typeof raw.id === "number" ? raw.id : undefined,
-    userId: raw.userId ?? undefined,
-    fullName: raw.fullName || "",
-    email: raw.email || "",
-    phone: raw.phone || "",
-    nicNumber: raw.nicNumber || "",
-    nicImageUrl: raw.nicImageUrl || "",
-    location: raw.location || "",
-    district: raw.district || "",
-    city: raw.city || "",
-    postalCode: raw.postalCode || "",
-    reason: raw.reason || "",
+    id: rawRef || (typeof rawId === "number" ? `VOL-2026-${rawId}` : `VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`),
+    dbId: typeof rawId === "number" ? rawId : undefined,
+    userId: (raw.userId ?? raw.UserId) ?? undefined,
+    fullName: raw.fullName ?? raw.FullName ?? "",
+    email: raw.email ?? raw.Email ?? "",
+    phone: raw.phone ?? raw.Phone ?? "",
+    nicNumber: raw.nicNumber ?? raw.NicNumber ?? "",
+    nicImageUrl: raw.nicImageUrl ?? raw.NicImageUrl ?? "",
+    location: raw.location ?? raw.Location ?? "",
+    district: raw.district ?? raw.District ?? "",
+    city: raw.city ?? raw.City ?? "",
+    postalCode: raw.postalCode ?? raw.PostalCode ?? "",
+    reason: raw.reason ?? raw.Reason ?? "",
     skills: skillsArray,
-    availability: raw.availability || "available",
-    status: (raw.status?.toLowerCase() as "pending" | "approved" | "rejected") || "pending",
-    appliedAt: raw.appliedAt || new Date().toISOString(),
-    reviewedAt: raw.reviewedAt || undefined,
-    reviewedBy: raw.reviewedBy || undefined,
-    reviewNotes: raw.reviewNotes || undefined,
+    availability: raw.availability ?? raw.Availability ?? "available",
+    status: (String(rawStatus ?? "pending").toLowerCase() as "pending" | "approved" | "rejected") || "pending",
+    appliedAt: raw.appliedAt ?? raw.AppliedAt ?? new Date().toISOString(),
+    reviewedAt: raw.reviewedAt ?? raw.ReviewedAt ?? undefined,
+    reviewedBy: raw.reviewedBy ?? raw.ReviewedBy ?? undefined,
+    reviewNotes: raw.reviewNotes ?? raw.ReviewNotes ?? undefined,
     isSample: false,
   };
 }

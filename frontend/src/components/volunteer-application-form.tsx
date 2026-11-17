@@ -72,8 +72,47 @@ export default function VolunteerApplicationForm({
     return oldRegex.test(cleaned) || newRegex.test(cleaned);
   };
 
-  // Image file handler - converts image to Base64 data URL
-  const handleImageFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  // Compress image before saving to Base64 to prevent payload overflow and ensure fast upload
+  const compressImage = (file: File): Promise<string> => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        const img = new window.Image();
+        img.onload = () => {
+          const maxDim = 1200;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          } else {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      };
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // Image file handler - converts and compresses image to lightweight Base64 data URL
+  const handleImageFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -82,20 +121,24 @@ export default function VolunteerApplicationForm({
       return;
     }
 
-    if (file.size > 8 * 1024 * 1024) {
-      setErrorMsg("Image size exceeds 8MB. Please upload a smaller photo.");
+    if (file.size > 15 * 1024 * 1024) {
+      setErrorMsg("Image size exceeds 15MB. Please upload a smaller photo.");
       return;
     }
 
     setErrorMsg(null);
     setNicImageFileName(file.name);
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      setNicImageUrl(result);
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressedDataUrl = await compressImage(file);
+      setNicImageUrl(compressedDataUrl);
+    } catch {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setNicImageUrl(event.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   // Toggle skills checkbox
