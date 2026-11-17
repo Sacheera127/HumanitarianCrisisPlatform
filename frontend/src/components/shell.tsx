@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { normalizeRole, type SessionUser } from "@/lib/auth";
@@ -133,10 +134,17 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
-          🆘
-          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-        </span>
+        <div className="relative h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs bg-white flex items-center justify-center">
+          <Image
+            src="/images/sl-dms-logo.jpg"
+            alt="SL-DMS Sri Lanka Logo"
+            width={64}
+            height={64}
+            className="h-full w-full object-contain scale-[1.55] transition-transform"
+            priority
+          />
+          <span className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+        </div>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
           <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
