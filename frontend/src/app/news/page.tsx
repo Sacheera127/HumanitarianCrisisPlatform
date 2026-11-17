@@ -294,35 +294,7 @@ const ALL_NEWS_DATABASE: DisasterArticle[] = [
       "Sensor automation bridges the gap between raw hydrological science and immediate community-level evacuation action.",
     readTime: "3 min read",
   },
-  {
-    id: "suwaseriya-dispatch",
-    year: "2024 - 2026",
-    date: "Ongoing Lifeline Service",
-    isRecent: true,
-    category: "Emergency",
-    badgeText: "LIFELINE SERVICE",
-    badgeStyle: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    severity: "National Milestone",
-    title: "1990 Suwa Seriya: 1.85 Million Free Pre-Hospital Emergency Rescues",
-    leadExcerpt:
-      "Operating 297 advanced ICU ambulances with an average arrival latency of 11.4 minutes across all 25 districts. Completely free pre-hospital care, automated GPS dispatch, and emergency hospital handoff.",
-    location: "All 25 Districts Islandwide",
-    district: "All Island",
-    province: "Islandwide",
-    fullStory:
-      "Operating a fleet of 297+ high-dependency ambulances equipped with automated defibrillators, oxygen telemetry, and certified Emergency Medical Technicians (EMTs), 1990 responds to medical crises within an islandwide average of 11.4 minutes. During monsoonal floods and landslides, 1990 ambulances station near high-water marks and coordinate directly with Navy boats to transport critical patients, dialysis victims, and pregnant mothers to safety.",
-    image: "/images/sl-1990-suwaseriya.jpg",
-    impactStats: [
-      { label: "Emergency Missions", value: "1,850,000+" },
-      { label: "Arrival Time Average", value: "11.4 Minutes" },
-      { label: "Active Ambulances", value: "297 Units" },
-      { label: "Cost to Citizens", value: "100% Free" },
-    ],
-    agencies: ["1990 Suwa Seriya Ambulance", "Ministry of Health", "Sri Lanka Police 119", "District General Hospitals"],
-    keyLesson:
-      "Standardized national emergency medical dispatch, proving that technology, rapid triage, and public sector dedication save thousands of lives daily.",
-    readTime: "4 min read",
-  },
+
   {
     id: "tsunami-2004",
     year: "2004",

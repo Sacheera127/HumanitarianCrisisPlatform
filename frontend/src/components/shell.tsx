@@ -10,46 +10,68 @@ type NavItem = { href: string; label: string; icon: string; roles: string[] };
 const STAFF = ["coordinator", "case_manager", "admin", "logistics_manager", "shelter_admin", "volunteer_coordinator", "partner_officer"];
 const GROUPS: { title: string; items: NavItem[] }[] = [
   {
-    title: "Citizen",
-    items: [
-      { href: "/portal", label: "My Requests", icon: "📋", roles: ["citizen"] },
-      { href: "/portal/new", label: "Request Assistance", icon: "🆘", roles: ["citizen"] },
-      { href: "/portal/info", label: "Alerts & Shelters", icon: "📢", roles: ["citizen", "volunteer", "donor"] },
-      { href: "/volunteer", label: "Volunteer Hub", icon: "🤝", roles: ["volunteer"] },
-      { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor"] },
-    ],
-  },
-  {
-    title: "Operations",
+    title: "Operations Desk",
     items: [
       { href: "/dashboard", label: "Command Centre", icon: "🎯", roles: STAFF },
       { href: "/dashboard/ai", label: "AI Governance", icon: "🧠", roles: ["coordinator", "case_manager", "admin"] },
-      { href: "/dashboard/map", label: "Operational Map", icon: "🗺️", roles: STAFF },
-      { href: "/dashboard/analytics", label: "Analytics", icon: "📈", roles: STAFF },
+      { href: "/dashboard/map", label: "Weather & Radar Map", icon: "🗺️", roles: STAFF },
+      { href: "/dashboard/analytics", label: "Analytics & Trends", icon: "📈", roles: STAFF },
     ],
   },
   {
-    title: "Field management",
+    title: "Field & Resource Logistics",
     items: [
-      { href: "/dashboard/resources", label: "Resources & Logistics", icon: "📦", roles: ["logistics_manager", "coordinator", "admin", "partner_officer", "case_manager"] },
-      { href: "/dashboard/shelters", label: "Shelters", icon: "🏠", roles: ["shelter_admin", "coordinator", "admin", "case_manager"] },
-      { href: "/dashboard/volunteers", label: "Volunteers", icon: "🧑‍🚒", roles: ["volunteer_coordinator", "coordinator", "admin", "case_manager"] },
-      { href: "/dashboard/donations", label: "Donations", icon: "💳", roles: ["coordinator", "admin", "logistics_manager", "partner_officer"] },
+      { href: "/dashboard/resources", label: "Resources & Warehouses", icon: "📦", roles: ["logistics_manager", "coordinator", "admin", "partner_officer", "case_manager"] },
+      { href: "/dashboard/shelters", label: "Approved Shelters", icon: "🏠", roles: ["shelter_admin", "coordinator", "admin", "case_manager"] },
+      { href: "/dashboard/volunteers", label: "Volunteer Responders", icon: "🧑‍🚒", roles: ["volunteer_coordinator", "coordinator", "admin", "case_manager"] },
+      { href: "/dashboard/donations", label: "Donation Tracking", icon: "💳", roles: ["coordinator", "admin", "logistics_manager", "partner_officer"] },
     ],
   },
   {
-    title: "System",
-    items: [{ href: "/dashboard/admin", label: "Administration", icon: "⚙️", roles: ["admin", "coordinator"] }],
+    title: "Portals & Public",
+    items: [
+      { href: "/portal", label: "Citizen Inquiry Desk", icon: "📋", roles: ["citizen", "coordinator", "admin"] },
+      { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer", "coordinator", "admin"] },
+      { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor", "coordinator", "admin"] },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [{ href: "/dashboard/admin", label: "System Administration", icon: "⚙️", roles: ["admin", "coordinator"] }],
   },
 ];
 
 export const ROLE_LABEL: Record<string, string> = {
-  citizen: "Affected Person", coordinator: "Emergency Coordinator", case_manager: "Case Manager", logistics_manager: "Logistics Manager", shelter_admin: "Shelter Administrator", volunteer_coordinator: "Volunteer Coordinator", volunteer: "Volunteer", donor: "Donor", partner_officer: "Partner Organisation Officer", admin: "System Administrator",
+  citizen: "Citizen Responder",
+  coordinator: "Emergency Coordinator",
+  case_manager: "Case Manager",
+  logistics_manager: "Logistics Manager",
+  shelter_admin: "Shelter Administrator",
+  volunteer_coordinator: "Volunteer Coordinator",
+  volunteer: "Registered Volunteer",
+  donor: "Verified Donor",
+  partner_officer: "Partner Organisation Officer",
+  admin: "System Administrator",
 };
 
-interface Notification { id: number; title: string; body: string; channel: string; read: boolean; createdAt: string; status: string; language: string }
+interface Notification {
+  id: number;
+  title: string;
+  body: string;
+  channel: string;
+  read: boolean;
+  createdAt: string;
+  status: string;
+  language: string;
+}
 
-const initials = (n: string) => n.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+const initials = (n: string) =>
+  n
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
 export default function AppShell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const path = usePathname();
@@ -58,63 +80,127 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notification[]>([]);
   const userRole = normalizeRole(user.role);
-  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((n) => n.roles.includes(userRole)) })).filter((g) => g.items.length);
+
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((n) => n.roles.includes(userRole)),
+  })).filter((g) => g.items.length);
 
   useEffect(() => {
     let alive = true;
-    const load = () => api<Notification[]>("/api/notifications").then((n) => alive && setNotifs(n)).catch(() => {});
+    const load = () =>
+      api<Notification[]>("/api/notifications")
+        .then((n) => alive && setNotifs(n))
+        .catch(() => {});
     load();
     const t = setInterval(load, 15000);
-    return () => { alive = false; clearInterval(t); };
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
   }, [path]);
-  useEffect(() => { setOpen(false); setNotifOpen(false); }, [path]);
+
+  useEffect(() => {
+    setOpen(false);
+    setNotifOpen(false);
+  }, [path]);
 
   const unread = notifs.filter((n) => !n.read && n.channel === "in_app").length;
+
   async function logout() {
     await signOut();
     router.push("/login");
     router.refresh();
   }
+
   async function toggleNotifs() {
     setNotifOpen((o) => !o);
-    if (unread) { await api("/api/notifications/read", { method: "POST" }); setNotifs((n) => n.map((x) => ({ ...x, read: true }))); }
+    if (unread) {
+      await api("/api/notifications/read", { method: "POST" });
+      setNotifs((n) => n.map((x) => ({ ...x, read: true })));
+    }
   }
-  const current = groups.flatMap((g) => g.items).find((n) => (n.href === "/dashboard" || n.href === "/portal" ? path === n.href : path.startsWith(n.href)));
 
+  const current = groups
+    .flatMap((g) => g.items)
+    .find((n) => (n.href === "/dashboard" || n.href === "/portal" ? path === n.href : path.startsWith(n.href)));
+
+  // Clean, white aesthetic matching the Citizen Dashboard design
   const Sidebar = (
-    <div className="flex h-full flex-col bg-[radial-gradient(800px_300px_at_0%_0%,rgba(225,29,72,0.25),transparent_60%),linear-gradient(180deg,#0b1220_0%,#0f172a_100%)] text-slate-200">
-      <div className="flex items-center gap-3 px-5 pb-4 pt-5">
-        <span className="relative grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-rose-500 to-rose-700 text-xl font-bold text-white shadow-lg shadow-rose-900/40">+<span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f172a]" /></span>
-        <div>
-          <p className="text-sm font-semibold leading-tight text-white">Crisis Coordination</p>
-          <p className="text-[11px] text-slate-400">Humanitarian Aid Platform</p>
+    <div
+      className="flex h-full flex-col bg-white border-r border-slate-200/90 text-slate-800 shadow-[1px_0_15px_rgba(0,0,0,0.03)]"
+      suppressHydrationWarning
+    >
+      {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
+        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
+          🆘
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+        </span>
+        <div className="min-w-0" suppressHydrationWarning>
+          <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
+          <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
         </div>
       </div>
-      <div className="px-3 pb-2">
+
+      {/* ── PRIMARY "BACK TO HOME WEBSITE" BUTTON ── */}
+      <div className="p-3.5 pb-1 space-y-1.5">
         <Link
           href="/"
-          className="flex items-center justify-between rounded-xl bg-white/5 hover:bg-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition ring-1 ring-white/10 group"
+          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-orange-50/60 hover:border-orange-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#ff8c42] transition shadow-2xs group"
         >
           <span className="flex items-center gap-2">
-            <span className="text-[#ff8c42] transition-transform group-hover:-translate-x-1">←</span>
+            <span className="text-[#ff8c42] font-black transition-transform group-hover:-translate-x-1">←</span>
             <span>Back to Home Website</span>
           </span>
-          <span className="text-[10px] text-slate-400 font-medium">Public</span>
+          <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
+        </Link>
+        <Link
+          href="/portal"
+          className="w-full flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group cursor-pointer text-left"
+        >
+          <span className="flex items-center gap-2">
+            <span>📋</span>
+            <span>Citizen Emergency Desk</span>
+          </span>
+          <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">
+            →
+          </span>
         </Link>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Main navigation">
+
+      {/* ── Dashboard Navigation Links ── */}
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2" aria-label="Main navigation">
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">{g.title}</p>
-            <ul className="space-y-0.5">
+            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+              {g.title}
+            </p>
+            <ul className="space-y-1">
               {g.items.map((n) => {
                 const active = n.href === "/dashboard" || n.href === "/portal" ? path === n.href : path.startsWith(n.href);
                 return (
                   <li key={n.href}>
-                    <Link href={n.href} className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition ${active ? "bg-white/10 font-semibold text-white shadow-inner" : "text-slate-300 hover:bg-white/5 hover:text-white"}`}>
-                      {active && <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-rose-400 to-rose-600" />}
-                      <span className={`grid h-7 w-7 place-items-center rounded-lg text-sm ${active ? "bg-white/10" : "bg-white/5 group-hover:bg-white/10"}`}>{n.icon}</span>
-                      {n.label}
+                    <Link
+                      href={n.href}
+                      className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${
+                        active
+                          ? "bg-orange-50 text-[#ff8c42] font-bold border-l-4 border-[#ff8c42] shadow-2xs"
+                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
+                            active
+                              ? "bg-orange-100/90 text-orange-600"
+                              : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
+                          }`}
+                        >
+                          {n.icon}
+                        </span>
+                        <span className="truncate">{n.label}</span>
+                      </div>
                     </Link>
                   </li>
                 );
@@ -122,68 +208,196 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
             </ul>
           </div>
         ))}
-        <a href="/api/docs" target="_blank" className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] text-slate-400 hover:bg-white/5 hover:text-white"><span className="grid h-7 w-7 place-items-center rounded-lg bg-white/5 text-sm">📘</span>API Docs (OpenAPI) ↗</a>
-      </nav>
-      <div className="m-3 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10">
-        <div className="flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-600 to-slate-800 text-xs font-bold text-white ring-2 ring-white/10">{initials(user.fullName)}</span>
-          <div className="min-w-0"><p className="truncate text-sm font-medium text-white">{user.fullName}</p><p className="truncate text-[11px] text-slate-400">{ROLE_LABEL[user.role]}</p></div>
+
+        {/* Emergency Hotlines Strip */}
+        <div className="pt-2 border-t border-slate-100">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+            Emergency Hotlines
+          </p>
+          <div className="space-y-1.5 px-1 text-xs">
+            <a
+              href="tel:119"
+              className="flex items-center justify-between rounded-xl bg-rose-50 hover:bg-rose-100/80 border border-rose-200/80 px-3 py-2 text-rose-700 transition font-bold shadow-2xs"
+            >
+              <span className="flex items-center gap-1.5">
+                <span>🚨</span>
+                <span>Police 119</span>
+              </span>
+              <span className="font-mono text-[11px] bg-white px-2 py-0.5 rounded-md border border-rose-200 text-rose-800">
+                Free
+              </span>
+            </a>
+            <a
+              href="tel:1990"
+              className="flex items-center justify-between rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 px-3 py-2 text-emerald-700 transition font-bold shadow-2xs"
+            >
+              <span className="flex items-center gap-1.5">
+                <span>🚑</span>
+                <span>Suwa Seriya</span>
+              </span>
+              <span className="font-mono text-[11px] bg-white px-2 py-0.5 rounded-md border border-emerald-200 text-emerald-800">
+                1990
+              </span>
+            </a>
+          </div>
         </div>
-        <button onClick={logout} className="mt-3 w-full rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-white/10 transition hover:bg-white/10">Sign out</button>
+      </nav>
+
+      {/* ── User Profile Card at Bottom (Clean Light Surface) ── */}
+      <div className="m-3 rounded-2xl bg-[#f8f9fa] border border-slate-200/90 p-3 shadow-2xs">
+        <div className="flex items-center gap-3">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#ff8c42]">
+            {initials(user.fullName)}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold text-slate-900">{user.fullName}</p>
+            <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700 truncate max-w-[140px]">
+              {ROLE_LABEL[user.role] ?? user.role} ✓
+            </span>
+          </div>
+        </div>
+        <button
+          onClick={logout}
+          className="mt-2.5 w-full rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 border border-slate-200/90 px-3 py-1.5 text-xs font-bold text-slate-600 transition shadow-2xs cursor-pointer"
+        >
+          Sign out
+        </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[264px_1fr]">
-      <aside className="hidden md:sticky md:top-0 md:block md:h-screen">{Sidebar}</aside>
+    <div
+      className="min-h-screen w-full max-w-full bg-[#f8f9fa] md:grid md:grid-cols-[260px_minmax(0,1fr)] overflow-x-hidden font-sans antialiased text-[#172033]"
+      suppressHydrationWarning
+    >
+      {/* ── Desktop Left Sidebar (Clean Light Divider) ── */}
+      <aside className="hidden md:sticky md:top-0 md:block md:h-screen z-40">
+        {Sidebar}
+      </aside>
+
+      {/* ── Mobile Drawer ── */}
       {open && (
-        <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal>
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 shadow-2xl animate-fade-in">{Sidebar}</div>
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal>
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute inset-y-0 left-0 w-72 shadow-2xl animate-fade-in z-50">
+            {Sidebar}
+          </div>
         </div>
       )}
-      <div className="flex min-h-screen flex-col">
-        <header className="glass sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200/70 px-4 py-2.5 md:px-6">
-          <div className="flex items-center gap-3">
-            <button className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden" onClick={() => setOpen(true)} aria-label="Open navigation">☰</button>
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">{current ? groups.find((g) => g.items.includes(current))?.title : "Platform"}</p>
-              <p className="text-sm font-semibold text-slate-900">{current?.label ?? "Crisis Coordination"}</p>
+
+      {/* ── Main Dashboard Workspace ── */}
+      <div className="flex min-h-screen min-w-0 w-full max-w-full flex-col overflow-x-hidden">
+        {/* Top Header Bar Matching Visiting Page Palette */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200/90 bg-white/95 backdrop-blur-md px-4 py-3 sm:px-6 shadow-[0_1px_10px_rgba(0,0,0,0.02)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 border border-slate-200 md:hidden cursor-pointer"
+              onClick={() => setOpen(true)}
+              aria-label="Open sidebar navigation"
+            >
+              ☰
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span>{current ? groups.find((g) => g.items.includes(current))?.title : "Operations"}</span>
+                <span>/</span>
+                <span className="text-[#ff8c42]">Sri Lanka DMC</span>
+              </div>
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 truncate">
+                <span>{current?.icon ?? "🎯"}</span>
+                <span className="truncate">{current?.label ?? "Command Centre"}</span>
+              </h2>
             </div>
           </div>
-          <div className="relative flex items-center gap-2">
+
+          {/* Right side header actions */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            {/* Quick Back to Home Button on Header */}
             <Link
               href="/"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition mr-1"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition group"
             >
-              <span>← Back to Home</span>
+              <span className="text-[#ff8c42] transition-transform group-hover:-translate-x-0.5">←</span>
+              <span className="hidden sm:inline">Back to Home</span>
+              <span className="sm:hidden">Home</span>
             </Link>
-            <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex"><span className="relative h-1.5 w-1.5 rounded-full bg-emerald-500"><span className="absolute inset-0 animate-pulse-dot rounded-full bg-emerald-500" /></span>Live</span>
-            <button onClick={toggleNotifs} className="relative rounded-xl p-2 text-slate-700 transition hover:bg-slate-100" aria-label="Notifications">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
-              {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">{unread}</span>}
-            </button>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-[11px] font-bold text-white md:hidden">{initials(user.fullName)}</span>
-            {notifOpen && (
-              <div className="absolute right-0 top-12 w-[24rem] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-3 shadow-[var(--shadow-lift)] animate-fade-up">
-                <div className="mb-2 flex items-center justify-between"><p className="text-sm font-semibold">Notifications</p><span className="text-[11px] text-slate-400">{notifs.length} total</span></div>
-                <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
-                  {notifs.length === 0 && <li className="py-6 text-center text-sm text-slate-500">No notifications yet.</li>}
-                  {notifs.map((n) => (
-                    <li key={n.id} className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 transition hover:bg-slate-50">
-                      <div className="flex items-start justify-between gap-2"><p className="text-[13px] font-medium leading-snug text-slate-900">{n.title}</p><Badge tone={n.status === "sent" ? "green" : n.status === "failed" ? "red" : "amber"}>{n.channel}</Badge></div>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{n.body}</p>
-                      <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">{fmtAgo(n.createdAt)} · {n.language}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+
+            {/* Live Indicator */}
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+              <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-500">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-75" />
+              </span>
+              <span>Live System</span>
+            </span>
+
+            {/* Notification Bell */}
+            <div className="relative">
+              <button
+                onClick={toggleNotifs}
+                className="relative rounded-xl border border-slate-200/90 bg-white p-2 text-slate-700 transition hover:bg-slate-50 shadow-2xs cursor-pointer"
+                aria-label="Notifications"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+                </svg>
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                    {unread}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-12 w-[24rem] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl z-50 animate-fade-up">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-sm font-bold text-slate-900">Notifications</p>
+                    <span className="text-[11px] font-semibold text-slate-400">{notifs.length} total</span>
+                  </div>
+                  <ul className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
+                    {notifs.length === 0 && (
+                      <li className="py-6 text-center text-sm text-slate-500">No notifications yet.</li>
+                    )}
+                    {notifs.map((n) => (
+                      <li key={n.id} className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5 transition hover:bg-slate-50">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-semibold leading-snug text-slate-900">{n.title}</p>
+                          <Badge tone={n.status === "sent" ? "green" : n.status === "failed" ? "red" : "amber"}>
+                            {n.channel}
+                          </Badge>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{n.body}</p>
+                        <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">
+                          {fmtAgo(n.createdAt)} · {n.language}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* User Avatar */}
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] ring-2 ring-[#ff8c42] shrink-0">
+              {initials(user.fullName)}
+            </span>
           </div>
         </header>
-        <main className="flex-1 px-4 py-5 md:px-8 md:py-7"><div className="mx-auto max-w-[1400px] animate-fade-in">{children}</div></main>
-        <footer className="px-6 py-3 text-center text-[11px] text-slate-400">AI recommendations are advisory · every critical decision requires authorised human approval and is audited.</footer>
+
+        {/* Content Body with Zero Overflow */}
+        <main className="flex-1 min-w-0 w-full max-w-full p-4 sm:p-6 lg:p-7 overflow-x-hidden">
+          <div className="mx-auto w-full max-w-7xl min-w-0 animate-fade-in">{children}</div>
+        </main>
+
+        {/* Dashboard Footer Matching Visiting Page Palette */}
+        <footer className="border-t border-slate-200/80 px-6 py-3.5 text-center text-xs text-slate-500 bg-white">
+          Sri Lanka Disaster Management System · Unified Crisis Coordination & Emergency Operations Portal
+        </footer>
       </div>
     </div>
   );

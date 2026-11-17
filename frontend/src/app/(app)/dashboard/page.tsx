@@ -34,17 +34,20 @@ export default function DashboardPage() {
         <div className="flex gap-2"><Link href="/dashboard/ai"><Button variant="secondary">🧠 AI review queue {m && m.ai.pending > 0 && <span className="ml-1 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{m.ai.pending}</span>}</Button></Link><Link href="/dashboard/analytics"><Button variant="secondary">📈 Analytics</Button></Link></div>
       </div>
       {active && (
-        <div className="relative overflow-hidden rounded-3xl bg-[radial-gradient(900px_300px_at_0%_0%,rgba(225,29,72,0.35),transparent_60%),linear-gradient(135deg,#0b1220,#1b2740)] p-6 text-white shadow-[var(--shadow-lift)] animate-fade-up">
-          <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-rose-500/20 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 p-6 text-slate-900 shadow-sm animate-fade-up">
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-rose-300">Active operation · {active.type}</p>
-              <h2 className="mt-1 text-xl font-semibold tracking-tight md:text-2xl">{active.name}</h2>
-              <p className="mt-1 text-sm text-slate-300">{active.region}, {active.country} · severity {active.severity}/5 · {m ? `${m.requests.open} open · ${m.requests.critical} critical · ${m.requests.overdue} overdue` : "loading…"}</p>
+              <span className="inline-block rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                Active Operation · {active.type}
+              </span>
+              <h2 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 md:text-2xl">{active.name}</h2>
+              <p className="mt-1 text-sm font-medium text-slate-600">
+                {active.region}, {active.country} · Severity Level {active.severity}/5 · {m ? `${m.requests.open} open · ${m.requests.critical} critical · ${m.requests.overdue} overdue` : "loading…"}
+              </p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1">{Array.from({ length: 5 }).map((_, i) => <span key={i} className={`h-8 w-2 rounded-full ${i < active.severity ? "bg-gradient-to-t from-rose-500 to-amber-300" : "bg-white/15"}`} />)}</div>
-              <Link href="/dashboard/map"><Button variant="secondary" size="sm">🗺️ Map</Button></Link>
+            <div className="flex items-center gap-3">
+              <div className="flex gap-1.5">{Array.from({ length: 5 }).map((_, i) => <span key={i} className={`h-8 w-2.5 rounded-full ${i < active.severity ? "bg-gradient-to-t from-orange-500 to-rose-500" : "bg-slate-100"}`} />)}</div>
+              <Link href="/dashboard/map"><Button variant="secondary" size="sm">🗺️ Open Map</Button></Link>
             </div>
           </div>
         </div>
