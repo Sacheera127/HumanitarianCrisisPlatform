@@ -150,10 +150,14 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
-          🆘
+        <div className="relative shrink-0">
+          <img
+            src="/images/sl-dms-logo.png"
+            alt="SL-DMS Sri Lanka"
+            className="h-11 w-11 rounded-2xl object-contain bg-white p-1 border border-slate-200/90 shadow-sm"
+          />
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-        </span>
+        </div>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
           <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
