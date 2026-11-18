@@ -341,7 +341,7 @@ export default function MapPage() {
       <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           {/* Layer Toggle Pills (All neatly aligned on one line) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 flex-nowrap">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
               <IconLayers className="h-4 w-4 text-slate-500" />
               <span>Visible Layers:</span>

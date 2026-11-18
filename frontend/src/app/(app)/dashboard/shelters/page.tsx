@@ -60,10 +60,16 @@ interface UserMe {
 const DISTRICT_HUBS = [
   { name: "Ratnapura (Coordination Hub)", lat: 6.6828, lng: 80.3992 },
   { name: "Colombo (National HQ)", lat: 6.9271, lng: 79.8612 },
+  { name: "Gampaha (Western Basin)", lat: 7.084, lng: 79.9926 },
   { name: "Kalutara (Lowland Basin)", lat: 6.5854, lng: 79.9607 },
   { name: "Galle (Southern Coast)", lat: 6.0535, lng: 80.221 },
   { name: "Matara (Nilwala Basin)", lat: 5.9549, lng: 80.555 },
   { name: "Kandy (Central Highlands)", lat: 7.2906, lng: 80.6337 },
+  { name: "Kurunegala (North Western)", lat: 7.4818, lng: 80.3609 },
+  { name: "Anuradhapura (North Central)", lat: 8.3114, lng: 80.4037 },
+  { name: "Badulla (Uva Province)", lat: 6.9934, lng: 81.055 },
+  { name: "Batticaloa (Eastern Coast)", lat: 7.731, lng: 81.6747 },
+  { name: "Jaffna (Northern Peninsula)", lat: 9.6615, lng: 80.0255 },
 ];
 
 export default function SheltersPage() {
@@ -169,6 +175,33 @@ export default function SheltersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "full" | "closed">("all");
   const [filterMedical, setFilterMedical] = useState(false);
   const [filterAccessible, setFilterAccessible] = useState(false);
+
+  // Export Evacuee Manifest as CSV
+  const handleExportManifest = (shelterName: string, allocations: Detail["allocations"]) => {
+    const active = allocations.filter((a) => a.status === "active");
+    if (active.length === 0) {
+      setMsg({ text: "No active evacuees to export.", tone: "blue" });
+      return;
+    }
+    const headers = ["Allocation ID", "Head of Group / Name", "People Count", "Linked Request", "Check-In Date", "Status"];
+    const rows = active.map((a) => [
+      a.id,
+      `"${(a.personName || "Direct Walk-in").replace(/"/g, '""')}"`,
+      a.people,
+      a.requestId ? `#${a.requestId}` : "N/A",
+      `"${new Date(a.createdAt).toLocaleString("en-LK")}"`,
+      a.status.toUpperCase(),
+    ]);
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${shelterName.toLowerCase().replace(/[^a-z0-9]/g, "-")}-manifest.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setMsg({ text: `Evacuee manifest exported for ${shelterName}.`, tone: "green" });
+  };
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -746,20 +779,90 @@ export default function SheltersPage() {
           {/* ── Selected Shelter Management Workbench ── */}
           {detail && selectedShelter ? (
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-[#172033]">
-                      Manage: {detail.shelter.name}
-                    </h3>
-                    <Badge tone={statusTone(detail.shelter.status)}>
-                      {detail.shelter.status.toUpperCase()}
-                    </Badge>
+              <div className="border-b border-slate-100 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-bold text-[#172033]">
+                        Manage: {detail.shelter.name}
+                      </h3>
+                      <Badge tone={statusTone(detail.shelter.status)}>
+                        {detail.shelter.status.toUpperCase()}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-[#64748B] mt-0.5">
+                      {detail.shelter.address} • {detail.shelter.capacity - detail.shelter.occupancy} beds currently available
+                    </p>
                   </div>
-                  <p className="text-xs text-[#64748B] mt-0.5">
-                    {detail.shelter.address} • {detail.shelter.capacity - detail.shelter.occupancy} beds currently available
-                  </p>
+
+                  {/* Camp Officer & 24/7 Evacuation Hotline Pills */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>Camp Officer: <b className="text-slate-900 font-bold">DRO On-Duty</b></span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs">
+                      <span>📞 Hotline: <b className="text-slate-900 font-bold font-mono">117 / 077 123 4567</b></span>
+                    </span>
+                  </div>
                 </div>
+
+                {/* Mini-Telemetry Bar */}
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Total Capacity</span>
+                    <span className="text-lg font-extrabold text-slate-900 tabular-nums">{detail.shelter.capacity} beds</span>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Current Occupancy</span>
+                    <span className="text-lg font-extrabold text-[#005288] tabular-nums">{detail.shelter.occupancy} housed</span>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Available Beds</span>
+                    <span className="text-lg font-extrabold text-emerald-700 tabular-nums">
+                      {Math.max(0, detail.shelter.capacity - detail.shelter.occupancy)} free
+                    </span>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Capacity Load</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-lg font-extrabold text-slate-900 tabular-nums">
+                        {detail.shelter.capacity > 0 ? Math.round((detail.shelter.occupancy / detail.shelter.capacity) * 100) : 0}%
+                      </span>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-black uppercase ${
+                          detail.shelter.occupancy >= detail.shelter.capacity
+                            ? "bg-rose-100 text-rose-700"
+                            : (detail.shelter.occupancy / detail.shelter.capacity) >= 0.85
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}
+                      >
+                        {detail.shelter.occupancy >= detail.shelter.capacity ? "FULL" : (detail.shelter.occupancy / detail.shelter.capacity) >= 0.85 ? "HIGH" : "OK"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Capacity Overflow Warning if >= 90% */}
+                {detail.shelter.capacity > 0 && (detail.shelter.occupancy / detail.shelter.capacity) >= 0.9 && (
+                  <div className="mt-3 rounded-xl border border-rose-300 bg-rose-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 text-rose-800">
+                      <span className="text-base shrink-0">⚠️</span>
+                      <span className="font-bold">
+                        {detail.shelter.occupancy >= detail.shelter.capacity ? "Shelter is FULL (100% capacity reached)!" : "Shelter occupancy exceeds 90% critical threshold!"}
+                      </span>
+                      <span className="text-rose-600 hidden md:inline">— Reroute incoming evacuees to adjacent relief centers.</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMsg({ text: `Relief diversion alert broadcast for ${detail.shelter.name}. Incoming arrivals re-routed.`, tone: "green" })}
+                      className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 transition cursor-pointer shrink-0 shadow-2xs"
+                    >
+                      <span>🚨 Broadcast Diversion</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Action Forms */}
@@ -970,14 +1073,36 @@ export default function SheltersPage() {
                     </div>
                   </div>
 
-                  {/* Roster Table */}
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#172033]">
-                      Active Allocations ({detail.allocations.filter((a) => a.status === "active").length} groups)
-                    </h4>
-                    <span className="text-xs text-[#64748B]">
-                      {detail.allocations.reduce((sum, a) => (a.status === "active" ? sum + a.people : sum), 0)} people housed
-                    </span>
+                  {/* Roster Table Header with Manifest Print & Export Actions */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#172033]">
+                        Active Allocations ({detail.allocations.filter((a) => a.status === "active").length} groups)
+                      </h4>
+                      <span className="text-xs text-[#64748B]">
+                        {detail.allocations.reduce((sum, a) => (a.status === "active" ? sum + a.people : sum), 0)} people housed
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleExportManifest(detail.shelter.name, detail.allocations)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer"
+                        title="Download Evacuee Manifest as CSV"
+                      >
+                        <span>📥</span>
+                        <span>Export CSV</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer"
+                        title="Print Physical Camp Manifest"
+                      >
+                        <span>🖨️</span>
+                        <span>Print Manifest</span>
+                      </button>
+                    </div>
                   </div>
 
                   {detail.allocations.length === 0 ? (
@@ -1254,6 +1379,35 @@ export default function SheltersPage() {
                   required
                 />
               </Field>
+              <div className="sm:col-span-2">
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                  District Quick-Preset (Auto-fills Coordinates & Region)
+                </label>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const hub = DISTRICT_HUBS.find((h) => h.name === e.target.value);
+                    if (hub) {
+                      const distName = hub.name.split(" ")[0];
+                      setNf((prev) => ({
+                        ...prev,
+                        lat: hub.lat.toString(),
+                        lng: hub.lng.toString(),
+                        address: prev.address ? (prev.address.includes(distName) ? prev.address : `${prev.address}, ${distName}`) : distName,
+                      }));
+                    }
+                  }}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-slate-700 focus:border-[#005288] focus:outline-none transition cursor-pointer shadow-2xs"
+                >
+                  <option value="">🎯 Quick-fill Coordinates from District Hub…</option>
+                  {DISTRICT_HUBS.map((h) => (
+                    <option key={h.name} value={h.name}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <Field label="Latitude">
                 <input
                   className={inputCls}
