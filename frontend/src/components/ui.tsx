@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 /* ---------------------------------------------------------------- Card */
 export function Card({ title, children, actions, className = "", subtitle, accent }: { title?: ReactNode; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string; accent?: "red" | "blue" | "green" | "amber" | "purple" }) {
-  const bar = accent ? { red: "from-rose-500 to-orange-400", blue: "from-blue-500 to-cyan-400", green: "from-emerald-500 to-teal-400", amber: "from-amber-500 to-yellow-400", purple: "from-violet-500 to-fuchsia-400" }[accent] : null;
+  const bar = accent ? { red: "from-rose-500 to-red-400", blue: "from-blue-500 to-cyan-400", green: "from-emerald-500 to-blue-400", amber: "from-amber-500 to-yellow-400", purple: "from-violet-500 to-fuchsia-400" }[accent] : null;
   return (
     <section className={`card-surface relative overflow-hidden p-5 transition-shadow hover:shadow-[var(--shadow-lift)] ${className}`}>
       {bar && <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${bar}`} />}
@@ -80,7 +80,7 @@ export const inputCls = "w-full rounded-lg border border-slate-300/90 bg-white p
 
 /* ---------------------------------------------------------------- Stat */
 export function Stat({ label, value, sub, tone = "slate", icon }: { label: string; value: ReactNode; sub?: ReactNode; tone?: string; icon?: ReactNode }) {
-  const t = { red: ["from-rose-500 to-orange-400", "text-rose-600 bg-rose-50"], amber: ["from-amber-500 to-yellow-400", "text-amber-700 bg-amber-50"], green: ["from-emerald-500 to-teal-400", "text-emerald-600 bg-emerald-50"], blue: ["from-blue-500 to-cyan-400", "text-blue-600 bg-blue-50"], purple: ["from-violet-500 to-fuchsia-400", "text-violet-600 bg-violet-50"], slate: ["from-slate-400 to-slate-300", "text-slate-600 bg-slate-100"] }[tone] ?? ["from-slate-400 to-slate-300", "text-slate-600 bg-slate-100"];
+  const t = { red: ["from-rose-500 to-red-400", "text-rose-600 bg-rose-50"], amber: ["from-amber-500 to-yellow-400", "text-amber-700 bg-amber-50"], green: ["from-emerald-500 to-blue-400", "text-emerald-600 bg-emerald-50"], blue: ["from-blue-500 to-cyan-400", "text-blue-600 bg-blue-50"], purple: ["from-violet-500 to-fuchsia-400", "text-violet-600 bg-violet-50"], slate: ["from-slate-400 to-slate-300", "text-slate-600 bg-slate-100"] }[tone] ?? ["from-slate-400 to-slate-300", "text-slate-600 bg-slate-100"];
   return (
     <div className="card-surface group relative overflow-hidden p-4 transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
       <span className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${t[0]}`} />
@@ -138,7 +138,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
 /* ---------------------------------------------------------- Confidence */
 export function Confidence({ value }: { value: number }) {
   const pct = Math.round(value * 100);
-  const tone = pct >= 80 ? "from-emerald-500 to-teal-400" : pct >= 60 ? "from-amber-500 to-yellow-400" : "from-rose-500 to-orange-400";
+  const tone = pct >= 80 ? "from-emerald-500 to-blue-400" : pct >= 60 ? "from-amber-500 to-yellow-400" : "from-rose-500 to-red-400";
   return (
     <span className="inline-flex items-center gap-2 text-[11px] font-medium text-slate-600" title={`Model confidence ${pct}%`}>
       <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200/80"><span className={`block h-full rounded-full bg-gradient-to-r ${tone}`} style={{ width: `${pct}%` }} /></span>

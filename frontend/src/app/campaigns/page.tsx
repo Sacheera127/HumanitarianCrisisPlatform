@@ -112,14 +112,14 @@ export default async function CampaignsPage() {
         <div className="mx-auto max-w-7xl text-center">
           <div
             className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-xs font-bold uppercase tracking-wider"
-            style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+            style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
           >
             <span>❤️</span>
             <span>100% Transparent Relief Aid</span>
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl text-slate-900">
             Active Disaster Relief Campaigns with <br />
-            <span style={{ color: "#ff8c42" }}>Live Donation Filling Meters</span>
+            <span style={{ color: "#005288" }}>Live Donation Filling Meters</span>
           </h1>
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
             Each campaign displays a live filling progress meter that visually updates as donations come in. 100% of public contributions go directly to field supplies with zero administrative deductions.
@@ -179,7 +179,7 @@ export default async function CampaignsPage() {
                       {/* Visual Animated Filling Meter Bar */}
                       <div className="h-5 w-full overflow-hidden rounded-full bg-slate-200 p-1 shadow-inner">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 transition-all duration-500 shadow-sm"
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500 transition-all duration-500 shadow-sm"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

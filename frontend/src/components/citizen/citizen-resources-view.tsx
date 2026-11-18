@@ -21,7 +21,7 @@ export default function CitizenResourcesView({
   const hotlines = [
     { title: "Police Emergency Desk", number: "119", desc: "Life danger, civil safety & search coordination", color: "text-[#DC2626]" },
     { title: "Suwa Seriya Ambulance", number: "1990", desc: "Toll-free 24/7 emergency medical pre-hospital dispatch", color: "text-[#059669]" },
-    { title: "Disaster Management Centre", number: "117", desc: "National flood, cyclone & landslide early warnings", color: "text-[#F97316]" },
+    { title: "Disaster Management Centre", number: "117", desc: "National flood, cyclone & landslide early warnings", color: "text-[#005288]" },
     { title: "Sri Lanka Navy Maritime Rescue", number: "011 244 5368", desc: "Boat evacuations in inundated river basins", color: "text-[#2563EB]" },
   ];
 
@@ -57,7 +57,7 @@ export default function CitizenResourcesView({
               </div>
               <a
                 href={`tel:${h.number.replace(/\s+/g, "")}`}
-                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#172033] hover:border-[#F97316] hover:text-[#F97316] transition shadow-2xs"
+                className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#172033] hover:border-[#005288] hover:text-[#005288] transition shadow-2xs"
               >
                 <IconPhone className="h-3.5 w-3.5" />
                 <span>Call Emergency</span>

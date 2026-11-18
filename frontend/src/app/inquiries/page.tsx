@@ -27,7 +27,7 @@ export default function InquiriesPage() {
               {/* Trust Badge with template orange accent */}
               <div
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold"
-                style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+                style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
               >
                 <span>🆘</span>
                 <span className="uppercase tracking-wider">CITIZEN EMERGENCY DISPATCH & INQUIRY</span>
@@ -37,7 +37,7 @@ export default function InquiriesPage() {
 
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-slate-900 leading-[1.15]">
                 Send Emergency Inquiry <br />
-                <span style={{ color: "#ff8c42" }}>For Rescue & Relief</span>
+                <span style={{ color: "#005288" }}>For Rescue & Relief</span>
               </h1>
 
               <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
@@ -100,7 +100,7 @@ export default function InquiriesPage() {
         <div className="text-center max-w-3xl mx-auto">
           <span
             className="rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider"
-            style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+            style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
           >
             Dispatch Protocol
           </span>
@@ -149,20 +149,20 @@ export default function InquiriesPage() {
           BOTTOM CTA BANNER (Identical to First Page)
           ======================================================== */}
       <section
-        className="py-14 text-slate-950 px-4 sm:px-6"
-        style={{ background: "linear-gradient(145deg, #ffeddb 0%, #ff9c2a 100%)" }}
+        className="py-14 text-white px-4 sm:px-6"
+        style={{ background: "linear-gradient(145deg, #00223b 0%, #005288 60%, #006da6 100%)" }}
       >
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-extrabold sm:text-4xl text-slate-900">
+          <h2 className="text-3xl font-extrabold sm:text-4xl text-white">
             Immediate Life Danger in Sri Lanka?
           </h2>
-          <p className="mt-3 text-base text-slate-800 font-medium">
+          <p className="mt-3 text-base text-blue-100 font-medium">
             Dial toll-free 24/7 emergency hotlines directly from any mobile or landline:
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <a
               href="tel:1990"
-              className="rounded-xl bg-white hover:bg-slate-100 px-6 py-3.5 text-sm font-bold text-emerald-800 shadow-md transition"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
             >
               🚑 Call 1990 Suwa Seriya
             </a>

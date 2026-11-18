@@ -52,7 +52,7 @@ export default function CitizenSettingsView({
             <img
               src={citizenUser.picture}
               alt="Profile"
-              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#F97316]"
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#005288]"
               referrerPolicy="no-referrer"
             />
           ) : (
@@ -85,7 +85,7 @@ export default function CitizenSettingsView({
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-[#172033] focus:border-[#F97316] focus:outline-none"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-[#172033] focus:border-[#005288] focus:outline-none"
               />
             </div>
             <span className="mt-1 block text-[11px] text-[#64748B]">
@@ -102,7 +102,7 @@ export default function CitizenSettingsView({
               <select
                 value={currentDistrict}
                 onChange={(e) => onDistrictChange(e.target.value)}
-                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-[#172033] focus:border-[#F97316] focus:outline-none"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-[#172033] focus:border-[#005288] focus:outline-none"
               >
                 <option value="Ratnapura (Coordination Hub)">Ratnapura (Coordination Hub)</option>
                 <option value="Colombo (National HQ)">Colombo (National HQ)</option>
@@ -123,7 +123,7 @@ export default function CitizenSettingsView({
                 type="checkbox"
                 checked={notifySms}
                 onChange={(e) => setNotifySms(e.target.checked)}
-                className="h-4 w-4 rounded text-[#F97316] focus:ring-[#F97316]"
+                className="h-4 w-4 rounded text-[#005288] focus:ring-[#005288]"
               />
               <div>
                 <span className="font-bold text-[#172033] block">SMS Flash Alerts</span>
@@ -136,7 +136,7 @@ export default function CitizenSettingsView({
                 type="checkbox"
                 checked={notifyBrowser}
                 onChange={(e) => setNotifyBrowser(e.target.checked)}
-                className="h-4 w-4 rounded text-[#F97316] focus:ring-[#F97316]"
+                className="h-4 w-4 rounded text-[#005288] focus:ring-[#005288]"
               />
               <div>
                 <span className="font-bold text-[#172033] block">Real-Time In-Browser Radar Push</span>

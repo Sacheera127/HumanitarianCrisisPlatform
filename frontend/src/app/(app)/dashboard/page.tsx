@@ -46,7 +46,7 @@ export default function DashboardPage() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex gap-1.5">{Array.from({ length: 5 }).map((_, i) => <span key={i} className={`h-8 w-2.5 rounded-full ${i < active.severity ? "bg-gradient-to-t from-orange-500 to-rose-500" : "bg-slate-100"}`} />)}</div>
+              <div className="flex gap-1.5">{Array.from({ length: 5 }).map((_, i) => <span key={i} className={`h-8 w-2.5 rounded-full ${i < active.severity ? "bg-gradient-to-t from-blue-600 to-rose-500" : "bg-slate-100"}`} />)}</div>
               <Link href="/dashboard/map"><Button variant="secondary" size="sm">🗺️ Open Map</Button></Link>
             </div>
           </div>

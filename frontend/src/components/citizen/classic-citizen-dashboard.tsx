@@ -23,7 +23,7 @@ const WeatherCrisisMap = dynamic(() => import("@/components/weather-crisis-map")
   ssr: false,
   loading: () => (
     <div className="h-[480px] w-full rounded-3xl bg-slate-100 flex flex-col items-center justify-center border border-slate-200">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#ff8c42] border-t-transparent"></div>
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#005288] border-t-transparent"></div>
       <p className="mt-3 text-xs font-semibold text-slate-500">Loading Weather Radar & Crisis Map…</p>
     </div>
   ),
@@ -468,7 +468,7 @@ function CitizenDashboardContent() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa]" suppressHydrationWarning>
         <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#ff8c42] border-t-transparent" />
+          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#005288] border-t-transparent" />
           <p className="text-xs font-semibold text-slate-500">Loading Citizen Dashboard...</p>
         </div>
       </div>
@@ -487,7 +487,7 @@ function CitizenDashboardContent() {
             OFFICIAL VOLUNTEER PROMOTION BANNER
             ======================================================== */}
         {(citizenUser?.role === "volunteer" || myVolApps.some((a) => a.status === "approved")) && (
-          <div className="rounded-3xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-teal-700 p-6 sm:p-7 text-white shadow-xl animate-fade-in">
+          <div className="rounded-3xl border-2 border-emerald-500 bg-gradient-to-r from-emerald-600 to-blue-700 p-6 sm:p-7 text-white shadow-xl animate-fade-in">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="flex items-center gap-4">
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20 text-3xl shadow-inner backdrop-blur-xs shrink-0">
@@ -534,11 +534,11 @@ function CitizenDashboardContent() {
                   <img
                     src={citizenUser.picture}
                     alt={citizenUser.fullName}
-                    className="h-12 w-12 rounded-full object-cover ring-3 ring-[#ff8c42] shadow-sm"
+                    className="h-12 w-12 rounded-full object-cover ring-3 ring-[#005288] shadow-sm"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-2xl text-[#ff8c42]">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-100 text-2xl text-[#005288]">
                     🙋
                   </span>
                 )}
@@ -565,12 +565,12 @@ function CitizenDashboardContent() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-slate-700 flex items-center gap-1.5">
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ff8c42] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ff8c42]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#005288] opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#005288]"></span>
                   </span>
                   <span>Coordinates:</span>
                 </span>
-                <span className="font-mono text-[11px] font-bold text-[#ff8c42]">
+                <span className="font-mono text-[11px] font-bold text-[#005288]">
                   {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
                 </span>
               </div>
@@ -586,7 +586,7 @@ function CitizenDashboardContent() {
                       applyUserLocation(selected.lat, selected.lng, selected.name, "preset");
                     }
                   }}
-                  className="flex-1 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#ff8c42]"
+                  className="flex-1 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#005288]"
                 >
                   {SRI_LANKA_DISTRICTS.map((d) => (
                     <option key={d.name} value={`${d.lat},${d.lng}`}>
@@ -605,7 +605,7 @@ function CitizenDashboardContent() {
                       );
                     }
                   }}
-                  className="rounded-xl px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#ff8c42] border border-orange-200 text-xs font-bold transition cursor-pointer shrink-0"
+                  className="rounded-xl px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#005288] border border-blue-200 text-xs font-bold transition cursor-pointer shrink-0"
                   title="Detect GPS"
                 >
                   GPS 🎯
@@ -635,7 +635,7 @@ function CitizenDashboardContent() {
 
             <div className="rounded-2xl border border-slate-200/90 bg-[#f8f9fa] p-3.5 shadow-2xs hover:shadow-xs transition">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Nearby Shelters</span>
-              <div className="text-2xl font-black tabular-nums mt-0.5" style={{ color: "#ff8c42" }}>
+              <div className="text-2xl font-black tabular-nums mt-0.5" style={{ color: "#005288" }}>
                 {rawShelters.length}
               </div>
               <p className="text-[10px] text-slate-500 mt-0.5">
@@ -674,7 +674,7 @@ function CitizenDashboardContent() {
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition cursor-pointer flex items-center gap-2 ${
                   active
-                    ? "border-[#ff8c42] text-[#ff8c42]"
+                    ? "border-[#005288] text-[#005288]"
                     : "border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
                 }`}
               >
@@ -682,7 +682,7 @@ function CitizenDashboardContent() {
                 {tab.badge != null && (
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      active ? "bg-orange-100 text-[#ff8c42]" : "bg-slate-200 text-slate-700"
+                      active ? "bg-blue-100 text-[#005288]" : "bg-slate-200 text-slate-700"
                     }`}
                   >
                     {tab.badge}
@@ -710,7 +710,7 @@ function CitizenDashboardContent() {
                 type="button"
                 onClick={() => setActiveTab("new")}
                 className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5 hover:opacity-95"
-                style={{ backgroundColor: "#ff8c42" }}
+                style={{ backgroundColor: "#005288" }}
               >
                 <span>🆘 Submit Assistance Inquiry</span>
               </button>
@@ -718,7 +718,7 @@ function CitizenDashboardContent() {
 
             {inquiriesLoading ? (
               <div className="py-12 text-center text-slate-500 text-sm">
-                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#ff8c42] border-t-transparent mx-auto mb-2"></div>
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#005288] border-t-transparent mx-auto mb-2"></div>
                 Loading your inquiries…
               </div>
             ) : inquiries.length === 0 ? (
@@ -732,7 +732,7 @@ function CitizenDashboardContent() {
                   type="button"
                   onClick={() => setActiveTab("new")}
                   className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95"
-                  style={{ backgroundColor: "#ff8c42" }}
+                  style={{ backgroundColor: "#005288" }}
                 >
                   <span>🆘</span>
                   <span>+ Submit Your First Assistance Inquiry</span>
@@ -752,7 +752,7 @@ function CitizenDashboardContent() {
                       className={`group rounded-3xl border transition-all duration-300 ease-out flex flex-col justify-between ${
                         isClosed
                           ? "bg-gradient-to-b from-white to-slate-50/60 border-slate-200/80 hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1"
-                          : "bg-white border-slate-200/90 hover:border-orange-300 hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.995]"
+                          : "bg-white border-slate-200/90 hover:border-blue-300 hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.995]"
                       } p-5 sm:p-6`}
                     >
                       <div>
@@ -763,7 +763,7 @@ function CitizenDashboardContent() {
                               className={`grid h-12 w-12 place-items-center rounded-2xl text-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2 ${
                                 isClosed
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-100"
-                                  : "bg-orange-50 text-orange-900 border-orange-100 shadow-xs"
+                                  : "bg-blue-50 text-blue-950 border-blue-100 shadow-xs"
                               }`}
                             >
                               {icon}
@@ -804,7 +804,7 @@ function CitizenDashboardContent() {
                         {/* Progression Area: Completed Box vs Active Progression Bar */}
                         {isClosed ? (
                           /* Beautiful Completion Message Box (Replacing the progress bar) */
-                          <div className="mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50/30 border border-emerald-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                          <div className="mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-emerald-200">
                                 ✓
@@ -835,10 +835,10 @@ function CitizenDashboardContent() {
                           <div className="mt-4">
                             <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                               <span className="flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-full bg-[#ff8c42] animate-ping inline-block" />
+                                <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
                                 <span>Active Dispatch Progression</span>
                               </span>
-                              <span className="text-[#ff8c42] font-black uppercase">
+                              <span className="text-[#005288] font-black uppercase">
                                 {req.status.replace("_", " ")}
                               </span>
                             </div>
@@ -853,13 +853,13 @@ function CitizenDashboardContent() {
                                       isPassed
                                         ? "bg-emerald-500"
                                         : isCurrent
-                                        ? "bg-[#ff8c42] shadow-[0_0_8px_rgba(255,140,66,0.5)]"
+                                        ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
                                         : "bg-slate-200"
                                     }`}
                                     title={`Step ${idx + 1}: ${s}`}
                                   >
                                     {isCurrent && (
-                                      <span className="absolute inset-0 rounded-full bg-[#ff8c42] animate-pulse" />
+                                      <span className="absolute inset-0 rounded-full bg-[#005288] animate-pulse" />
                                     )}
                                   </div>
                                 );
@@ -867,7 +867,7 @@ function CitizenDashboardContent() {
                             </div>
                             <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 font-medium">
                               <span>Received</span>
-                              <span className="text-[#ff8c42] font-semibold capitalize">Status: {req.status.replace("_", " ")}</span>
+                              <span className="text-[#005288] font-semibold capitalize">Status: {req.status.replace("_", " ")}</span>
                               <span>Fulfilled</span>
                             </div>
                           </div>
@@ -890,7 +890,7 @@ function CitizenDashboardContent() {
                         <button
                           type="button"
                           onClick={() => setSelectedInquiry(req)}
-                          className="text-xs font-bold text-[#ff8c42] hover:text-[#e07530] transition-colors cursor-pointer flex items-center gap-1 group/btn"
+                          className="text-xs font-bold text-[#005288] hover:text-[#003e67] transition-colors cursor-pointer flex items-center gap-1 group/btn"
                         >
                           <span>View Full Details</span>
                           <span className="inline-block transition-transform duration-200 group-hover/btn:translate-x-1 font-bold">→</span>
@@ -966,7 +966,7 @@ function CitizenDashboardContent() {
               <button
                 type="button"
                 onClick={() => setActiveTab("map")}
-                className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer flex items-center gap-1"
+                className="text-xs font-bold text-[#005288] hover:underline cursor-pointer flex items-center gap-1"
               >
                 <span>🗺️ View on Full Screen Map →</span>
               </button>
@@ -1005,7 +1005,7 @@ function CitizenDashboardContent() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-full bg-orange-100 text-[#ff8c42] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                            <span className="rounded-full bg-blue-100 text-[#005288] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
                               {s.distanceKm} km away
                             </span>
                             <span className="text-[11px] text-slate-400">Refuge Site</span>
@@ -1074,7 +1074,7 @@ function CitizenDashboardContent() {
                       <button
                         type="button"
                         onClick={() => setActiveTab("map")}
-                        className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer"
+                        className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
                       >
                         📍 Show on Weather Map
                       </button>
@@ -1099,13 +1099,13 @@ function CitizenDashboardContent() {
         {activeTab === "volunteers" && (
           <div className="mt-8 space-y-6 animate-fade-in">
             {/* ── Volunteer Join CTA Banner ── */}
-            <div className="rounded-3xl border border-orange-200/90 bg-gradient-to-r from-orange-50/90 via-amber-50/60 to-white p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-r from-blue-50/90 via-amber-50/60 to-white p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#ff8c42] text-2xl text-white shadow-md shadow-orange-500/20">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#005288] text-2xl text-white shadow-md shadow-blue-600/20">
                   🤝
                 </span>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-orange-200 px-2.5 py-0.5 text-[10px] font-bold text-[#ff8c42] uppercase tracking-wider mb-1">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-[#005288] uppercase tracking-wider mb-1">
                     <span>🇱🇰</span> Certified Emergency Volunteers
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
@@ -1122,7 +1122,7 @@ function CitizenDashboardContent() {
                   type="button"
                   onClick={() => setVolunteerSubTab("apply")}
                   className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer flex items-center gap-1.5"
-                  style={{ backgroundColor: "#ff8c42" }}
+                  style={{ backgroundColor: "#005288" }}
                 >
                   <span>✍️ Apply as a Volunteer</span>
                 </button>
@@ -1161,7 +1161,7 @@ function CitizenDashboardContent() {
                   onClick={() => setVolunteerSubTab("apply")}
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                     volunteerSubTab === "apply"
-                      ? "bg-white text-[#ff8c42] shadow-2xs"
+                      ? "bg-white text-[#005288] shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -1179,7 +1179,7 @@ function CitizenDashboardContent() {
                 >
                   <span>📋 My Application Status</span>
                   {myVolApps.length > 0 && (
-                    <span className="rounded-full bg-[#ff8c42] px-1.5 py-0.2 text-[10px] text-white">
+                    <span className="rounded-full bg-[#005288] px-1.5 py-0.2 text-[10px] text-white">
                       {myVolApps.length}
                     </span>
                   )}
@@ -1209,7 +1209,7 @@ function CitizenDashboardContent() {
                   <button
                     type="button"
                     onClick={() => setVolunteerSubTab("apply")}
-                    className="text-xs font-bold text-[#ff8c42] hover:underline"
+                    className="text-xs font-bold text-[#005288] hover:underline"
                   >
                     + Submit New Application
                   </button>
@@ -1224,7 +1224,7 @@ function CitizenDashboardContent() {
                       type="button"
                       onClick={() => setVolunteerSubTab("apply")}
                       className="mt-4 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs"
-                      style={{ backgroundColor: "#ff8c42" }}
+                      style={{ backgroundColor: "#005288" }}
                     >
                       Apply Now
                     </button>
@@ -1238,13 +1238,13 @@ function CitizenDashboardContent() {
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-orange-50 text-xl border border-orange-200">
+                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-xl border border-blue-200">
                               🧑‍🚒
                             </span>
                             <div>
                               <div className="flex items-center gap-2">
                                 <h4 className="font-bold text-sm text-slate-900">{app.fullName}</h4>
-                                <span className="font-mono text-xs font-semibold text-[#ff8c42]">({app.id})</span>
+                                <span className="font-mono text-xs font-semibold text-[#005288]">({app.id})</span>
                               </div>
                               <p className="text-xs text-slate-500">
                                 {app.district} District · {app.city} · Applied {new Date(app.appliedAt).toLocaleDateString()}
@@ -1345,7 +1345,7 @@ function CitizenDashboardContent() {
                               type="button"
                               onClick={() => setVolunteerSubTab("apply")}
                               className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer hover:opacity-90"
-                              style={{ backgroundColor: "#ff8c42" }}
+                              style={{ backgroundColor: "#005288" }}
                             >
                               Re-Apply / Update Details →
                             </button>
@@ -1366,7 +1366,7 @@ function CitizenDashboardContent() {
                             <button
                               type="button"
                               onClick={() => setPreviewNicModal(app)}
-                              className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer"
+                              className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
                             >
                               Inspect NIC Document →
                             </button>
@@ -1400,7 +1400,7 @@ function CitizenDashboardContent() {
                                 Verified ✓
                               </span>
                             </div>
-                            <p className="text-xs text-[#ff8c42] font-bold mt-0.5">
+                            <p className="text-xs text-[#005288] font-bold mt-0.5">
                               📍 {v.distanceKm} km from your live location
                             </p>
                           </div>
@@ -1423,7 +1423,7 @@ function CitizenDashboardContent() {
                       <button
                         type="button"
                         onClick={() => setActiveTab("map")}
-                        className="text-xs font-bold text-[#ff8c42] hover:underline cursor-pointer"
+                        className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
                       >
                         📍 Locate on Map
                       </button>
@@ -1514,7 +1514,7 @@ function CitizenDashboardContent() {
             </button>
 
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#ff8c42]">
+              <span className="font-mono text-xs font-bold text-[#005288]">
                 {selectedInquiry.referenceCode}
               </span>
               <span className="text-slate-300">·</span>
@@ -1540,7 +1540,7 @@ function CitizenDashboardContent() {
 
             {/* Stepper / Completion Status */}
             {["fulfilled", "closed", "resolved"].includes(selectedInquiry.status.toLowerCase()) ? (
-              <div className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-emerald-50/30 border border-emerald-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
                 <div className="flex items-center gap-3">
                   <div className="h-9 w-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 ring-2 ring-emerald-200">
                     ✓
@@ -1558,10 +1558,10 @@ function CitizenDashboardContent() {
               <div className="mt-5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#ff8c42] animate-ping inline-block" />
+                    <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
                     <span>Dispatch Progress Status</span>
                   </span>
-                  <span className="text-[#ff8c42] font-black uppercase">{selectedInquiry.status.replace("_", " ")}</span>
+                  <span className="text-[#005288] font-black uppercase">{selectedInquiry.status.replace("_", " ")}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {PROGRESS_STEPS.map((step, i) => {
@@ -1575,7 +1575,7 @@ function CitizenDashboardContent() {
                           isDone
                             ? "bg-emerald-500"
                             : isCurrent
-                            ? "bg-[#ff8c42] shadow-[0_0_8px_rgba(255,140,66,0.5)]"
+                            ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
                             : "bg-slate-200"
                         }`}
                         title={step}
@@ -1620,7 +1620,7 @@ export default function ClassicCitizenDashboard() {
     <Suspense
       fallback={
         <div className="flex h-screen items-center justify-center bg-[#f8f9fa]">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#ff8c42] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#005288] border-t-transparent" />
         </div>
       }
     >

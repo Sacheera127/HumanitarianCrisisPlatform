@@ -75,10 +75,10 @@ export default function ClassicCitizenShell({
       <div className="p-3.5 pb-1 space-y-1.5">
         <Link
           href="/"
-          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-orange-50/60 hover:border-orange-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#ff8c42] transition shadow-2xs group"
+          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-blue-50/60 hover:border-blue-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#005288] transition shadow-2xs group"
         >
           <span className="flex items-center gap-2">
-            <span className="text-[#ff8c42] font-black transition-transform group-hover:-translate-x-1">←</span>
+            <span className="text-[#005288] font-black transition-transform group-hover:-translate-x-1">←</span>
             <span>Back to Home Website</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
@@ -89,13 +89,13 @@ export default function ClassicCitizenShell({
             if (onTabChange) onTabChange("new");
             else window.location.href = "/portal?tab=new";
           }}
-          className="w-full flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group cursor-pointer text-left"
+          className="w-full flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 px-3.5 py-2 text-xs font-bold text-[#005288] transition shadow-2xs group cursor-pointer text-left"
         >
           <span className="flex items-center gap-2">
             <span>🆘</span>
             <span>Submit Assistance Inquiry</span>
           </span>
-          <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">→</span>
+          <span className="text-[10px] uppercase tracking-wider text-[#005288] font-black group-hover:translate-x-0.5 transition-transform">→</span>
         </button>
       </div>
 
@@ -120,7 +120,7 @@ export default function ClassicCitizenShell({
                       }}
                       className={`w-full group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] text-left transition cursor-pointer ${
                         active
-                          ? "bg-orange-50 text-[#ff8c42] font-bold border-l-4 border-[#ff8c42] shadow-2xs"
+                          ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
                       }`}
                     >
@@ -128,7 +128,7 @@ export default function ClassicCitizenShell({
                         <span
                           className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
                             active
-                              ? "bg-orange-100/90 text-orange-600"
+                              ? "bg-blue-100/90 text-blue-700"
                               : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
                           }`}
                         >
@@ -137,7 +137,7 @@ export default function ClassicCitizenShell({
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.countKey && activeCount > 0 && (
-                        <span className="rounded-full bg-[#ff8c42] px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                        <span className="rounded-full bg-[#005288] px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
                           {activeCount}
                         </span>
                       )}
@@ -148,7 +148,7 @@ export default function ClassicCitizenShell({
                       onClick={() => setMobileOpen(false)}
                       className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${
                         active
-                          ? "bg-orange-50 text-[#ff8c42] font-bold border-l-4 border-[#ff8c42] shadow-2xs"
+                          ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
                           : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
                       }`}
                     >
@@ -156,7 +156,7 @@ export default function ClassicCitizenShell({
                         <span
                           className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
                             active
-                              ? "bg-orange-100/90 text-orange-600"
+                              ? "bg-blue-100/90 text-blue-700"
                               : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
                           }`}
                         >
@@ -165,7 +165,7 @@ export default function ClassicCitizenShell({
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.countKey && activeCount > 0 && (
-                        <span className="rounded-full bg-[#ff8c42] px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                        <span className="rounded-full bg-[#005288] px-2 py-0.5 text-[10px] font-bold text-white shadow-2xs">
                           {activeCount}
                         </span>
                       )}
@@ -242,7 +242,7 @@ export default function ClassicCitizenShell({
               <img
                 src={citizenUser.picture}
                 alt={citizenUser.fullName}
-                className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
+                className="h-9 w-9 rounded-full object-cover ring-2 ring-[#005288]"
                 referrerPolicy="no-referrer"
               />
               <div className="min-w-0">
@@ -314,7 +314,7 @@ export default function ClassicCitizenShell({
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <span>Citizen Portal</span>
                 <span>/</span>
-                <span className="text-[#ff8c42]">Sri Lanka DMC</span>
+                <span className="text-[#005288]">Sri Lanka DMC</span>
               </div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 truncate">
                 <span>{currentItem.icon}</span>
@@ -330,7 +330,7 @@ export default function ClassicCitizenShell({
               href="/"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition group"
             >
-              <span className="text-[#ff8c42] transition-transform group-hover:-translate-x-0.5">←</span>
+              <span className="text-[#005288] transition-transform group-hover:-translate-x-0.5">←</span>
               <span className="hidden sm:inline">Back to Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
@@ -356,11 +356,11 @@ export default function ClassicCitizenShell({
               <img
                 src={citizenUser.picture}
                 alt={citizenUser.fullName}
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0"
+                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#005288] shrink-0"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] shrink-0">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-xs font-bold text-[#005288] shrink-0">
                 🙋
               </span>
             )}

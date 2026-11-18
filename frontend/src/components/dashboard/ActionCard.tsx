@@ -14,7 +14,7 @@ export default function ActionCard({
   title,
   description,
   icon,
-  color = '#F97316',
+  color = '#005288',
   onClick,
   disabled = false,
   loading = false,
@@ -27,7 +27,7 @@ export default function ActionCard({
       className={`group relative flex flex-col items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-6 text-left transition-all min-h-[140px] ${
         disabled || loading
           ? 'cursor-not-allowed opacity-50'
-          : 'hover:scale-[1.02] hover:shadow-md hover:border-[#F97316]'
+          : 'hover:scale-[1.02] hover:shadow-md hover:border-[#005288]'
       }`}
     >
       {/* Icon Circle */}
@@ -46,7 +46,7 @@ export default function ActionCard({
 
       {/* Content */}
       <div className="flex-1">
-        <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#F97316] transition-colors">
+        <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#005288] transition-colors">
           {title}
         </h3>
         <p className="mt-1 text-sm text-slate-600 leading-snug">
@@ -55,7 +55,7 @@ export default function ActionCard({
       </div>
 
       {/* Arrow Icon */}
-      <div className="absolute bottom-5 right-5 text-slate-400 transition-all group-hover:text-[#F97316] group-hover:translate-x-1">
+      <div className="absolute bottom-5 right-5 text-slate-400 transition-all group-hover:text-[#005288] group-hover:translate-x-1">
         <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
         </svg>

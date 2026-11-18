@@ -430,7 +430,7 @@ export default function VolunteerHub() {
                       {/* Header tags */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#F97316]">
+                          <span className="font-mono text-xs font-bold text-[#005288]">
                             #{req.referenceCode}
                           </span>
                           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-700">
@@ -665,7 +665,7 @@ export default function VolunteerHub() {
                             <div>
                               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono text-xs font-bold text-[#F97316]">
+                                  <span className="font-mono text-xs font-bold text-[#005288]">
                                     #{req.referenceCode}
                                   </span>
                                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-700">

@@ -719,7 +719,7 @@ export default function NewsPage() {
                   <button
                     onClick={(e) => { e.stopPropagation(); setSelectedNews(leadStory); }}
                     className="shrink-0 rounded-xl px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer"
-                    style={{ backgroundColor: "#ff8c42" }}
+                    style={{ backgroundColor: "#005288" }}
                   >
                     Read Dossier ↗
                   </button>
@@ -836,7 +836,7 @@ export default function NewsPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search releases by keyword, year, or district..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c42] focus:bg-white focus:outline-hidden transition"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#005288] focus:bg-white focus:outline-hidden transition"
                   />
                   {searchQuery && (
                     <button
@@ -853,7 +853,7 @@ export default function NewsPage() {
                 <select
                   value={selectedDistrict}
                   onChange={(e) => setSelectedDistrict(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 focus:border-[#ff8c42] focus:bg-white focus:outline-hidden transition shrink-0 cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 focus:border-[#005288] focus:bg-white focus:outline-hidden transition shrink-0 cursor-pointer"
                 >
                   {DISTRICT_HOTSPOTS.map((d) => (
                     <option key={d.name} value={d.name}>
@@ -881,7 +881,7 @@ export default function NewsPage() {
                           ? "text-white shadow-2xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
-                      style={{ backgroundColor: active ? "#ff8c42" : undefined }}
+                      style={{ backgroundColor: active ? "#005288" : undefined }}
                     >
                       {cat === "All" ? "All Categories" : cat}
                     </button>
@@ -901,7 +901,7 @@ export default function NewsPage() {
                       setSelectedDistrict("All Island");
                       setTimeFilter("recent");
                     }}
-                    className="text-[#ff8c42] hover:underline font-bold cursor-pointer"
+                    className="text-[#005288] hover:underline font-bold cursor-pointer"
                   >
                     Reset Filters
                   </button>
@@ -930,7 +930,7 @@ export default function NewsPage() {
               <span className="text-5xl">🔎</span>
               <h3 className="text-lg font-bold text-slate-800 mt-3">No Records Found</h3>
               <p className="text-sm text-slate-500 mt-1">Try adjusting your search or filters.</p>
-              <button onClick={() => { setSearchQuery(""); setSelectedCategory("All"); setSelectedProvince("All"); setSelectedDistrict("All Island"); setTimeFilter("recent"); }} className="mt-5 rounded-xl px-5 py-2.5 text-sm font-bold text-white cursor-pointer" style={{ backgroundColor: "#ff8c42" }}>
+              <button onClick={() => { setSearchQuery(""); setSelectedCategory("All"); setSelectedProvince("All"); setSelectedDistrict("All Island"); setTimeFilter("recent"); }} className="mt-5 rounded-xl px-5 py-2.5 text-sm font-bold text-white cursor-pointer" style={{ backgroundColor: "#005288" }}>
                 Reset Filters
               </button>
             </div>
@@ -1050,11 +1050,11 @@ export default function NewsPage() {
               </div>
             ) : (
               <form onSubmit={handleSmsSubmit} className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                <select value={smsDistrict} onChange={(e) => setSmsDistrict(e.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-[#ff8c42] focus:outline-none">
+                <select value={smsDistrict} onChange={(e) => setSmsDistrict(e.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:border-[#005288] focus:outline-none">
                   {["Ratnapura", "Kegalle", "Kalutara", "Colombo", "Gampaha", "Galle", "Badulla", "Kandy", "Matara"].map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
-                <input type="tel" value={smsPhone} onChange={(e) => setSmsPhone(e.target.value)} placeholder="07X XXX XXXX" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#ff8c42] focus:outline-none" />
-                <button type="submit" className="rounded-xl px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 transition cursor-pointer" style={{ backgroundColor: "#ff8c42" }}>Subscribe Free</button>
+                <input type="tel" value={smsPhone} onChange={(e) => setSmsPhone(e.target.value)} placeholder="07X XXX XXXX" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#005288] focus:outline-none" />
+                <button type="submit" className="rounded-xl px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 transition cursor-pointer" style={{ backgroundColor: "#005288" }}>Subscribe Free</button>
               </form>
             )}
           </div>

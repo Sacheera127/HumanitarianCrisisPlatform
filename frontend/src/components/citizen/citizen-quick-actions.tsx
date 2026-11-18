@@ -38,7 +38,7 @@ export default function CitizenQuickActions({
         <button
           type="button"
           onClick={onRequestAssistance}
-          className="group flex flex-col justify-between rounded-2xl border border-orange-300 bg-gradient-to-br from-orange-500 to-[#F97316] p-4 text-left text-white shadow-xs hover:shadow-md transition cursor-pointer"
+          className="group flex flex-col justify-between rounded-2xl border border-blue-300 bg-gradient-to-br from-blue-600 to-[#005288] p-4 text-left text-white shadow-xs hover:shadow-md transition cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur-xs">
@@ -52,7 +52,7 @@ export default function CitizenQuickActions({
             <h3 className="text-sm font-bold tracking-tight text-white">
               Request Assistance
             </h3>
-            <p className="mt-0.5 text-xs text-orange-100">
+            <p className="mt-0.5 text-xs text-blue-100">
               Submit rescue, food, medical, or evacuation inquiry.
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function CitizenQuickActions({
               Notify DMC of rising flood, road block, or landslide.
             </p>
           </div>
-          <div className="mt-3 flex items-center justify-between text-xs font-semibold text-[#172033] group-hover:text-[#F97316]">
+          <div className="mt-3 flex items-center justify-between text-xs font-semibold text-[#172033] group-hover:text-[#005288]">
             <span>Report Hazard</span>
             <IconArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
           </div>

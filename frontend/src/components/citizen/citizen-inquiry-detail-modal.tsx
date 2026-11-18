@@ -78,7 +78,7 @@ export default function CitizenInquiryDetailModal({
         <div className="flex items-start justify-between border-b border-slate-100 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#F97316]">
+              <span className="font-mono text-xs font-bold text-[#005288]">
                 {inquiry.referenceCode}
               </span>
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-700">
@@ -269,7 +269,7 @@ export default function CitizenInquiryDetailModal({
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Add comments on responder arrival time, medical supplies, or boat assistance..."
-                className="h-16 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-2.5 text-xs text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none"
+                className="h-16 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-2.5 text-xs text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none"
               />
 
               <div className="flex justify-end gap-2">

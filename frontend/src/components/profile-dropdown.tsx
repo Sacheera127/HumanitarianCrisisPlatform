@@ -59,7 +59,7 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     return (
       <Link
         href="/login"
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-orange-300 hover:text-[#ff8c42] transition"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs hover:border-blue-300 hover:text-[#005288] transition"
       >
         <span>Sign in</span>
         <span>→</span>
@@ -97,7 +97,7 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
         <img
           src={user.picture || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"}
           alt={user.fullName}
-          className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
+          className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-2 ring-[#005288]"
           referrerPolicy="no-referrer"
         />
         <div className="hidden sm:flex flex-col text-left mr-0.5 max-w-[130px] md:max-w-[160px]">
@@ -128,7 +128,7 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
             <img
               src={user.picture || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"}
               alt={user.fullName}
-              className="h-10 w-10 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0"
+              className="h-10 w-10 rounded-full object-cover ring-2 ring-[#005288] shrink-0"
               referrerPolicy="no-referrer"
             />
             <div className="min-w-0 flex-1">
@@ -158,13 +158,13 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
               <Link
                 href="/portal"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-orange-50/70 hover:bg-orange-100/80 text-[#ff8c42] transition font-bold border border-orange-200/80"
+                className="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 text-[#005288] transition font-bold border border-blue-200/80"
               >
                 <span className="flex items-center gap-2">
                   <span>🙋</span>
                   <span>Citizen Dashboard</span>
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-orange-600 font-black">Open →</span>
+                <span className="text-[10px] uppercase tracking-wider text-blue-700 font-black">Open →</span>
               </Link>
             )}
 

@@ -98,7 +98,7 @@ const SRI_LANKA_DISASTER_NEWS: DisasterNewsItem[] = [
     year: "2023 - 2024",
     date: "November 2023 & May 2024",
     category: "Flash Floods & Hill Hazard",
-    categoryColor: "bg-teal-100 text-teal-800 border-teal-300",
+    categoryColor: "bg-blue-100 text-blue-800 border-blue-300",
     severity: "High Hazard Flash Emergency",
     title: "Central Highlands Cloudburst & Mountain Pass Disruptions",
     location: "Nuwara Eliya, Badulla, Kandy, Ratnapura, Ella, Hatton",

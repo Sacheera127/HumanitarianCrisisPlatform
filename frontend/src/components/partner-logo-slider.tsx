@@ -75,7 +75,7 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
           />
         </div>
         <div className="flex flex-col text-left whitespace-nowrap">
-          <span className="text-xs sm:text-[13px] font-black text-teal-800 tracking-wider uppercase leading-tight">NBRO</span>
+          <span className="text-xs sm:text-[13px] font-black text-blue-800 tracking-wider uppercase leading-tight">NBRO</span>
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 leading-tight mt-0.5">Landslide Safety</span>
         </div>
       </div>
