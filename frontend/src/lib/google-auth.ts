@@ -23,8 +23,20 @@ const AUTH_EVENT = "sl-dms-auth-change";
 /** Determine target dashboard URL based on user email or assigned roles */
 export function getDashboardForUserRoles(roles: string[] = [], email?: string): string {
   const normEmail = (email || "").toLowerCase().trim();
+  const r = roles.map((x) => x.toLowerCase());
 
-  // 1. Direct email-to-dashboard mapping for official authorized accounts
+  // 1. Dynamic role-based mapping (strictly respects admin role updates/promotions)
+  if (r.some((x) => x.includes("system admin") || x === "admin")) return "/dashboard/admin";
+  if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard";
+  if (r.some((x) => x.includes("logistics"))) return "/dashboard/resources";
+  if (r.some((x) => x.includes("volunteer coordinator"))) return "/dashboard/volunteers";
+  if (r.some((x) => x.includes("case manager"))) return "/dashboard/requests";
+  if (r.some((x) => x.includes("shelter admin") || x.includes("shelter"))) return "/dashboard/shelters";
+  if (r.some((x) => x.includes("partner officer") || x.includes("partner"))) return "/agencies";
+  if (r.some((x) => x.includes("volunteer") && !x.includes("coordinator"))) return "/volunteer";
+  if (r.some((x) => x.includes("donor"))) return "/donor";
+
+  // 2. Direct email-to-dashboard fallback for pre-seeded accounts
   if (normEmail === "coordinatorcrisissl@gmail.com") return "/dashboard";
   if (normEmail === "logisticscrisissl@gmail.com") return "/dashboard/resources";
   if (normEmail === "volunteerscrisis@gmail.com") return "/dashboard/volunteers";
@@ -34,21 +46,8 @@ export function getDashboardForUserRoles(roles: string[] = [], email?: string): 
   if (normEmail === "patnerofficer@gmail.com") return "/agencies";
   if (normEmail === "volunteercrisissl@gmail.com") return "/volunteer";
   if (normEmail === "donorcrisis@gmail.com") return "/donor";
-  if (normEmail === "sacheeranimesh@gmail.com") return "/portal";
 
-  // 2. Role-based fallback mapping
-  const r = roles.map((x) => x.toLowerCase());
-  if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard";
-  if (r.some((x) => x.includes("logistics"))) return "/dashboard/resources";
-  if (r.some((x) => x.includes("volunteer coordinator"))) return "/dashboard/volunteers";
-  if (r.some((x) => x.includes("case manager"))) return "/dashboard/requests";
-  if (r.some((x) => x.includes("system admin") || x === "admin")) return "/dashboard/admin";
-  if (r.some((x) => x.includes("shelter admin") || x.includes("shelter"))) return "/dashboard/shelters";
-  if (r.some((x) => x.includes("partner officer") || x.includes("partner"))) return "/agencies";
-  if (r.some((x) => x.includes("volunteer") && !x.includes("coordinator"))) return "/volunteer";
-  if (r.some((x) => x.includes("donor"))) return "/donor";
-
-  // 3. Default destination for Affected Person / citizen (including any unseeded new Google email)
+  // 3. Default destination for Affected Person / citizen (including sacheeranimesh@gmail.com and unassigned accounts)
   return "/portal";
 }
 

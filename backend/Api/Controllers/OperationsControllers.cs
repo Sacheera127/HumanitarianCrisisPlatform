@@ -908,24 +908,131 @@ public class AdminController : ApiControllerBase
 {
     private readonly AppDbContext _db; private readonly AuditService _audit;
     public AdminController(AppDbContext db, AuditService audit) { _db = db; _audit = audit; }
-    [HttpGet("users"), Authorize(Roles = "admin,coordinator")] public async Task<IActionResult> Users(CancellationToken ct) => Ok(await _db.Users.AsNoTracking().OrderByDescending(u => u.CreatedAt).Select(u => new { u.Id, u.Email, u.FullName, u.Role, u.IsActive, u.OrganisationId, u.CreatedAt, u.Phone, u.PreferredLanguage, OrganisationName = u.Organisation != null ? u.Organisation.Name : null }).ToListAsync(ct));
+
+    [HttpGet("users"), Authorize(Roles = "admin,coordinator,System Admin,Emergency Coordinator")]
+    public async Task<IActionResult> Users(CancellationToken ct)
+    {
+        var users = await _db.Users.AsNoTracking()
+            .Include(u => u.Organisation)
+            .Include(u => u.UserRoles)
+            .OrderByDescending(u => u.CreatedAt)
+            .ToListAsync(ct);
+
+        var result = users.Select(u =>
+        {
+            var rolesList = u.GetRolesList();
+            var friendlyRole = rolesList.Count > 0 ? rolesList[0] : (u.Role ?? Roles.AffectedPersonRole);
+            var normalizedRole = Roles.Normalize(friendlyRole);
+            return new
+            {
+                u.Id,
+                u.Email,
+                u.FullName,
+                Role = normalizedRole,
+                FriendlyRole = friendlyRole,
+                Roles = rolesList,
+                u.IsActive,
+                u.OrganisationId,
+                u.CreatedAt,
+                u.Phone,
+                u.PreferredLanguage,
+                OrganisationName = u.Organisation != null ? u.Organisation.Name : null
+            };
+        }).ToList();
+
+        return Ok(result);
+    }
+
     [HttpPost("users"), Authorize(Policy = Policies.AdminOnly)]
     public async Task<IActionResult> CreateUser([FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
     {
-        var email = b.GetProperty("email").GetString()!.ToLowerInvariant(); if (await _db.Users.AnyAsync(u => u.Email == email, ct)) throw new ConflictException("Email already in use");
-        var role = b.GetProperty("role").GetString()!; if (!Roles.All.Contains(role)) throw new ValidationException("Invalid role");
-        var u = new User { Email = email, FullName = b.GetProperty("fullName").GetString() ?? "", Role = role, PasswordHash = BCrypt.Net.BCrypt.HashPassword(b.GetProperty("password").GetString()!), OrganisationId = b.TryGetProperty("organisationId", out var o) && o.ValueKind == System.Text.Json.JsonValueKind.Number ? o.GetInt32() : null };
-        _db.Users.Add(u); await _db.SaveChangesAsync(ct); await _audit.LogAsync(Me, "admin.user_create", "user", u.Id, new { role }, ct); return Created(new { u.Id, u.Email, u.Role, u.FullName });
+        var email = b.GetProperty("email").GetString()!.ToLowerInvariant();
+        if (await _db.Users.AnyAsync(u => u.Email == email, ct)) throw new ConflictException("Email already in use");
+        var rawRole = b.GetProperty("role").GetString()!;
+        var friendly = Roles.ToFriendly(rawRole);
+        var normalized = Roles.Normalize(rawRole);
+        var u = new User
+        {
+            Email = email,
+            FullName = b.GetProperty("fullName").GetString() ?? "",
+            Role = friendly,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(b.GetProperty("password").GetString()!),
+            OrganisationId = b.TryGetProperty("organisationId", out var o) && o.ValueKind == System.Text.Json.JsonValueKind.Number ? o.GetInt32() : null,
+            UserRoles = new List<UserRole> { new() { Role = friendly } }
+        };
+        _db.Users.Add(u);
+        await _db.SaveChangesAsync(ct);
+        await _audit.LogAsync(Me, "admin.user_create", "user", u.Id, new { role = friendly }, ct);
+        return Created(new { u.Id, u.Email, Role = normalized, FriendlyRole = friendly, u.FullName });
     }
-    [HttpPost("organisations"), Authorize(Policy = Policies.AdminOnly)] public async Task<IActionResult> CreateOrg(Organisation o, CancellationToken ct) { o.Id = 0; _db.Organisations.Add(o); await _db.SaveChangesAsync(ct); return Created(o); }
+
+    [HttpPost("organisations"), Authorize(Policy = Policies.AdminOnly)]
+    public async Task<IActionResult> CreateOrg(Organisation o, CancellationToken ct)
+    {
+        o.Id = 0;
+        _db.Organisations.Add(o);
+        await _db.SaveChangesAsync(ct);
+        return Created(o);
+    }
+
     [HttpPatch("users/{id:int}"), Authorize(Policy = Policies.AdminOnly)]
     public async Task<IActionResult> Update(int id, [FromBody] System.Text.Json.JsonElement b, CancellationToken ct)
     {
-        if (id == Me.Id) throw new ConflictException("You cannot modify your own role/status");
-        var u = await _db.Users.FindAsync(new object[] { id }, ct) ?? throw new NotFoundException("User not found");
-        if (b.TryGetProperty("role", out var r)) { var role = r.GetString()!; if (!Roles.All.Contains(role)) throw new ValidationException("Invalid role"); u.Role = role; }
-        if (b.TryGetProperty("isActive", out var a)) u.IsActive = a.GetBoolean();
-        await _db.SaveChangesAsync(ct); await _audit.LogAsync(Me, "admin.user_update", "user", id, new { u.Role, u.IsActive }, ct); return Ok(new { u.Id, u.Role, u.IsActive });
+        var u = await _db.Users.Include(x => x.UserRoles).FirstOrDefaultAsync(x => x.Id == id, ct)
+            ?? throw new NotFoundException("User not found");
+
+        if (b.TryGetProperty("role", out var r))
+        {
+            var rawRole = r.GetString()!;
+            var friendly = Roles.ToFriendly(rawRole);
+            var normalized = Roles.Normalize(rawRole);
+
+            u.Role = friendly;
+
+            // Synchronize UserRoles list
+            if (u.UserRoles == null) u.UserRoles = new List<UserRole>();
+            u.UserRoles.Clear();
+            u.UserRoles.Add(new UserRole { UserId = u.Id, Role = friendly });
+
+            // If updated to Volunteer, ensure VolunteerProfile exists
+            if (normalized == Roles.Volunteer)
+            {
+                var hasProfile = await _db.VolunteerProfiles.AnyAsync(vp => vp.UserId == u.Id, ct);
+                if (!hasProfile)
+                {
+                    _db.VolunteerProfiles.Add(new VolunteerProfile
+                    {
+                        UserId = u.Id,
+                        Skills = "Emergency Response, First Aid",
+                        Languages = u.PreferredLanguage ?? "en",
+                        Availability = "available",
+                        Verified = true
+                    });
+                }
+            }
+        }
+
+        if (b.TryGetProperty("isActive", out var a))
+        {
+            u.IsActive = a.GetBoolean();
+        }
+
+        await _db.SaveChangesAsync(ct);
+        await _audit.LogAsync(Me, "admin.user_update", "user", id, new { u.Role, u.IsActive }, ct);
+
+        var rolesList = u.GetRolesList();
+        return Ok(new
+        {
+            u.Id,
+            u.Email,
+            u.FullName,
+            Role = Roles.Normalize(u.Role),
+            FriendlyRole = u.Role,
+            Roles = rolesList,
+            u.IsActive
+        });
     }
-    [HttpGet("organisations"), Authorize] public async Task<IActionResult> Orgs(CancellationToken ct) => Ok(await _db.Organisations.AsNoTracking().ToListAsync(ct));
+
+    [HttpGet("organisations"), Authorize]
+    public async Task<IActionResult> Orgs(CancellationToken ct) => Ok(await _db.Organisations.AsNoTracking().ToListAsync(ct));
 }
