@@ -393,11 +393,11 @@ export default function DonorPage() {
                 <img
                   src={donorPicture}
                   alt={donorName}
-                  className="h-12 w-12 rounded-full object-cover ring-3 ring-[#ff8c42] shadow-sm"
+                  className="h-12 w-12 rounded-full object-cover ring-3 ring-[#005288] shadow-sm"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-2xl text-[#ff8c42] shadow-xs">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-100 text-2xl text-[#005288] shadow-xs">
                   🤝
                 </span>
               )}
@@ -422,12 +422,12 @@ export default function DonorPage() {
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-700 flex items-center gap-1.5">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ff8c42] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#ff8c42]" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#005288] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#005288]" />
                 </span>
                 <span>Active Relief Pool:</span>
               </span>
-              <span className="font-mono text-[11px] font-bold text-[#ff8c42]">
+              <span className="font-mono text-[11px] font-bold text-[#005288]">
                 LKR 28,500,000 Matched
               </span>
             </div>
@@ -437,7 +437,7 @@ export default function DonorPage() {
               <select
                 value={selectedFocusCampaign}
                 onChange={(e) => setSelectedFocusCampaign(e.target.value)}
-                className="flex-1 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#ff8c42] truncate"
+                className="flex-1 rounded-xl bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#005288] truncate"
               >
                 <option value="all">📍 All Disaster Relief Campaigns</option>
                 {activeCampaigns.map((c) => (
@@ -497,7 +497,7 @@ export default function DonorPage() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Active Appeals
             </span>
-            <div className="text-xl sm:text-2xl font-black tabular-nums mt-0.5" style={{ color: "#ff8c42" }}>
+            <div className="text-xl sm:text-2xl font-black tabular-nums mt-0.5" style={{ color: "#005288" }}>
               {activeCampaignsCount}
             </div>
             <p className="text-[10px] text-slate-500 mt-0.5">
@@ -572,8 +572,8 @@ export default function DonorPage() {
               onClick={() => setActiveTab("material")}
               className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition flex items-center gap-1.5 ${
                 activeTab === "material"
-                  ? "bg-[#ff8c42] text-white shadow-xs"
-                  : "text-slate-700 hover:text-orange-700 hover:bg-orange-50"
+                  ? "bg-[#005288] text-white shadow-xs"
+                  : "text-slate-700 hover:text-blue-700 hover:bg-blue-50"
               }`}
             >
               <span>📦</span>
@@ -722,12 +722,12 @@ export default function DonorPage() {
 
             {/* ---------------- CARD 2: MATERIAL DONATION (GOODS) ---------------- */}
             {(activeTab === "all" || activeTab === "material") && (
-              <div className="rounded-3xl border-2 border-orange-500/20 bg-gradient-to-b from-orange-50/40 via-white to-white p-6 sm:p-7 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+              <div className="rounded-3xl border-2 border-blue-500/20 bg-gradient-to-b from-blue-50/40 via-white to-white p-6 sm:p-7 shadow-sm hover:shadow-md transition flex flex-col justify-between">
                 <form onSubmit={handleMaterialSubmit} className="flex flex-col justify-between h-full">
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-orange-100 text-2xl text-[#ff8c42] shadow-2xs">
+                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-100 text-2xl text-[#005288] shadow-2xs">
                           📦
                         </span>
                         <div>
@@ -735,7 +735,7 @@ export default function DonorPage() {
                             <h3 className="text-lg font-black text-slate-900">
                               Material & Relief Goods Donation
                             </h3>
-                            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-800">
+                            <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-800">
                               In-Kind Supplies
                             </span>
                           </div>
@@ -764,7 +764,7 @@ export default function DonorPage() {
                                 category: item.cat,
                               });
                             }}
-                            className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/60 transition truncate max-w-[280px]"
+                            className="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50/60 transition truncate max-w-[280px]"
                           >
                             + {item.name.split("(")[0]}
                           </button>
@@ -846,7 +846,7 @@ export default function DonorPage() {
                     <button
                       type="submit"
                       disabled={materialSubmitting}
-                      className="w-full rounded-2xl bg-[#ff8c42] hover:bg-[#e67329] active:scale-[0.99] py-3.5 px-4 text-sm font-bold text-white shadow-md shadow-orange-500/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full rounded-2xl bg-[#005288] hover:bg-[#003e67] active:scale-[0.99] py-3.5 px-4 text-sm font-bold text-white shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <span>{materialSubmitting ? "Generating Consignment Voucher…" : "Log Material Relief Consignment Voucher"}</span>
                       <span className="text-base">→</span>
@@ -898,7 +898,7 @@ export default function DonorPage() {
               type="button"
               onClick={() => setHistoryFilter("material")}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition ${
-                historyFilter === "material" ? "bg-white text-orange-700 shadow-2xs font-bold" : "text-slate-500"
+                historyFilter === "material" ? "bg-white text-blue-700 shadow-2xs font-bold" : "text-slate-500"
               }`}
             >
               📦 Material Goods
@@ -931,7 +931,7 @@ export default function DonorPage() {
                           💵 LKR Cash
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 border border-orange-200 px-2 py-0.5 text-[10px] font-bold text-orange-800">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-bold text-blue-800">
                           📦 Material
                         </span>
                       )}
@@ -1331,7 +1331,7 @@ export default function DonorPage() {
       {materialSuccessVoucher && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
           <div className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 text-center space-y-4">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-orange-100 text-3xl text-[#ff8c42] shadow-md ring-8 ring-orange-50">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-blue-100 text-3xl text-[#005288] shadow-md ring-8 ring-blue-50">
               📦
             </div>
 
@@ -1345,10 +1345,10 @@ export default function DonorPage() {
             </div>
 
             {/* Consignment Voucher Box */}
-            <div className="rounded-2xl border border-dashed border-orange-300 bg-orange-50/50 p-4 text-left space-y-2 text-xs">
+            <div className="rounded-2xl border border-dashed border-blue-300 bg-blue-50/50 p-4 text-left space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Voucher Code:</span>
-                <span className="font-mono font-bold text-orange-800">{materialSuccessVoucher.code}</span>
+                <span className="font-mono font-bold text-blue-800">{materialSuccessVoucher.code}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Items Pledged:</span>
@@ -1362,7 +1362,7 @@ export default function DonorPage() {
                   {materialSuccessVoucher.warehouse}
                 </span>
               </div>
-              <div className="flex justify-between pt-1 border-t border-orange-200/60">
+              <div className="flex justify-between pt-1 border-t border-blue-200/60">
                 <span className="text-slate-500">Dispatch Status:</span>
                 <span className="font-bold text-emerald-700">Awaiting Depot Delivery / Pickup</span>
               </div>

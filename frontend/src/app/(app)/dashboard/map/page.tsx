@@ -164,7 +164,7 @@ export default function MapPage() {
             lat: mapCenter.lat,
             lng: mapCenter.lng,
             label: `🎯 <b>${selectedDistrict}</b><br/>Operational Focus Hub`,
-            color: "#F97316",
+            color: "#005288",
           },
         ]
       : []),
@@ -200,7 +200,7 @@ export default function MapPage() {
             lng: mapCenter.lng,
             radiusKm: 8,
             label: `Focus Area: ${selectedDistrict}`,
-            color: "#F97316",
+            color: "#005288",
           },
         ]
       : []),
@@ -231,7 +231,7 @@ export default function MapPage() {
       {/* ── 1. Top GIS Command Header ── */}
       <div className="relative overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs">
         {/* Subtle decorative top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-[#F97316] to-emerald-500" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-[#005288] to-emerald-500" />
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           {/* Left: Custom SVG Tactical GIS Icon + Title */}
@@ -248,9 +248,9 @@ export default function MapPage() {
                 <path d="M38 22L49 17V47L38 52V22Z" fill="#38BDF8" fillOpacity="0.3" stroke="#38BDF8" strokeWidth="1.5" />
 
                 {/* Waypoint Marker in Center */}
-                <circle cx="32" cy="28" r="6" fill="#F97316" />
+                <circle cx="32" cy="28" r="6" fill="#005288" />
                 <circle cx="32" cy="28" r="2.5" fill="white" />
-                <path d="M32 34V39" stroke="#F97316" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M32 34V39" stroke="#005288" strokeWidth="2.5" strokeLinecap="round" />
 
                 {/* Hazard Circle */}
                 <circle cx="43" cy="26" r="3.5" stroke="#EF4444" strokeWidth="1.5" strokeDasharray="2 2" />
@@ -301,7 +301,7 @@ export default function MapPage() {
                   setMapZoom(d.zoom);
                 }
               }}
-              className="h-10 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-bold text-slate-700 focus:border-[#F97316] focus:outline-none transition cursor-pointer shadow-2xs"
+              className="h-10 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 text-xs font-bold text-slate-700 focus:border-[#005288] focus:outline-none transition cursor-pointer shadow-2xs"
             >
               <option value="">🎯 Jump to Hub District…</option>
               {DISTRICT_PRESETS.map((d) => (
@@ -313,7 +313,7 @@ export default function MapPage() {
 
             {/* Live Clock Pill */}
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#F97316]" />
+              <IconClock className="h-4 w-4 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
             </div>
@@ -496,7 +496,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-bold text-sm text-[#172033] flex items-center gap-1.5">
-                  <IconMapPin className="h-4 w-4 text-[#F97316]" />
+                  <IconMapPin className="h-4 w-4 text-[#005288]" />
                   <span>Geocoding & Location Resolver</span>
                 </h3>
                 <p className="text-xs text-[#64748B] mt-0.5">
@@ -569,7 +569,7 @@ export default function MapPage() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h3 className="font-bold text-sm text-[#172033] flex items-center gap-1.5">
-                  <IconCompass className="h-4 w-4 text-[#F97316]" />
+                  <IconCompass className="h-4 w-4 text-[#005288]" />
                   <span>Emergency Dispatch Distance & ETA</span>
                 </h3>
                 <p className="text-xs text-[#64748B] mt-0.5">

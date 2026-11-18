@@ -189,7 +189,7 @@ export default function AnalyticsPage() {
                 {/* Analytical Bar Vectors */}
                 <rect x="14" y="36" width="6" height="16" rx="2" fill="#38BDF8" fillOpacity="0.8" />
                 <rect x="24" y="26" width="6" height="26" rx="2" fill="#38BDF8" />
-                <rect x="34" y="18" width="6" height="34" rx="2" fill="#F97316" />
+                <rect x="34" y="18" width="6" height="34" rx="2" fill="#005288" />
                 <rect x="44" y="28" width="6" height="24" rx="2" fill="#10B981" />
 
                 {/* Trend line */}
@@ -232,7 +232,7 @@ export default function AnalyticsPage() {
           <div className="flex flex-wrap items-center gap-2.5 xl:justify-end shrink-0">
             {/* Live Clock Pill */}
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#F97316]" />
+              <IconClock className="h-4 w-4 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
             </div>
@@ -387,12 +387,12 @@ export default function AnalyticsPage() {
           </div>
 
           {/* 6. Resource Utilisation */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs border-l-4 border-l-[#F97316] hover:shadow-sm transition">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs border-l-4 border-l-[#005288] hover:shadow-sm transition">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Resource Utilisation
               </span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <IconPackage className="h-4 w-4" />
               </div>
             </div>
@@ -400,13 +400,13 @@ export default function AnalyticsPage() {
               <span className="text-2xl font-black text-[#172033] tabular-nums">
                 {m.resources.utilisationPct}%
               </span>
-              <span className="text-xs font-semibold text-orange-600">
+              <span className="text-xs font-semibold text-blue-600">
                 {m.resources.lowStock} low-stock lines
               </span>
             </div>
             <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full bg-[#F97316] rounded-full transition-all duration-500"
+                className="h-full bg-[#005288] rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(100, m.resources.utilisationPct)}%` }}
               />
             </div>

@@ -24,7 +24,7 @@ export default function InquiriesPage() {
 
             {/* Left Side: Hero Info & Direct Hotline Dispatch */}
             <div className="pt-1 lg:pt-2">
-              {/* Trust Badge with template orange accent */}
+              {/* Trust Badge with FEMA blue accent */}
               <div
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold"
                 style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}

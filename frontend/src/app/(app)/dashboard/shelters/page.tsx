@@ -955,12 +955,12 @@ export default function SheltersPage() {
                             <div key={i} className="flex flex-col items-center flex-1 gap-1">
                               <div className="w-full flex items-end justify-center" style={{ height: "36px" }}>
                                 <div
-                                  className={`w-full rounded-t transition-all ${isToday ? "bg-[#F97316]" : "bg-slate-300"}`}
+                                  className={`w-full rounded-t transition-all ${isToday ? "bg-[#005288]" : "bg-slate-300"}`}
                                   style={{ height: `${pct}%` }}
                                   title={`${v} people`}
                                 />
                               </div>
-                              <span className={`text-[9px] font-semibold ${isToday ? "text-[#F97316]" : "text-slate-400"}`}>
+                              <span className={`text-[9px] font-semibold ${isToday ? "text-[#005288]" : "text-slate-400"}`}>
                                 {days[i]}
                               </span>
                             </div>

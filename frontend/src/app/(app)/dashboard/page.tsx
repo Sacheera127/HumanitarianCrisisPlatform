@@ -183,7 +183,7 @@ export default function DashboardPage() {
       {/* ── 1. Top Mission Control Header ── */}
       <div className="relative overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs">
         {/* Subtle decorative top bar */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-[#F97316] to-emerald-500" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-[#005288] to-emerald-500" />
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           {/* Left: Custom Radar App Icon + Title */}
@@ -199,16 +199,16 @@ export default function DashboardPage() {
                 {/* Radar Grid Circles */}
                 <circle cx="32" cy="32" r="22" stroke="#38BDF8" strokeOpacity="0.2" strokeWidth="1.5" strokeDasharray="3 3" />
                 <circle cx="32" cy="32" r="14" stroke="#38BDF8" strokeOpacity="0.4" strokeWidth="1.5" />
-                <circle cx="32" cy="32" r="6" fill="#F97316" />
+                <circle cx="32" cy="32" r="6" fill="#005288" />
 
                 {/* Pulsing Beacon Dot */}
                 <circle cx="32" cy="32" r="2.5" fill="white" />
 
                 {/* Tactical Reticle Lines */}
-                <line x1="32" y1="6" x2="32" y2="15" stroke="#F97316" strokeWidth="2" strokeLinecap="round" />
-                <line x1="32" y1="49" x2="32" y2="58" stroke="#F97316" strokeWidth="2" strokeLinecap="round" />
-                <line x1="6" y1="32" x2="15" y2="32" stroke="#F97316" strokeWidth="2" strokeLinecap="round" />
-                <line x1="49" y1="32" x2="58" y2="32" stroke="#F97316" strokeWidth="2" strokeLinecap="round" />
+                <line x1="32" y1="6" x2="32" y2="15" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
+                <line x1="32" y1="49" x2="32" y2="58" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
+                <line x1="6" y1="32" x2="15" y2="32" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
+                <line x1="49" y1="32" x2="58" y2="32" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
 
                 {/* Blip */}
                 <circle cx="44" cy="22" r="2.5" fill="#10B981" />
@@ -250,7 +250,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center gap-2.5 xl:justify-end shrink-0">
             {/* Live Clock Pill */}
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#F97316]" />
+              <IconClock className="h-4 w-4 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
             </div>
@@ -300,7 +300,7 @@ export default function DashboardPage() {
 
       {/* ── 2. Active Crisis Incident Card (Clean Luxury Light Theme) ── */}
       {active && (
-        <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 shadow-xs border-l-4 border-l-[#F97316]">
+        <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 shadow-xs border-l-4 border-l-[#005288]">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             {/* Left Column: Disaster Metadata & Telemetry */}
             <div className="space-y-3.5 max-w-3xl">
@@ -311,7 +311,7 @@ export default function DashboardPage() {
                   ACTIVE OPERATION · {active.type.toUpperCase()}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200/80 px-3 py-1 text-xs font-bold text-slate-700">
-                  <IconMapPin className="h-3.5 w-3.5 text-[#F97316]" />
+                  <IconMapPin className="h-3.5 w-3.5 text-[#005288]" />
                   {active.region}, {active.country}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/90 px-3 py-1 text-xs font-bold text-emerald-700">
@@ -387,7 +387,7 @@ export default function DashboardPage() {
                   type="button"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white px-5 py-2.5 text-xs font-bold shadow-xs transition cursor-pointer"
                 >
-                  <IconMapPin className="h-4 w-4 text-[#F97316]" />
+                  <IconMapPin className="h-4 w-4 text-[#005288]" />
                   <span>Launch Tactical Map →</span>
                 </button>
               </Link>
@@ -588,7 +588,7 @@ export default function DashboardPage() {
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Critical Supplies
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                   <IconPackage className="h-4 w-4" />
                 </div>
               </div>
@@ -596,7 +596,7 @@ export default function DashboardPage() {
                 <span className="text-2xl font-black text-[#172033] tabular-nums">
                   {m.resources.lowStock}
                 </span>
-                <span className="text-xs font-semibold text-orange-600">Low stock lines</span>
+                <span className="text-xs font-semibold text-blue-600">Low stock lines</span>
               </div>
               <p className="mt-1 text-[11px] text-slate-400">Disaster relief warehouses notified</p>
             </div>
@@ -627,7 +627,7 @@ export default function DashboardPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-slate-700 focus:border-[#F97316] focus:outline-none transition cursor-pointer"
+                className="h-9 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-slate-700 focus:border-[#005288] focus:outline-none transition cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 {categories.map((c) => (
@@ -646,7 +646,7 @@ export default function DashboardPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search reference, victim, location..."
-                className="h-9 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-8 text-xs text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none transition"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-8 text-xs text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none transition"
               />
               {searchTerm && (
                 <button
@@ -684,7 +684,7 @@ export default function DashboardPage() {
         <div className="mt-4">
           {!reqs ? (
             <div className="py-16 text-center text-xs text-slate-500">
-              <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-[#F97316] mb-3" />
+              <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-[#005288] mb-3" />
               <p className="font-semibold text-slate-700">Connecting to National Telemetry Engine…</p>
             </div>
           ) : filteredReqs.length === 0 ? (
@@ -725,7 +725,7 @@ export default function DashboardPage() {
                                   : r.priorityScore >= 75
                                   ? "bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-rose-500/30"
                                   : r.priorityScore >= 55
-                                  ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/30"
+                                  ? "bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-amber-500/30"
                                   : r.priorityScore >= 35
                                   ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
                                   : "bg-slate-200 text-slate-700"
@@ -744,7 +744,7 @@ export default function DashboardPage() {
 
                         {/* Title, Ref, Requester & Geo */}
                         <td className="py-3.5 px-4 max-w-md">
-                          <p className="font-bold text-sm text-[#0F172A] group-hover:text-[#F97316] transition line-clamp-1">
+                          <p className="font-bold text-sm text-[#0F172A] group-hover:text-[#005288] transition line-clamp-1">
                             {r.title}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#64748B]">
@@ -755,7 +755,7 @@ export default function DashboardPage() {
                             <span className="font-semibold text-slate-700">{r.requesterName}</span>
                             <span>•</span>
                             <span className="inline-flex items-center gap-1 text-slate-500 truncate max-w-[180px]">
-                              <IconMapPin className="h-3 w-3 text-[#F97316] shrink-0" />
+                              <IconMapPin className="h-3 w-3 text-[#005288] shrink-0" />
                               {r.locationText}
                             </span>
                           </div>
