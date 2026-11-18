@@ -28,9 +28,9 @@ export default function AdminPage() {
   const [af, setAf] = useState({ title: "", body: "", severity: "warning" });
   const act = async (fn: () => Promise<unknown>, ok: string) => { try { await fn(); setMsg(ok); reload(); reloadO(); reloadA(); reloadJ(); reloadC(); } catch (e) { setMsg((e as Error).message); } };
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
       <PageHeader title="Administration" sub={<>Users & RBAC, organisations, crisis events, emergency announcements, audit log, async jobs and integration health.</>} />
-      <div className="flex gap-1">{(["users", "crises", "audit", "system"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3 py-1 text-xs ${tab === t ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200"}`}>{t}</button>)}</div>
+      <div className="flex gap-1.5">{(["users", "crises", "audit", "system"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-3.5 py-1 text-xs font-bold transition capitalize cursor-pointer ${tab === t ? "bg-[#005288] text-white shadow-2xs" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{t}</button>)}</div>
       {msg && <Alert tone="blue">{msg}</Alert>}
       {tab === "users" && (
         <div className="grid gap-6 lg:grid-cols-3">
