@@ -337,26 +337,33 @@ export default async function HomePage() {
               </p>
 
               {/* Navigation Action Buttons matching template */}
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link
-                  href="/inquiries"
-                  className="rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
-                  style={{ backgroundColor: "#005288" }}
-                >
-                  🆘 Send Assistance Inquiry
-                </Link>
-                <Link
-                  href="/campaigns"
-                  className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-6 py-3.5 text-sm font-bold text-slate-700 shadow-xs transition"
-                >
-                  🎁 Donation Campaigns (Live Meter)
-                </Link>
-                <Link
-                  href="/contacts"
-                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition shadow-xs"
-                >
-                  📞 Call 119 / 1990
-                </Link>
+              <div className="mt-7 space-y-3">
+                {/* Row 1: Send Assistance Inquiry + Donation Campaigns on the exact same line */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Link
+                    href="/inquiries"
+                    className="inline-flex w-full items-center justify-center rounded-xl px-3 py-3.5 text-center text-xs sm:text-sm font-bold text-white shadow-md transition hover:opacity-95 active:scale-[0.98] whitespace-nowrap"
+                    style={{ backgroundColor: "#005288" }}
+                  >
+                    <span>🆘 Send Assistance Inquiry</span>
+                  </Link>
+                  <Link
+                    href="/campaigns"
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-3.5 text-center text-xs sm:text-sm font-bold text-slate-700 shadow-xs transition active:scale-[0.98] whitespace-nowrap"
+                  >
+                    <span>🎁 Donation Campaigns (Live Meter)</span>
+                  </Link>
+                </div>
+
+                {/* Row 2: Call 119 / 1990 spanning the full combined width of the buttons above */}
+                <div>
+                  <Link
+                    href="/contacts"
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-3.5 text-center text-sm font-bold text-white transition shadow-md hover:shadow-lg active:scale-[0.98]"
+                  >
+                    <span>📞 Call 119 / 1990</span>
+                  </Link>
+                </div>
               </div>
 
               {/* Micro-trust indicators */}
