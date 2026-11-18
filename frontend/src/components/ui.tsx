@@ -110,7 +110,7 @@ export function Empty({ children, icon = "◌" }: { children: ReactNode; icon?: 
   return (
     <div className="grid place-items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center">
       <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-white text-lg text-slate-400 shadow-sm ring-1 ring-slate-200">{icon}</span>
-      <p className="text-sm text-slate-500">{children}</p>
+      <div className="text-sm text-slate-500">{children}</div>
     </div>
   );
 }
