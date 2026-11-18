@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -21,10 +20,6 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: "Administration",
-    items: [{ href: "/dashboard/admin", label: "System Administration", icon: "⚙️", roles: ["admin", "coordinator"] }],
-  },
-  {
     title: "Field & Resource Logistics",
     items: [
       { href: "/dashboard/resources", label: "Resources & Warehouses", icon: "📦", roles: ["logistics_manager", "coordinator", "admin", "partner_officer", "case_manager"] },
@@ -40,6 +35,10 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer", "coordinator", "admin"] },
       { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor", "coordinator", "admin"] },
     ],
+  },
+  {
+    title: "Administration",
+    items: [{ href: "/dashboard/admin", label: "System Administration", icon: "⚙️", roles: ["admin", "coordinator"] }],
   },
 ];
 
@@ -151,16 +150,13 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <div className="relative h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs bg-white flex items-center justify-center">
-          <Image
-            src="/images/sl-dms-logo.jpg"
-            alt="SL-DMS Sri Lanka Logo"
-            width={64}
-            height={64}
-            className="h-full w-full object-contain scale-[1.55] transition-transform"
-            priority
+        <div className="relative shrink-0">
+          <img
+            src="/images/sl-dms-logo.png"
+            alt="SL-DMS Sri Lanka"
+            className="h-11 w-11 rounded-2xl object-contain bg-white p-1 border border-slate-200/90 shadow-sm"
           />
-          <span className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
         </div>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
