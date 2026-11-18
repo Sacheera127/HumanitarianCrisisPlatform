@@ -108,7 +108,7 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     const load = () =>
       api<Notification[]>("/api/notifications")
         .then((n) => alive && setNotifs(n))
-        .catch(() => {});
+        .catch(() => { });
     load();
     const t = setInterval(load, 15000);
     return () => {
@@ -150,14 +150,10 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <div className="relative shrink-0">
-          <img
-            src="/images/sl-dms-logo.png"
-            alt="SL-DMS Sri Lanka"
-            className="h-11 w-11 rounded-2xl object-contain bg-white p-1 border border-slate-200/90 shadow-sm"
-          />
+        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
+          🆘
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-        </div>
+        </span>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
           <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
@@ -168,23 +164,23 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
       <div className="p-3.5 pb-1 space-y-1.5">
         <Link
           href="/"
-          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-blue-50/60 hover:border-blue-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#005288] transition shadow-2xs group"
+          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-orange-50/60 hover:border-orange-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#ff8c42] transition shadow-2xs group"
         >
           <span className="flex items-center gap-2">
-            <span className="text-[#005288] font-black transition-transform group-hover:-translate-x-1">←</span>
+            <span className="text-[#ff8c42] font-black transition-transform group-hover:-translate-x-1">←</span>
             <span>Back to Home Website</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
         </Link>
         <Link
           href="/portal"
-          className="w-full flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 px-3.5 py-2 text-xs font-bold text-[#005288] transition shadow-2xs group cursor-pointer text-left"
+          className="w-full flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group cursor-pointer text-left"
         >
           <span className="flex items-center gap-2">
             <span>📋</span>
             <span>Citizen Emergency Desk</span>
           </span>
-          <span className="text-[10px] uppercase tracking-wider text-[#005288] font-black group-hover:translate-x-0.5 transition-transform">
+          <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">
             →
           </span>
         </Link>
@@ -204,19 +200,17 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
                   <li key={n.href}>
                     <Link
                       href={n.href}
-                      className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${
-                        active
-                          ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
-                      }`}
+                      className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${active
+                        ? "bg-orange-50 text-[#ff8c42] font-bold border-l-4 border-[#ff8c42] shadow-2xs"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <span
-                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
-                            active
-                              ? "bg-blue-100/90 text-blue-700"
-                              : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
-                          }`}
+                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${active
+                            ? "bg-orange-100/90 text-orange-600"
+                            : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
+                            }`}
                         >
                           {n.icon}
                         </span>
@@ -272,11 +266,11 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               src={googlePicture}
               alt={user.fullName}
               referrerPolicy="no-referrer"
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#005288] shrink-0"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0"
               onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
           ) : (
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#005288] shrink-0">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#ff8c42] shrink-0">
               {initials(user.fullName)}
             </span>
           )}
@@ -337,7 +331,7 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <span>{current ? groups.find((g) => g.items.includes(current))?.title : "Operations"}</span>
                 <span>/</span>
-                <span className="text-[#005288]">Sri Lanka DMC</span>
+                <span className="text-[#ff8c42]">Sri Lanka DMC</span>
               </div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 truncate">
                 <span>{current?.icon ?? "🎯"}</span>
@@ -353,7 +347,7 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               href="/"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition group"
             >
-              <span className="text-[#005288] transition-transform group-hover:-translate-x-0.5">←</span>
+              <span className="text-[#ff8c42] transition-transform group-hover:-translate-x-0.5">←</span>
               <span className="hidden sm:inline">Back to Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
@@ -420,13 +414,13 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
                 alt={user.fullName}
                 referrerPolicy="no-referrer"
                 title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#005288] shrink-0 cursor-pointer"
+                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0 cursor-pointer"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
             ) : (
               <span
                 title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
-                className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-xs font-bold text-[#005288] ring-2 ring-[#005288] shrink-0"
+                className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] ring-2 ring-[#ff8c42] shrink-0"
               >
                 {initials(user.fullName)}
               </span>
