@@ -290,9 +290,9 @@ export default function WeatherCrisisMap({
     // 1. Accuracy & Pulse halo circle
     L.circle([userLocation.lat, userLocation.lng], {
       radius: 450,
-      color: "#ff8c42",
+      color: "#005288",
       weight: 2,
-      fillColor: "#ff8c42",
+      fillColor: "#005288",
       fillOpacity: 0.18,
     }).addTo(group);
 
@@ -301,8 +301,8 @@ export default function WeatherCrisisMap({
       className: "custom-user-beacon",
       html: `
         <div style="position:relative; width:28px; height:28px;">
-          <span style="position:absolute; width:28px; height:28px; border-radius:9999px; background-color:#ff8c42; opacity:0.6; animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
-          <span style="position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:9999px; background:#ff8c42; border:3px solid #ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.4); display:grid; place-items:center; color:#fff; font-size:10px; font-weight:bold;">📍</span>
+          <span style="position:absolute; width:28px; height:28px; border-radius:9999px; background-color:#005288; opacity:0.6; animation:ping 1.5s cubic-bezier(0,0,0.2,1) infinite;"></span>
+          <span style="position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:9999px; background:#005288; border:3px solid #ffffff; box-shadow:0 2px 8px rgba(0,0,0,0.4); display:grid; place-items:center; color:#fff; font-size:10px; font-weight:bold;">📍</span>
         </div>
       `,
       iconSize: [28, 28],
@@ -312,7 +312,7 @@ export default function WeatherCrisisMap({
     L.marker([userLocation.lat, userLocation.lng], { icon: userIcon, zIndexOffset: 1000 })
       .bindPopup(`
         <div style="font-family:inherit; min-width:180px; padding:2px;">
-          <div style="display:inline-block; background:#ffedd5; color:#c2410c; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:9999px; text-transform:uppercase;">
+          <div style="display:inline-block; background:#ccfbf1; color:#00223b; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:9999px; text-transform:uppercase;">
             Your Live Position
           </div>
           <h4 style="margin:6px 0 2px; font-weight:bold; font-size:13px; color:#0f172a;">Detected GPS Location</h4>
@@ -408,7 +408,7 @@ export default function WeatherCrisisMap({
               }">
                 ${freeBeds === 0 ? "At Maximum Capacity (100%)" : `${freeBeds} Free Beds (${occupancyPct}% full)`}
               </span>
-              ${s.distanceKm != null ? `<span style="font-size:10px; font-weight:bold; color:#ff8c42;">${s.distanceKm} km away</span>` : ""}
+              ${s.distanceKm != null ? `<span style="font-size:10px; font-weight:bold; color:#005288;">${s.distanceKm} km away</span>` : ""}
             </div>
             <h4 style="margin:0 0 4px; font-weight:bold; font-size:13px; color:#0f172a;">${s.name}</h4>
             <p style="margin:0 0 4px; font-size:11px; color:#64748b;">${s.address || "Sri Lanka"}</p>
@@ -448,7 +448,7 @@ export default function WeatherCrisisMap({
               <span style="font-size:10px; font-weight:bold; padding:2px 6px; border-radius:9999px; background:#eff6ff; color:#1d4ed8;">
                 ✓ Verified Volunteer
               </span>
-              ${v.distanceKm != null ? `<span style="font-size:10px; font-weight:bold; color:#ff8c42;">${v.distanceKm} km away</span>` : ""}
+              ${v.distanceKm != null ? `<span style="font-size:10px; font-weight:bold; color:#005288;">${v.distanceKm} km away</span>` : ""}
             </div>
             <h4 style="margin:0 0 2px; font-weight:bold; font-size:13px; color:#0f172a;">${v.name}</h4>
             <p style="margin:0 0 4px; font-size:11px; color:#64748b;">Skills: <strong>${v.skills}</strong></p>
@@ -491,7 +491,7 @@ export default function WeatherCrisisMap({
               weather.riskLevel === "critical"
                 ? "linear-gradient(90deg, #fee2e2 0%, #fef2f2 100%)"
                 : weather.riskLevel === "high"
-                ? "linear-gradient(90deg, #ffedd5 0%, #fff7ed 100%)"
+                ? "linear-gradient(90deg, #ccfbf1 0%, #fff7ed 100%)"
                 : "linear-gradient(90deg, #f0fdf4 0%, #f8fafc 100%)",
           }}
         >
@@ -514,7 +514,7 @@ export default function WeatherCrisisMap({
             <div className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
               <span>{weather.condition}</span>
               <span className="text-slate-400">·</span>
-              <span style={{ color: "#ff8c42" }}>{weather.temperature}°C</span>
+              <span style={{ color: "#005288" }}>{weather.temperature}°C</span>
             </div>
             <span className="text-slate-500 hidden md:inline">
               🌧️ Rain: <strong>{weather.precipitation} mm</strong> · 💨 Wind:{" "}
@@ -682,7 +682,7 @@ export default function WeatherCrisisMap({
         {/* Map Legend Overlay (Bottom-Right) */}
         <div className="absolute bottom-4 right-4 z-[400] rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 p-2.5 shadow-lg text-[10px] space-y-1 font-semibold text-slate-700 hidden sm:block">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff8c42] ring-2 ring-orange-200 inline-block"></span>
+            <span className="h-2.5 w-2.5 rounded-full bg-[#005288] ring-2 ring-blue-200 inline-block"></span>
             <span>You (Live GPS)</span>
           </div>
           <div className="flex items-center gap-1.5">

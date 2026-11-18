@@ -112,7 +112,7 @@ export default function CitizenWelcomeBar({
           {/* Left: Greeting & Date */}
           <div>
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#F97316]"></span>
+              <span className="h-2 w-2 rounded-full bg-[#005288]"></span>
               <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 Sri Lanka National Disaster Management System
               </span>
@@ -156,7 +156,7 @@ export default function CitizenWelcomeBar({
             {/* GPS & District Switcher */}
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#F5F7FA] p-1.5">
               <div className="flex items-center gap-1.5 pl-2 text-xs font-semibold text-slate-700">
-                <IconMapPin className="h-4 w-4 text-[#F97316] shrink-0" />
+                <IconMapPin className="h-4 w-4 text-[#005288] shrink-0" />
                 <span className="font-mono text-[11px] text-[#172033] tabular-nums hidden sm:inline">
                   {coords.lat.toFixed(2)}°N, {coords.lng.toFixed(2)}°E
                 </span>
@@ -171,7 +171,7 @@ export default function CitizenWelcomeBar({
                     onDistrictSelect(selected.lat, selected.lng, selected.name);
                   }
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-[#172033] focus:border-[#F97316] focus:outline-none"
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-[#172033] focus:border-[#005288] focus:outline-none"
               >
                 {DISTRICT_PRESETS.map((d) => (
                   <option key={d.name} value={`${d.lat},${d.lng}`}>
@@ -184,7 +184,7 @@ export default function CitizenWelcomeBar({
                 type="button"
                 onClick={onDetectGps}
                 title="Detect Real Device GPS"
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#F97316] hover:border-[#F97316] transition"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#005288] hover:border-[#005288] transition"
               >
                 <IconCompass className="h-4 w-4" />
               </button>

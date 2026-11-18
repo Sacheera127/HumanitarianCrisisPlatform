@@ -211,7 +211,7 @@ const ALERT_SEVERITY_CONFIG: Record<
   },
 };
 
-const ORANGE = "#ff8c42";
+const BRAND_BLUE = "#005288";
 
 const CORE_SERVICES: {
   icon: IconName;
@@ -244,7 +244,7 @@ const CORE_SERVICES: {
     text: "Contribute to verified relief campaigns with live progress meters tracking every rupee to dry rations and medical kits.",
     href: "/campaigns",
     cta: "View Campaigns",
-    tile: "from-emerald-500 to-teal-600 shadow-emerald-500/30",
+    tile: "from-emerald-500 to-blue-600 shadow-emerald-500/30",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
     hoverBorder: "hover:border-emerald-300",
     bar: "bg-emerald-500",
@@ -268,7 +268,7 @@ const CORE_SERVICES: {
     text: "Live crisis bulletins, weather radar advisories, and historical archives of Sri Lanka's major disaster events.",
     href: "/news",
     cta: "Read News",
-    tile: "from-amber-500 to-orange-600 shadow-amber-500/30",
+    tile: "from-amber-500 to-amber-600 shadow-amber-500/30",
     badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
     hoverBorder: "hover:border-amber-300",
     bar: "bg-amber-500",
@@ -316,10 +316,10 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              {/* Trust Badge with template orange accent */}
+              {/* Trust Badge with FEMA blue accent */}
               <div
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold"
-                style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+                style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
               >
                 <span>🛡️</span>
                 <span className="uppercase tracking-wider">SRI LANKA CRISIS COORDINATION</span>
@@ -329,7 +329,7 @@ export default async function HomePage() {
 
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-slate-900 leading-[1.15]">
                 Where Crisis Response <br />
-                <span style={{ color: "#ff8c42" }}>Saves Lives </span>Faster
+                <span style={{ color: "#005288" }}>Saves Lives </span>Faster
               </h1>
 
               <p className="mt-4 text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
@@ -341,7 +341,7 @@ export default async function HomePage() {
                 <Link
                   href="/inquiries"
                   className="rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
-                  style={{ backgroundColor: "#ff8c42" }}
+                  style={{ backgroundColor: "#005288" }}
                 >
                   🆘 Send Assistance Inquiry
                 </Link>
@@ -419,7 +419,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: "#ff8c42" }}>
+                    <div className="text-xl sm:text-2xl font-black tabular-nums" style={{ color: "#005288" }}>
                       {free || 340}
                     </div>
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-0.5">
@@ -531,11 +531,11 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
           <div className="inline-flex items-center justify-center gap-2">
-            <span className="h-px w-8" style={{ backgroundColor: ORANGE }} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: ORANGE }}>
+            <span className="h-px w-8" style={{ backgroundColor: BRAND_BLUE }} />
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: BRAND_BLUE }}>
               System Directory
             </span>
-            <span className="h-px w-8" style={{ backgroundColor: ORANGE }} />
+            <span className="h-px w-8" style={{ backgroundColor: BRAND_BLUE }} />
           </div>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Choose a Dedicated Service
@@ -793,27 +793,26 @@ export default async function HomePage() {
           (Reverted to original)
           ======================================================== */}
       <section
-        className="py-14 text-slate-950 px-4 sm:px-6"
-        style={{ background: "linear-gradient(145deg, #ffeddb 0%, #ff9c2a 100%)" }}
+        className="py-14 text-white px-4 sm:px-6"
+        style={{ background: "linear-gradient(145deg, #00223b 0%, #005288 60%, #006da6 100%)" }}
       >
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-extrabold sm:text-4xl text-slate-900">
+          <h2 className="text-3xl font-extrabold sm:text-4xl text-white">
             Need Immediate Emergency Help?
           </h2>
-          <p className="mt-3 text-base text-slate-800 font-medium">
+          <p className="mt-3 text-base text-blue-100 font-medium">
             Submit an emergency inquiry or call Sri Lanka national hotlines directly:
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/inquiries"
-              className="rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
-              style={{ backgroundColor: "#ff8c42" }}
+              className="rounded-xl bg-white hover:bg-slate-100 px-6 py-3.5 text-sm font-bold text-[#005288] shadow-md transition"
             >
               🚀 Go to Inquiries Page
             </Link>
             <a
               href="tel:1990"
-              className="rounded-xl bg-white hover:bg-slate-100 px-6 py-3.5 text-sm font-bold text-emerald-800 shadow-md transition"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3.5 text-sm font-bold text-white shadow-md transition"
             >
               🚑 Call 1990 Suwa Seriya
             </a>

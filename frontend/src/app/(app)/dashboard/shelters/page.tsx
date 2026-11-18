@@ -279,13 +279,13 @@ export default function SheltersPage() {
                     <stop offset="1" stopColor="white" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="houseGrad" x1="14" y1="13" x2="46" y2="45" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FB923C" />
-                    <stop offset="0.6" stopColor="#F97316" />
-                    <stop offset="1" stopColor="#C2410C" />
+                    <stop stopColor="#14b8a6" />
+                    <stop offset="0.6" stopColor="#005288" />
+                    <stop offset="1" stopColor="#00223b" />
                   </linearGradient>
                   <radialGradient id="dotGrad" cx="50%" cy="50%" r="50%">
-                    <stop stopColor="#F97316" />
-                    <stop offset="1" stopColor="#C2410C" />
+                    <stop stopColor="#005288" />
+                    <stop offset="1" stopColor="#00223b" />
                   </radialGradient>
                 </defs>
               </svg>
@@ -315,7 +315,7 @@ export default function SheltersPage() {
           <div className="flex flex-wrap items-center gap-2.5 xl:justify-end shrink-0">
             {/* Live Clock & Date Pill */}
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#F97316]" />
+              <IconClock className="h-4 w-4 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-medium">• {currentTime}</span>
             </div>
@@ -337,7 +337,7 @@ export default function SheltersPage() {
                 onClick={() => setShowRegisterModal(true)}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer"
               >
-                <IconPlus className="h-4 w-4 text-[#F97316]" />
+                <IconPlus className="h-4 w-4 text-[#005288]" />
                 <span>+ Register Shelter</span>
               </button>
             )}
@@ -551,7 +551,7 @@ export default function SheltersPage() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search shelter name, district, or facilities..."
-                  className="h-9 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-8 text-xs text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none transition"
+                  className="h-9 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-8 text-xs text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none transition"
                 />
                 {searchTerm && (
                   <button
@@ -955,12 +955,12 @@ export default function SheltersPage() {
                             <div key={i} className="flex flex-col items-center flex-1 gap-1">
                               <div className="w-full flex items-end justify-center" style={{ height: "36px" }}>
                                 <div
-                                  className={`w-full rounded-t transition-all ${isToday ? "bg-[#F97316]" : "bg-slate-300"}`}
+                                  className={`w-full rounded-t transition-all ${isToday ? "bg-[#005288]" : "bg-slate-300"}`}
                                   style={{ height: `${pct}%` }}
                                   title={`${v} people`}
                                 />
                               </div>
-                              <span className={`text-[9px] font-semibold ${isToday ? "text-[#F97316]" : "text-slate-400"}`}>
+                              <span className={`text-[9px] font-semibold ${isToday ? "text-[#005288]" : "text-slate-400"}`}>
                                 {days[i]}
                               </span>
                             </div>

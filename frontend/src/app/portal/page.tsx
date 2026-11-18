@@ -46,7 +46,7 @@ const WeatherCrisisMap = dynamic(() => import("@/components/weather-crisis-map")
   ssr: false,
   loading: () => (
     <div className="h-[480px] w-full rounded-2xl bg-slate-100 flex flex-col items-center justify-center border border-slate-200">
-      <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#F97316] border-t-transparent" />
+      <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#005288] border-t-transparent" />
       <p className="mt-3 text-xs font-semibold text-slate-500">Loading Weather Radar & Crisis Map…</p>
     </div>
   ),
@@ -471,7 +471,7 @@ function CitizenDashboardContent() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa]" suppressHydrationWarning>
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#ff8c42] border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#005288] border-t-transparent" />
           <p className="text-xs font-semibold text-slate-500">Loading Citizen Dashboard...</p>
         </div>
       </div>
@@ -562,7 +562,7 @@ function CitizenDashboardContent() {
                   setActiveTab("requests");
                   setShowRequestForm(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#ea580c] transition shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#005288] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#003e67] transition shrink-0"
               >
                 <IconPlus className="h-4 w-4" />
                 <span>Report Field Hazard</span>
@@ -605,7 +605,7 @@ function CitizenDashboardContent() {
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-xs transition shrink-0 ${
                   showRequestForm
                     ? "bg-slate-200 text-slate-800 hover:bg-slate-300"
-                    : "bg-[#F97316] text-white hover:bg-[#ea580c]"
+                    : "bg-[#005288] text-white hover:bg-[#003e67]"
                 }`}
               >
                 <span>{showRequestForm ? "View My Inquiries" : "+ Submit Assistance Inquiry"}</span>
@@ -641,7 +641,7 @@ function CitizenDashboardContent() {
                     <button
                       type="button"
                       onClick={() => setShowRequestForm(true)}
-                      className="rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold text-white hover:bg-[#ea580c] transition"
+                      className="rounded-xl bg-[#005288] px-4 py-2 text-xs font-bold text-white hover:bg-[#003e67] transition"
                     >
                       Submit First Request
                     </button>
@@ -823,7 +823,7 @@ export default function CitizenPortalPage() {
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F5F7FA]">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#F97316] border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#005288] border-t-transparent" />
             <p className="text-xs font-semibold text-slate-500">Loading Citizen Dashboard...</p>
           </div>
         </div>

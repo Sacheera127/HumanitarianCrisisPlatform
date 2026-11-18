@@ -2,11 +2,11 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-brand-50: #fff1f2;
-  --color-brand-100: #ffe4e6;
-  --color-brand-500: #e11d48;
-  --color-brand-600: #be123c;
-  --color-brand-700: #9f1239;
+  --color-brand-50: #f0f7fc;
+  --color-brand-100: #e0f2fe;
+  --color-brand-500: #005288;
+  --color-brand-600: #0078ae;
+  --color-brand-700: #003e67;
   --color-ink-900: #0b1220;
   --color-ink-800: #111a2e;
   --color-ink-700: #1b2740;
@@ -44,8 +44,8 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(225, 29, 72, 0.06), transparent 60%),
-    radial-gradient(900px 400px at -10% 10%, rgba(37, 99, 235, 0.06), transparent 60%),
+    radial-gradient(1200px 500px at 85% -10%, rgba(0, 82, 136, 0.08), transparent 60%),
+    radial-gradient(900px 400px at -10% 10%, rgba(0, 120, 174, 0.06), transparent 60%),
     #f6f7fb;
   color: #0f172a;
 }
@@ -58,14 +58,14 @@ body {
 
 /* Accessible focus rings */
 :where(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid #e11d48;
+  outline: 2px solid #005288;
   outline-offset: 2px;
   border-radius: 8px;
 }
 
 /* Form controls */
-input[type="range"] { accent-color: #e11d48; }
-input[type="checkbox"] { accent-color: #e11d48; width: 1rem; height: 1rem; border-radius: 4px; }
+input[type="range"] { accent-color: #005288; }
+input[type="checkbox"] { accent-color: #005288; width: 1rem; height: 1rem; border-radius: 4px; }
 select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 0.7rem center; appearance: none; -webkit-appearance: none; padding-right: 2rem !important; }
 
 /* Page-level helpers */

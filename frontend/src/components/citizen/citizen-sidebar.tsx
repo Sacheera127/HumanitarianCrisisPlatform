@@ -53,43 +53,43 @@ const NAV_ITEMS: {
   {
     id: "dashboard",
     label: "Dashboard",
-    icon: (active) => <IconDashboard className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconDashboard className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "incidents",
     label: "Incidents",
-    icon: (active) => <IconAlertTriangle className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconAlertTriangle className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "requests",
     label: "Emergency Requests",
     badge: "Live",
-    icon: (active) => <IconLifeBuoy className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconLifeBuoy className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "weather",
     label: "Weather & Alerts",
-    icon: (active) => <IconCloudRain className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconCloudRain className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "shelters",
     label: "Shelters",
-    icon: (active) => <IconHome className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconHome className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "resources",
     label: "Resources",
-    icon: (active) => <IconUsers className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconUsers className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "reports",
     label: "Reports",
-    icon: (active) => <IconFileText className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconFileText className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
   {
     id: "settings",
     label: "Settings",
-    icon: (active) => <IconSettings className={`h-4 w-4 ${active ? "text-[#F97316]" : "text-slate-400 group-hover:text-white"}`} />,
+    icon: (active) => <IconSettings className={`h-4 w-4 ${active ? "text-sky-400" : "text-slate-400 group-hover:text-white"}`} />,
   },
 ];
 
@@ -134,7 +134,7 @@ export default function CitizenSidebar({
               />
             </div>
             <div className="min-w-0">
-              <span className="block text-xs font-semibold uppercase tracking-wider text-[#F97316]">
+              <span className="block text-xs font-semibold uppercase tracking-wider text-sky-400">
                 SL-DMS Sri Lanka
               </span>
               <span className="block text-sm font-bold text-white tracking-tight leading-tight truncate">
@@ -180,7 +180,7 @@ export default function CitizenSidebar({
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.id === "requests" && activeRequestsCount > 0 && (
-                      <span className="rounded-full bg-[#F97316] px-1.5 py-0.2 text-[10px] font-bold text-white tabular-nums">
+                      <span className="rounded-full bg-[#005288] px-1.5 py-0.2 text-[10px] font-bold text-white tabular-nums">
                         {activeRequestsCount}
                       </span>
                     )}
@@ -264,7 +264,7 @@ export default function CitizenSidebar({
                     </span>
                   ) : (
                     <span title="Citizen Verified" className="shrink-0">
-                      <IconShieldCheck className="h-3.5 w-3.5 text-[#F97316]" />
+                      <IconShieldCheck className="h-3.5 w-3.5 text-sky-400" />
                     </span>
                   )}
                 </div>

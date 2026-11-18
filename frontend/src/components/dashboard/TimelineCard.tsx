@@ -24,9 +24,9 @@ const STATUS_STYLES = {
     icon: '✓',
   },
   active: {
-    dot: 'bg-[#F97316] ring-orange-100 animate-pulse',
+    dot: 'bg-[#005288] ring-blue-100 animate-pulse',
     line: 'bg-slate-200',
-    text: 'text-[#F97316]',
+    text: 'text-[#005288]',
     icon: '●',
   },
   pending: {

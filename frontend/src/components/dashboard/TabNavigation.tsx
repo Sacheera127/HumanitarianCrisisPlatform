@@ -32,7 +32,7 @@ export default function TabNavigation({ tabs, activeTab, onChange }: TabNavigati
               onClick={() => !tab.disabled && onChange(tab.id)}
               className={`group relative flex items-center gap-2 px-5 py-4 text-sm font-semibold whitespace-nowrap transition-all border-b-2 ${
                 isActive
-                  ? 'border-[#F97316] text-[#F97316] bg-orange-50/50'
+                  ? 'border-[#005288] text-[#005288] bg-blue-50/50'
                   : tab.disabled
                   ? 'border-transparent text-slate-300 cursor-not-allowed'
                   : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -45,7 +45,7 @@ export default function TabNavigation({ tabs, activeTab, onChange }: TabNavigati
               {tab.badge !== undefined && tab.badge > 0 && (
                 <span className={`ml-1 inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[10px] font-bold ${
                   isActive
-                    ? 'bg-[#F97316] text-white'
+                    ? 'bg-[#005288] text-white'
                     : 'bg-slate-200 text-slate-700'
                 }`}>
                   {tab.badge > 99 ? '99+' : tab.badge}
@@ -55,7 +55,7 @@ export default function TabNavigation({ tabs, activeTab, onChange }: TabNavigati
               {/* Active Indicator */}
               {isActive && (
                 <span
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F97316]"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#005288]"
                   style={{ transition: 'all 0.3s ease' }}
                 />
               )}

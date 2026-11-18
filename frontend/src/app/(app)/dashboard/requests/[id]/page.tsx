@@ -65,7 +65,7 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
     <div className="space-y-6">
       <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-900">← Back to queue</Link>
       <div className="card-surface relative overflow-hidden p-5 animate-fade-up">
-        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.priorityScore == null ? "bg-slate-300" : r.priorityScore >= 75 ? "bg-gradient-to-b from-rose-500 to-orange-400" : r.priorityScore >= 55 ? "bg-amber-500" : "bg-blue-500"}`} />
+        <span className={`absolute inset-y-0 left-0 w-1.5 ${r.priorityScore == null ? "bg-slate-300" : r.priorityScore >= 75 ? "bg-gradient-to-b from-rose-500 to-blue-400" : r.priorityScore >= 55 ? "bg-amber-500" : "bg-blue-500"}`} />
         <div className="flex flex-wrap items-start justify-between gap-4 pl-2">
         <div className="flex items-start gap-4">
           <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-xl font-bold tabular-nums shadow-sm ${r.priorityScore == null ? "bg-slate-100 text-slate-500" : r.priorityScore >= 75 ? "bg-rose-600 text-white shadow-rose-500/40" : r.priorityScore >= 55 ? "bg-amber-500 text-white" : "bg-blue-500 text-white"}`}>{r.priorityScore ?? "—"}</span>

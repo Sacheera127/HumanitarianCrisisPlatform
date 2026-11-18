@@ -56,15 +56,15 @@ const STATUS_CONFIG: Record<
   },
   minor_flood: {
     label: "Minor Flood",
-    badgeBg: "bg-orange-500",
+    badgeBg: "bg-blue-600",
     badgeText: "text-white",
     dotPulse: true,
-    barColor: "bg-orange-500",
-    accentRing: "ring-orange-500/20",
-    iconBg: "bg-orange-50 text-orange-600",
-    riskColor: "text-orange-700",
-    riskBg: "bg-orange-50",
-    riskBorder: "border-orange-100",
+    barColor: "bg-blue-600",
+    accentRing: "ring-blue-600/20",
+    iconBg: "bg-blue-50 text-blue-700",
+    riskColor: "text-blue-800",
+    riskBg: "bg-blue-50",
+    riskBorder: "border-blue-100",
     riskIcon: "⚠️",
   },
   alert: {
@@ -223,7 +223,7 @@ export function RiverGaugeCard({
               />
               <div
                 className={`h-full transition-all duration-500 ${
-                  status === "minor_flood" ? "bg-orange-500" : status === "major_flood" ? "bg-orange-400" : "bg-orange-200"
+                  status === "minor_flood" ? "bg-blue-600" : status === "major_flood" ? "bg-blue-400" : "bg-blue-200"
                 }`}
                 style={{ width: `${((thresholds.major - thresholds.minor) / maxThreshold) * 100}%` }}
               />

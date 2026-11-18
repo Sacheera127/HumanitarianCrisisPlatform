@@ -353,7 +353,7 @@ export default function VolunteersPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="font-bold text-sm text-slate-900">{app.fullName}</h3>
-                          <span className="font-mono text-xs font-semibold text-[#ff8c42]">
+                          <span className="font-mono text-xs font-semibold text-[#005288]">
                             {app.id}
                           </span>
                         </div>
@@ -448,7 +448,7 @@ export default function VolunteersPage() {
                       <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
                         Reason to Join as a Volunteer:
                       </span>
-                      <p className="rounded-xl bg-orange-50/50 border border-orange-200/60 p-2.5 text-xs text-slate-700 italic leading-relaxed line-clamp-2">
+                      <p className="rounded-xl bg-blue-50/50 border border-blue-200/60 p-2.5 text-xs text-slate-700 italic leading-relaxed line-clamp-2">
                         &ldquo;{app.reason}&rdquo;
                       </p>
                     </div>
@@ -810,7 +810,7 @@ export default function VolunteersPage() {
             <div className="flex items-start justify-between border-b border-slate-200 pb-4 mb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-[#ff8c42] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md">
+                  <span className="font-mono text-xs font-bold text-[#005288] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
                     {reviewModalApp.id}
                   </span>
                   <Badge tone={statusTone(reviewModalApp.status)}>
@@ -953,8 +953,8 @@ export default function VolunteersPage() {
                 </div>
 
                 {/* Motivation / Reason */}
-                <div className="rounded-2xl bg-orange-50/60 border border-orange-200/80 p-4 text-xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-orange-900/60 block mb-1">
+                <div className="rounded-2xl bg-blue-50/60 border border-blue-200/80 p-4 text-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-950/60 block mb-1">
                     Applicant Motivation Statement
                   </span>
                   <p className="italic text-slate-800 leading-relaxed">
@@ -980,7 +980,7 @@ export default function VolunteersPage() {
                     onChange={(e) => setReviewNotesInput(e.target.value)}
                     placeholder="Enter coordinator verification notes, deployment instructions, or reason for decline..."
                     rows={3}
-                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-[#ff8c42] focus:outline-hidden"
+                    className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-[#005288] focus:outline-hidden"
                   />
 
                   {/* Preset quick notes buttons */}

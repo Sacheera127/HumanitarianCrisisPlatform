@@ -81,7 +81,7 @@ export default function CitizenReportsView() {
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Relief Ration Packs Dispatched
           </span>
-          <p className="mt-1 text-2xl font-extrabold text-[#F97316] tabular-nums">
+          <p className="mt-1 text-2xl font-extrabold text-[#005288] tabular-nums">
             12,850
           </p>
           <p className="mt-1 text-[11px] text-slate-500">

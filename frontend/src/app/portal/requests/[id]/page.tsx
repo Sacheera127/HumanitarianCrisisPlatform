@@ -18,7 +18,7 @@ export default function CitizenRequestPage({ params }: { params: Promise<{ id: s
     return (
       <CitizenShell activeTab="inquiries" title="Inquiry Status">
         <div className="mx-auto max-w-4xl space-y-4">
-          <Link href="/portal" className="text-xs font-bold text-[#ff8c42] hover:underline mb-4 inline-block">
+          <Link href="/portal" className="text-xs font-bold text-[#005288] hover:underline mb-4 inline-block">
             ← Back to Citizen Dashboard
           </Link>
           <Alert>{error}</Alert>
@@ -31,7 +31,7 @@ export default function CitizenRequestPage({ params }: { params: Promise<{ id: s
     return (
       <CitizenShell activeTab="inquiries" title="Loading Request…">
         <div className="mx-auto max-w-4xl py-16 text-center text-slate-500 text-sm">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#ff8c42] border-t-transparent mx-auto mb-2"></div>
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#005288] border-t-transparent mx-auto mb-2"></div>
           Loading inquiry details…
         </div>
       </CitizenShell>
@@ -48,7 +48,7 @@ export default function CitizenRequestPage({ params }: { params: Promise<{ id: s
     <CitizenShell activeTab="inquiries" title={`Request ${r.referenceCode}`}>
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <Link href="/portal" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff8c42] hover:underline">
+          <Link href="/portal" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#005288] hover:underline">
             <span>← Back to Citizen Dashboard</span>
           </Link>
           <Link href="/" className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800">
@@ -58,7 +58,7 @@ export default function CitizenRequestPage({ params }: { params: Promise<{ id: s
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-xs font-bold text-[#ff8c42] uppercase">{r.referenceCode}</p>
+              <p className="font-mono text-xs font-bold text-[#005288] uppercase">{r.referenceCode}</p>
               <h1 className="text-xl font-bold text-slate-900 mt-1">{r.title}</h1>
               <p className="mt-1 text-sm text-slate-600">{r.description}</p>
               <p className="mt-2 text-xs text-slate-500">{r.category} · {r.peopleAffected} people · {r.locationText}</p>
@@ -83,7 +83,7 @@ export default function CitizenRequestPage({ params }: { params: Promise<{ id: s
           <ol className="space-y-3">
             {data.timeline.map((t) => (
               <li key={t.id} className="flex gap-3 text-xs">
-                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#ff8c42]" />
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#005288]" />
                 <div>
                   <p className="font-bold text-slate-800">{t.action.replace(/_/g, " ")}{t.toStatus ? ` → ${t.toStatus.replace("_", " ")}` : ""}</p>
                   {t.note && <p className="text-slate-600 mt-0.5">{t.note}</p>}

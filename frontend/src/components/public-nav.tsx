@@ -104,10 +104,10 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                   href={link.href}
                   className="relative py-2 transition-colors duration-150 whitespace-nowrap"
                   style={{
-                    color: active ? "#ff8c42" : "#475569",
+                    color: active ? "#005288" : "#475569",
                   }}
                   onMouseEnter={(e) => {
-                    if (!active) e.currentTarget.style.color = "#ff8c42";
+                    if (!active) e.currentTarget.style.color = "#005288";
                   }}
                   onMouseLeave={(e) => {
                     if (!active) e.currentTarget.style.color = "#475569";
@@ -117,7 +117,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                   {active && (
                     <span
                       className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full"
-                      style={{ backgroundColor: "#ff8c42" }}
+                      style={{ backgroundColor: "#005288" }}
                     />
                   )}
                 </Link>
@@ -155,15 +155,15 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               }}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition shadow-xs hover:opacity-90 cursor-pointer whitespace-nowrap"
               style={{
-                backgroundColor: "rgba(255,140,66,0.12)",
-                color: "#ff8c42",
-                border: "1px solid rgba(255,140,66,0.3)",
+                backgroundColor: "rgba(0, 82, 136, 0.12)",
+                color: "#005288",
+                border: "1px solid rgba(0, 82, 136, 0.3)",
               }}
               title="Open AI Disaster Assistant & Early Warning Advisor"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff8c42]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#005288]"></span>
               </span>
               <span>AI Advisor</span>
             </button>
@@ -175,13 +175,13 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               href="/inquiries"
               className="inline-flex items-center rounded-lg px-4 sm:px-5 py-2 text-sm font-semibold text-white shadow-xs hover:shadow-md transition duration-150 whitespace-nowrap"
               style={{
-                backgroundColor: "#ff8c42",
+                backgroundColor: "#005288",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#e06e2f";
+                e.currentTarget.style.backgroundColor = "#003e67";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#ff8c42";
+                e.currentTarget.style.backgroundColor = "#005288";
               }}
             >
               Request Help
@@ -226,8 +226,8 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block rounded-lg px-4 py-2.5 text-sm font-semibold transition"
                   style={{
-                    color: active ? "#ff8c42" : "#334155",
-                    backgroundColor: active ? "rgba(255,140,66,0.08)" : "transparent",
+                    color: active ? "#005288" : "#334155",
+                    backgroundColor: active ? "rgba(0, 82, 136, 0.08)" : "transparent",
                   }}
                 >
                   {link.label}
@@ -248,9 +248,9 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
               }}
               className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition shadow-xs"
               style={{
-                backgroundColor: "rgba(255,140,66,0.12)",
-                color: "#ff8c42",
-                border: "1px solid rgba(255,140,66,0.3)",
+                backgroundColor: "rgba(0, 82, 136, 0.12)",
+                color: "#005288",
+                border: "1px solid rgba(0, 82, 136, 0.3)",
               }}
             >
               <span>🤖 Open AI Disaster Advisor & Area Alerts</span>
@@ -274,7 +274,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                 <img
                   src={citizenUser.picture}
                   alt={citizenUser.fullName}
-                  className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42]"
+                  className="h-9 w-9 rounded-full object-cover ring-2 ring-[#005288]"
                   referrerPolicy="no-referrer"
                 />
                 <div>
@@ -300,7 +300,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold"
-                style={{ color: "#ff8c42", border: "1.5px solid #ff8c42" }}
+                style={{ color: "#005288", border: "1.5px solid #005288" }}
               >
                 Sign In
               </Link>
@@ -308,7 +308,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
                 href="/inquiries"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex-1 text-center rounded-lg py-2.5 text-sm font-semibold text-white"
-                style={{ backgroundColor: "#ff8c42" }}
+                style={{ backgroundColor: "#005288" }}
               >
                 Request Help
               </Link>

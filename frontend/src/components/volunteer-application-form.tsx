@@ -271,7 +271,7 @@ export default function VolunteerApplicationForm({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                   Application Reference
                 </span>
-                <p className="font-mono text-base font-extrabold text-[#F97316]">#{submittedApp.id}</p>
+                <p className="font-mono text-base font-extrabold text-[#005288]">#{submittedApp.id}</p>
               </div>
               <div className="text-right">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
@@ -397,7 +397,7 @@ export default function VolunteerApplicationForm({
         {/* ── SECTION 1: Personal & Contact Information ── */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3 flex items-center gap-2">
-            <IconUser className="h-4 w-4 text-[#F97316]" />
+            <IconUser className="h-4 w-4 text-[#005288]" />
             <span>1. Personal & Contact Details</span>
           </h3>
           <div className="grid gap-3.5 sm:grid-cols-2">
@@ -411,7 +411,7 @@ export default function VolunteerApplicationForm({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Kasun Thiwanka Perera"
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
 
@@ -425,7 +425,7 @@ export default function VolunteerApplicationForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="e.g. kasun.perera@gmail.com"
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
 
@@ -441,7 +441,7 @@ export default function VolunteerApplicationForm({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+94 77 123 4567"
-                  className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                  className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
                 />
               </div>
               <span className="mt-1 block text-[11px] text-[#64748B]">
@@ -454,7 +454,7 @@ export default function VolunteerApplicationForm({
         {/* ── SECTION 2: Mandatory NIC Details & Image Upload ── */}
         <div className="pt-4 border-t border-slate-100">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3 flex items-center gap-2">
-            <IconIdCard className="h-4 w-4 text-[#F97316]" />
+            <IconIdCard className="h-4 w-4 text-[#005288]" />
             <span>2. National Identity Card (NIC) Verification</span>
           </h3>
 
@@ -470,7 +470,7 @@ export default function VolunteerApplicationForm({
                 value={nicNumber}
                 onChange={(e) => setNicNumber(e.target.value.toUpperCase())}
                 placeholder="e.g. 967812345V or 199428503140"
-                className="w-full h-10 font-mono rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition tracking-wider"
+                className="w-full h-10 font-mono rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition tracking-wider"
               />
               <span className="mt-1 block text-[11px] text-[#64748B]">
                 Sri Lanka Old format (9 digits + V/X) or New Smart NIC (12 digits).
@@ -502,9 +502,9 @@ export default function VolunteerApplicationForm({
               {!nicImageUrl ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#F97316] bg-[#F5F7FA] hover:bg-orange-50/30 p-6 text-center transition group"
+                  className="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#005288] bg-[#F5F7FA] hover:bg-blue-50/30 p-6 text-center transition group"
                 >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#F97316] mx-auto shadow-2xs border border-slate-200 group-hover:scale-105 transition">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#005288] mx-auto shadow-2xs border border-slate-200 group-hover:scale-105 transition">
                     <IconUpload className="h-5 w-5" />
                   </div>
                   <p className="mt-2 text-xs font-bold text-[#172033]">
@@ -563,7 +563,7 @@ export default function VolunteerApplicationForm({
         {/* ── SECTION 3: Location, District, City & Postal Code ── */}
         <div className="pt-4 border-t border-slate-100">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3 flex items-center gap-2">
-            <IconMapPin className="h-4 w-4 text-[#F97316]" />
+            <IconMapPin className="h-4 w-4 text-[#005288]" />
             <span>3. Location, District & Address</span>
           </h3>
 
@@ -578,7 +578,7 @@ export default function VolunteerApplicationForm({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. No. 45/A, Temple Road, Weralupe"
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
 
@@ -589,7 +589,7 @@ export default function VolunteerApplicationForm({
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-semibold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition cursor-pointer"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-semibold text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition cursor-pointer"
               >
                 {SRI_LANKA_DISTRICTS_LIST.map((dist) => (
                   <option key={dist} value={dist}>
@@ -609,7 +609,7 @@ export default function VolunteerApplicationForm({
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Ratnapura Town"
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
 
@@ -623,7 +623,7 @@ export default function VolunteerApplicationForm({
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 placeholder="e.g. 70000"
-                className="w-full h-10 font-mono rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 font-mono rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
           </div>
@@ -632,7 +632,7 @@ export default function VolunteerApplicationForm({
         {/* ── SECTION 4: Skills & Availability ── */}
         <div className="pt-4 border-t border-slate-100">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3 flex items-center gap-2">
-            <IconWrench className="h-4 w-4 text-[#F97316]" />
+            <IconWrench className="h-4 w-4 text-[#005288]" />
             <span>4. Skills & Emergency Availability</span>
           </h3>
 
@@ -651,7 +651,7 @@ export default function VolunteerApplicationForm({
                       onClick={() => toggleSkill(opt.label)}
                       className={`flex items-center justify-between rounded-xl border p-3 text-left text-xs transition cursor-pointer ${
                         isChecked
-                          ? "border-[#F97316] bg-orange-50/70 text-[#172033] font-bold shadow-2xs ring-1 ring-[#F97316]"
+                          ? "border-[#005288] bg-blue-50/70 text-[#172033] font-bold shadow-2xs ring-1 ring-[#005288]"
                           : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 font-medium"
                       }`}
                     >
@@ -659,7 +659,7 @@ export default function VolunteerApplicationForm({
                       <span
                         className={`h-4 w-4 rounded border flex items-center justify-center text-[10px] shrink-0 ${
                           isChecked
-                            ? "bg-[#F97316] border-[#F97316] text-white"
+                            ? "bg-[#005288] border-[#005288] text-white"
                             : "border-slate-300 bg-white"
                         }`}
                       >
@@ -678,7 +678,7 @@ export default function VolunteerApplicationForm({
               <select
                 value={availability}
                 onChange={(e) => setAvailability(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-semibold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition cursor-pointer"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-semibold text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition cursor-pointer"
               >
                 {AVAILABILITY_OPTIONS.map((avail) => (
                   <option key={avail.value} value={avail.value}>
@@ -693,7 +693,7 @@ export default function VolunteerApplicationForm({
         {/* ── SECTION 5: Reason to Join as Volunteer ── */}
         <div className="pt-4 border-t border-slate-100">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2 flex items-center gap-2">
-            <IconFileText className="h-4 w-4 text-[#F97316]" />
+            <IconFileText className="h-4 w-4 text-[#005288]" />
             <span>5. Motivation & Experience</span>
           </h3>
           <label className="block text-xs font-bold text-[#172033] mb-1">
@@ -705,7 +705,7 @@ export default function VolunteerApplicationForm({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Explain why you want to join as an Emergency Volunteer, past relief/rescue experience, medical knowledge, or equipment (e.g. boats, 4x4 vehicles, chainsaws) you can mobilize..."
-            className="w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition leading-relaxed"
+            className="w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition leading-relaxed"
           />
           <div className="flex justify-between items-center mt-1 text-[11px] text-[#64748B]">
             <span>This statement helps the Volunteer Coordinator assign suitable rescue teams.</span>
@@ -721,7 +721,7 @@ export default function VolunteerApplicationForm({
               required
               checked={agreeTerms}
               onChange={(e) => setAgreeTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#F97316] focus:ring-[#F97316] cursor-pointer"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#005288] focus:ring-[#005288] cursor-pointer"
             />
             <span className="text-[#172033] leading-relaxed font-medium">
               I certify that all details, National Identity Card (NIC) number and photo uploaded above are genuine and belong to me. I agree to undergo vetting by the District Volunteer Coordinator and comply with the Sri Lanka National Disaster Management emergency volunteer code of conduct.
@@ -748,7 +748,7 @@ export default function VolunteerApplicationForm({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full sm:w-auto h-11 rounded-xl bg-[#F97316] hover:bg-[#ea580c] px-6 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto h-11 rounded-xl bg-[#005288] hover:bg-[#003e67] px-6 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>

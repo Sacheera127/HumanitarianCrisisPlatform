@@ -60,7 +60,7 @@ export default function CitizenSheltersView({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search shelter name or town..."
-                className="h-9 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -183,7 +183,7 @@ export default function CitizenSheltersView({
                   <button
                     type="button"
                     onClick={() => onSelectShelter && onSelectShelter(shelter)}
-                    className="rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 py-1.5 text-xs font-bold text-[#172033] hover:border-[#F97316] hover:text-[#F97316] transition"
+                    className="rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 py-1.5 text-xs font-bold text-[#172033] hover:border-[#005288] hover:text-[#005288] transition"
                   >
                     Pin on GIS Map
                   </button>

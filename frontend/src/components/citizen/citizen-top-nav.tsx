@@ -89,7 +89,7 @@ export default function CitizenTopNav({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search incidents, districts, shelters..."
-            className="h-9 w-full rounded-xl border border-[#E2E8F0] bg-[#F5F7FA] pl-9 pr-8 text-xs font-medium text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+            className="h-9 w-full rounded-xl border border-[#E2E8F0] bg-[#F5F7FA] pl-9 pr-8 text-xs font-medium text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
           />
           {searchQuery && (
             <button
@@ -121,7 +121,7 @@ export default function CitizenTopNav({
           <button
             type="button"
             onClick={onNewRequestClick}
-            className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 rounded-xl bg-[#F97316] px-3.5 text-xs font-bold text-white shadow-xs hover:bg-[#ea580c] transition active:translate-y-px"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 rounded-xl bg-[#005288] px-3.5 text-xs font-bold text-white shadow-xs hover:bg-[#003e67] transition active:translate-y-px"
           >
             <span>+ Request Help</span>
           </button>
@@ -165,7 +165,7 @@ export default function CitizenTopNav({
                 <Link
                   href="/portal?tab=weather"
                   onClick={() => setShowNotifications(false)}
-                  className="text-[11px] font-semibold text-[#F97316] hover:underline"
+                  className="text-[11px] font-semibold text-[#005288] hover:underline"
                 >
                   View All Regional Weather Alerts →
                 </Link>
@@ -225,14 +225,14 @@ export default function CitizenTopNav({
                 {/* 1. Citizen Dashboard */}
                 <Link
                   href="/portal"
-                  className="flex items-center justify-between rounded-xl px-3 py-2 bg-orange-50/80 text-[#ff8c42] font-bold border border-orange-200/70 hover:bg-orange-100 transition"
+                  className="flex items-center justify-between rounded-xl px-3 py-2 bg-blue-50/80 text-[#005288] font-bold border border-blue-200/70 hover:bg-blue-100 transition"
                   onClick={() => setShowUserMenu(false)}
                 >
                   <span className="flex items-center gap-1.5">
                     <span>🙋</span>
                     <span>Citizen Dashboard</span>
                   </span>
-                  <span className="text-[10px] text-orange-600 font-black">Active</span>
+                  <span className="text-[10px] text-blue-700 font-black">Active</span>
                 </Link>
 
                 {/* 2. Volunteer Dashboard (Appears right under Citizen Dashboard when promoted) */}

@@ -51,7 +51,7 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     tags: ["Ambulance 1990", "Medical ICU", "EMTs"],
     phone: "1990",
     logo: "/images/partners/suwa-seriya.png",
-    tile: "from-emerald-500 to-teal-700 shadow-emerald-500/30",
+    tile: "from-emerald-500 to-blue-700 shadow-emerald-500/30",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
     hoverBorder: "hover:border-emerald-300",
     bar: "bg-emerald-600",
@@ -99,12 +99,12 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     tags: ["NBRO", "Rain Gauges", "Slope Safety"],
     phone: "011 258 8946",
     logo: "/images/partners/nbro.png",
-    tile: "from-teal-600 to-emerald-800 shadow-teal-500/30",
-    badgeClass: "bg-teal-50 text-teal-700 border-teal-200",
-    hoverBorder: "hover:border-teal-300",
-    bar: "bg-teal-600",
-    categoryColor: "text-teal-700",
-    accentColor: "#0f766e",
+    tile: "from-blue-600 to-emerald-800 shadow-blue-500/30",
+    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+    hoverBorder: "hover:border-blue-300",
+    bar: "bg-blue-600",
+    categoryColor: "text-blue-700",
+    accentColor: "#005288",
   },
   {
     name: "Sri Lanka Red Cross Society",
@@ -131,12 +131,12 @@ const PARTNER_AGENCIES: PartnerAgency[] = [
     tags: ["Sarvodaya", "Volunteer Network", "Water Purification"],
     phone: "011 265 5255",
     logo: "/images/partners/sarvodaya.png",
-    tile: "from-orange-500 to-amber-600 shadow-orange-500/30",
-    badgeClass: "bg-orange-50 text-orange-700 border-orange-200",
-    hoverBorder: "hover:border-orange-300",
-    bar: "bg-orange-500",
-    categoryColor: "text-orange-700",
-    accentColor: "#ea580c",
+    tile: "from-blue-600 to-amber-600 shadow-blue-600/30",
+    badgeClass: "bg-blue-50 text-blue-800 border-blue-200",
+    hoverBorder: "hover:border-blue-300",
+    bar: "bg-blue-600",
+    categoryColor: "text-blue-800",
+    accentColor: "#003e67",
   },
   {
     name: "Sri Lanka Navy & Coast Guard",
@@ -194,14 +194,14 @@ export default function AgenciesPage() {
         <div className="mx-auto max-w-7xl text-center">
           <div
             className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-xs font-bold uppercase tracking-wider"
-            style={{ background: "rgba(255,140,66,0.12)", color: "#ff8c42" }}
+            style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
           >
             <span>🛡️</span>
             <span>Coordinated Multi-Agency Network</span>
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl text-slate-900">
             Discover Agencies & Partners <br />
-            <span style={{ color: "#ff8c42" }}>Protecting Sri Lanka</span>
+            <span style={{ color: "#005288" }}>Protecting Sri Lanka</span>
           </h1>
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
             A cohesive operational framework uniting emergency police, 1990 ambulance paramedics, tri-forces rescue units, and humanitarian organizations across all 25 districts.
@@ -237,11 +237,11 @@ export default function AgenciesPage() {
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-3xl text-center mb-12">
           <div className="inline-flex items-center justify-center gap-2">
-            <span className="h-px w-8" style={{ backgroundColor: "#ff8c42" }} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "#ff8c42" }}>
+            <span className="h-px w-8" style={{ backgroundColor: "#005288" }} />
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "#005288" }}>
               Field Response Directory
             </span>
-            <span className="h-px w-8" style={{ backgroundColor: "#ff8c42" }} />
+            <span className="h-px w-8" style={{ backgroundColor: "#005288" }} />
           </div>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Sri Lanka Emergency Agencies

@@ -263,7 +263,7 @@ export default function AssistanceInquiryForm({
         <h3 className="mt-2 text-2xl font-extrabold text-[#172033]">
           Assistance Inquiry Dispatched
         </h3>
-        <p className="mt-1 font-mono font-bold text-[#F97316] text-sm sm:text-base">
+        <p className="mt-1 font-mono font-bold text-[#005288] text-sm sm:text-base">
           Reference Code: #{submittedTicket.referenceCode}
         </p>
 
@@ -286,7 +286,7 @@ export default function AssistanceInquiryForm({
         <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/portal?tab=requests"
-            className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#ea580c] inline-flex items-center justify-center gap-1.5 bg-[#F97316]"
+            className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#003e67] inline-flex items-center justify-center gap-1.5 bg-[#005288]"
           >
             <span>Track in Requests Dashboard</span>
             <IconArrowRight className="h-3.5 w-3.5" />
@@ -314,11 +314,11 @@ export default function AssistanceInquiryForm({
   if (!citizenUser) {
     return (
       <div className={`text-center py-6 animate-fade-in ${className}`}>
-        <div className="h-14 w-14 mx-auto rounded-2xl bg-orange-50 border border-orange-200 text-[#F97316] grid place-items-center shadow-xs">
-          <IconLock className="h-7 w-7 text-[#F97316]" />
+        <div className="h-14 w-14 mx-auto rounded-2xl bg-blue-50 border border-blue-200 text-[#005288] grid place-items-center shadow-xs">
+          <IconLock className="h-7 w-7 text-[#005288]" />
         </div>
 
-        <span className="mt-4 inline-block rounded-full bg-orange-50 border border-orange-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+        <span className="mt-4 inline-block rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#005288]">
           Citizen Verification Required
         </span>
 
@@ -374,7 +374,7 @@ export default function AssistanceInquiryForm({
             <img
               src={citizenUser.picture}
               alt={citizenUser.fullName}
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#F97316]"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#005288]"
               referrerPolicy="no-referrer"
             />
           ) : (
@@ -406,7 +406,7 @@ export default function AssistanceInquiryForm({
       {/* ── Form Title & Dispatch Badge ── */}
       <div className="flex items-center justify-between pt-1">
         <div>
-          <span className="inline-block rounded-md bg-orange-50 border border-orange-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F97316]">
+          <span className="inline-block rounded-md bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#005288]">
             National Disaster Operations
           </span>
           <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-[#172033] tracking-tight">
@@ -449,12 +449,12 @@ export default function AssistanceInquiryForm({
                   onClick={() => setFormCategory(c.id)}
                   className={`p-3 rounded-xl border text-left text-xs transition cursor-pointer flex flex-col justify-between gap-1.5 ${
                     isSelected
-                      ? "border-[#F97316] bg-orange-50/70 text-[#172033] font-bold shadow-2xs ring-1 ring-[#F97316]"
+                      ? "border-[#005288] bg-blue-50/70 text-[#172033] font-bold shadow-2xs ring-1 ring-[#005288]"
                       : "border-slate-200 bg-white hover:bg-[#F5F7FA] text-slate-700"
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className={`p-1.5 rounded-lg ${isSelected ? "bg-[#F97316] text-white" : "bg-slate-100 " + c.color}`}>
+                    <span className={`p-1.5 rounded-lg ${isSelected ? "bg-[#005288] text-white" : "bg-slate-100 " + c.color}`}>
                       <IconComp className="h-4 w-4" />
                     </span>
                     <span className="font-bold text-xs leading-tight">{c.label}</span>
@@ -477,7 +477,7 @@ export default function AssistanceInquiryForm({
             value={formTitle}
             onChange={(e) => setFormTitle(e.target.value)}
             placeholder="e.g. 4 family members trapped on roof due to river flooding"
-            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
           />
         </div>
 
@@ -492,7 +492,7 @@ export default function AssistanceInquiryForm({
               <select
                 value={formDistrict}
                 onChange={(e) => setFormDistrict(e.target.value)}
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs font-semibold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs font-semibold text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               >
                 {SRI_LANKA_DISTRICTS.map((d) => (
                   <option key={d.name} value={d.name.split(" ")[0]}>
@@ -515,7 +515,7 @@ export default function AssistanceInquiryForm({
                 value={formPhone}
                 onChange={(e) => setFormPhone(e.target.value)}
                 placeholder="+94 77 123 4567"
-                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] pl-9 pr-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
               />
             </div>
           </div>
@@ -530,9 +530,9 @@ export default function AssistanceInquiryForm({
             <button
               type="button"
               onClick={handleDetectGps}
-              className="text-xs font-semibold text-[#F97316] hover:underline cursor-pointer flex items-center gap-1.5"
+              className="text-xs font-semibold text-[#005288] hover:underline cursor-pointer flex items-center gap-1.5"
             >
-              <IconCompass className="h-3.5 w-3.5 text-[#F97316]" />
+              <IconCompass className="h-3.5 w-3.5 text-[#005288]" />
               <span>Detect Device GPS</span>
             </button>
           </div>
@@ -541,7 +541,7 @@ export default function AssistanceInquiryForm({
             value={formLocationText}
             onChange={(e) => setFormLocationText(e.target.value)}
             placeholder="e.g. Near Kalutara North railway gate, Temple road"
-            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
           />
           <p className="mt-1 text-[11px] text-[#64748B] font-mono">
             GPS Coordinates: {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
@@ -560,7 +560,7 @@ export default function AssistanceInquiryForm({
               max="250"
               value={formPeople}
               onChange={(e) => setFormPeople(e.target.value)}
-              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3.5 text-xs font-bold text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
             />
           </div>
 
@@ -571,7 +571,7 @@ export default function AssistanceInquiryForm({
             <select
               value={formUrgency}
               onChange={(e) => setFormUrgency(e.target.value)}
-              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-bold text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-[#F5F7FA] px-3 text-xs font-bold text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
             >
               <option value="5">Life Threatening (Immediate Rescue)</option>
               <option value="4">Critical (Within 2-4 Hours)</option>
@@ -588,7 +588,7 @@ export default function AssistanceInquiryForm({
               type="checkbox"
               checked={formVulnerable}
               onChange={(e) => setFormVulnerable(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
+              className="h-4 w-4 rounded border-slate-300 text-[#005288] focus:ring-[#005288]"
             />
             <span className="text-[#172033]">Includes infants, elderly, pregnant, or disabled persons</span>
           </label>
@@ -598,7 +598,7 @@ export default function AssistanceInquiryForm({
               type="checkbox"
               checked={formMedical}
               onChange={(e) => setFormMedical(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-[#F97316] focus:ring-[#F97316]"
+              className="h-4 w-4 rounded border-slate-300 text-[#005288] focus:ring-[#005288]"
             />
             <span className="text-[#172033]">Medical emergency (Dispatch immediate 1990 Suwa Seriya ambulance)</span>
           </label>
@@ -614,14 +614,14 @@ export default function AssistanceInquiryForm({
             value={formDescription}
             onChange={(e) => setFormDescription(e.target.value)}
             placeholder="Add specific details (e.g. water level rising past first floor, diabetic patient requiring insulin cold chain)..."
-            className="w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20 transition"
+            className="w-full rounded-xl border border-slate-200 bg-[#F5F7FA] p-3 text-xs text-[#172033] placeholder:text-[#64748B] focus:border-[#005288] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005288]/20 transition"
           />
         </div>
 
         <button
           type="submit"
           disabled={formBusy}
-          className="w-full h-11 rounded-xl bg-[#F97316] hover:bg-[#ea580c] font-bold text-white text-xs shadow-xs transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full h-11 rounded-xl bg-[#005288] hover:bg-[#003e67] font-bold text-white text-xs shadow-xs transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {formBusy ? (
             <span>Broadcasting to Emergency Desk…</span>

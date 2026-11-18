@@ -196,7 +196,7 @@ export default function RequestsPage() {
       {/* ── 1. Top Executive Command Header ── */}
       <div className="relative overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs">
         {/* Subtle decorative top accent line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-rose-500 to-[#F97316]" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-rose-500 to-[#005288]" />
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           {/* Left: Custom SVG Request Queue App Icon + Title */}
@@ -209,7 +209,7 @@ export default function RequestsPage() {
 
                 {/* Clipboard body */}
                 <rect x="18" y="20" width="28" height="32" rx="4" fill="white" fillOpacity="0.12" stroke="white" strokeWidth="1.5" />
-                <rect x="25" y="16" width="14" height="6" rx="2.5" fill="#F97316" />
+                <rect x="25" y="16" width="14" height="6" rx="2.5" fill="#005288" />
 
                 {/* List lines */}
                 <line x1="24" y1="28" x2="40" y2="28" stroke="white" strokeWidth="2" strokeLinecap="round" />
@@ -257,7 +257,7 @@ export default function RequestsPage() {
           <div className="flex flex-wrap items-center gap-2.5 xl:justify-end shrink-0">
             {/* Live Clock Pill */}
             <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#F97316]" />
+              <IconClock className="h-4 w-4 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
             </div>
@@ -283,7 +283,7 @@ export default function RequestsPage() {
                 type="button"
                 className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs transition cursor-pointer"
               >
-                <IconMapPin className="h-4 w-4 text-[#F97316]" />
+                <IconMapPin className="h-4 w-4 text-[#005288]" />
                 <span>Incident Map</span>
               </button>
             </Link>
@@ -544,7 +544,7 @@ export default function RequestsPage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-slate-700 focus:border-[#F97316] focus:outline-none transition cursor-pointer"
+                className="h-10 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-bold text-slate-700 focus:border-[#005288] focus:outline-none transition cursor-pointer"
               >
                 <option value="all">All Categories</option>
                 <option value="rescue">🌊 Rescue & Evacuation</option>
@@ -565,7 +565,7 @@ export default function RequestsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search reference, victim, location..."
-                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-8 text-xs text-[#172033] focus:border-[#F97316] focus:bg-white focus:outline-none transition"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-8 text-xs text-[#172033] focus:border-[#005288] focus:bg-white focus:outline-none transition"
               />
               {search && (
                 <button
@@ -626,7 +626,7 @@ export default function RequestsPage() {
 
         {!reqs ? (
           <div className="py-16 text-center text-xs text-slate-500">
-            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-[#F97316] mb-3" />
+            <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-[#005288] mb-3" />
             <p className="font-semibold text-slate-700">Loading case records from dispatch database…</p>
           </div>
         ) : filteredReqs.length === 0 ? (
@@ -667,7 +667,7 @@ export default function RequestsPage() {
                                 : r.priorityScore >= 75
                                 ? "bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-rose-500/30"
                                 : r.priorityScore >= 55
-                                ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/30"
+                                ? "bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-amber-500/30"
                                 : r.priorityScore >= 35
                                 ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white"
                                 : "bg-slate-200 text-slate-700"
@@ -688,7 +688,7 @@ export default function RequestsPage() {
                       <td className="py-3.5 px-4 max-w-md">
                         <Link
                           href={`/dashboard/requests/${r.id}`}
-                          className="font-bold text-sm text-[#0F172A] group-hover:text-[#F97316] transition line-clamp-1"
+                          className="font-bold text-sm text-[#0F172A] group-hover:text-[#005288] transition line-clamp-1"
                         >
                           {r.title}
                         </Link>
@@ -700,7 +700,7 @@ export default function RequestsPage() {
                           <span className="font-semibold text-slate-700">{r.requesterName}</span>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1 text-slate-500 truncate max-w-[180px]">
-                            <IconMapPin className="h-3 w-3 text-[#F97316] shrink-0" />
+                            <IconMapPin className="h-3 w-3 text-[#005288] shrink-0" />
                             {r.locationText}
                           </span>
                         </div>

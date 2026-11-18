@@ -186,7 +186,7 @@ export default function CitizenEmergencyAlerts({
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-[#172033] group-hover:text-[#F97316] transition-colors">
+                    <h3 className="text-sm font-bold text-[#172033] group-hover:text-[#005288] transition-colors">
                       {alert.title}
                     </h3>
 
@@ -207,7 +207,7 @@ export default function CitizenEmergencyAlerts({
                   <div className="pt-1 shrink-0">
                     <IconChevronRight
                       className={`h-4 w-4 text-slate-400 transition-transform ${
-                        isExpanded ? "rotate-90 text-[#F97316]" : ""
+                        isExpanded ? "rotate-90 text-[#005288]" : ""
                       }`}
                     />
                   </div>
