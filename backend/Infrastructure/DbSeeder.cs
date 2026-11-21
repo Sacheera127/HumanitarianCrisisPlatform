@@ -172,6 +172,7 @@ public static class DbSeeder
 
         var admin = U("admincrisissl@gmail.com", "System Admin", Roles.SystemAdminRole, grco.Id, "+94770000001");
         var coord = U("coordinatorcrisissl@gmail.com", "Emergency Coordinator", Roles.EmergencyCoordinatorRole, grco.Id, "+94770000002");
+        var coord2 = U("coordinatorcrisisl@gmail.com", "Emergency Coordinator", Roles.EmergencyCoordinatorRole, grco.Id, "+94770000002");
         var caseMgr = U("casemanagercrisis@gmail.com", "Case Manager", Roles.CaseManagerRole, gov.Id, "+94770000003");
         var logistics = U("logisticscrisissl@gmail.com", "Logistics Manager", Roles.LogisticsManagerRole, rc.Id, "+94770000004");
         var shelterAdmin = U("adminshelter@gmail.com", "Shelter Admin", Roles.ShelterAdminRole, gov.Id, "+94770000005");
@@ -181,7 +182,7 @@ public static class DbSeeder
         var citizen = U("sacheeranimesh@gmail.com", "Sacheera Nimesh", Roles.AffectedPersonRole, null, "+94771234567");
         var vol1 = U("volunteercrisissl@gmail.com", "Volunteer Officer", Roles.VolunteerRole, null, "+94772000001");
 
-        var users = new[] { admin, coord, caseMgr, logistics, shelterAdmin, volCoord, donorUser, partnerOfficer, citizen, vol1 };
+        var users = new[] { admin, coord, coord2, caseMgr, logistics, shelterAdmin, volCoord, donorUser, partnerOfficer, citizen, vol1 };
         db.Users.AddRange(users);
         await db.SaveChangesAsync();
 

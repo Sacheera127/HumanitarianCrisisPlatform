@@ -6,6 +6,22 @@ import { useState, useEffect, type ReactNode } from "react";
 import { useGoogleCitizen } from "@/lib/google-auth";
 import GoogleAuthButton from "@/components/google-auth-button";
 
+/** Map friendly role names → display label for profile badge */
+function getRoleLabel(role?: string): string {
+  if (!role) return "Verified Citizen";
+  const r = role.toLowerCase().trim();
+  if (r.includes("system admin") || r === "admin") return "System Admin";
+  if (r.includes("coordinator") && !r.includes("volunteer")) return "Emergency Coordinator";
+  if (r.includes("logistics")) return "Logistics Manager";
+  if (r.includes("case manager") || r.includes("case_manager")) return "Case Manager";
+  if (r.includes("shelter")) return "Shelter Administrator";
+  if (r.includes("volunteer coordinator") || r.includes("volunteer_coordinator")) return "Volunteer Coordinator";
+  if (r.includes("volunteer")) return "Emergency Volunteer";
+  if (r.includes("donor")) return "Verified Donor";
+  if (r.includes("partner")) return "Partner Officer";
+  return "Verified Citizen";
+}
+
 export type CitizenTabKey = "inquiries" | "new" | "map" | "shelters" | "volunteers";
 
 interface CitizenShellProps {
@@ -118,19 +134,17 @@ export default function ClassicCitizenShell({
                         onTabChange(item.key);
                         setMobileOpen(false);
                       }}
-                      className={`w-full group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] text-left transition cursor-pointer ${
-                        active
-                          ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
-                      }`}
+                      className={`w-full group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] text-left transition cursor-pointer ${active
+                        ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <span
-                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
-                            active
-                              ? "bg-blue-100/90 text-blue-700"
-                              : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
-                          }`}
+                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${active
+                            ? "bg-blue-100/90 text-blue-700"
+                            : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
+                            }`}
                         >
                           {item.icon}
                         </span>
@@ -146,19 +160,17 @@ export default function ClassicCitizenShell({
                     <Link
                       href={`/portal?tab=${item.key}`}
                       onClick={() => setMobileOpen(false)}
-                      className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${
-                        active
-                          ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
-                      }`}
+                      className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${active
+                        ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <span
-                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${
-                            active
-                              ? "bg-blue-100/90 text-blue-700"
-                              : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
-                          }`}
+                          className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${active
+                            ? "bg-blue-100/90 text-blue-700"
+                            : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
+                            }`}
                         >
                           {item.icon}
                         </span>
@@ -175,8 +187,38 @@ export default function ClassicCitizenShell({
               );
             })}
 
+            {/* Direct Switcher to Emergency Coordinator Command */}
+            <li className="pt-2 border-t border-slate-100">
+              <Link
+                href="/dashboard/coordinator"
+                className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] bg-blue-50 border border-blue-200 text-[#005288] font-extrabold shadow-2xs hover:bg-blue-100 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#005288] text-white text-sm">
+                    ⚡
+                  </span>
+                  <span className="truncate">Emergency Coordinator</span>
+                </div>
+                <span className="text-[#005288]">→</span>
+              </Link>
+            </li>
+
+            {/* Direct Switcher to Shelter Operations */}
+            <li>
+              <Link
+                href="/dashboard/shelters"
+                className="group flex items-center justify-between rounded-xl px-3 py-2 text-[12px] bg-slate-50 border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="text-sm">🏠</span>
+                  <span className="truncate">Shelter Operations</span>
+                </div>
+                <span className="text-slate-400">→</span>
+              </Link>
+            </li>
+
             {citizenUser?.role === "volunteer" && (
-              <li className="pt-2 border-t border-slate-100">
+              <li className="pt-1">
                 <Link
                   href="/volunteer"
                   className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold shadow-2xs hover:bg-emerald-100 transition"
@@ -248,7 +290,7 @@ export default function ClassicCitizenShell({
               <div className="min-w-0">
                 <p className="truncate text-xs font-bold text-slate-900">{citizenUser.fullName}</p>
                 <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700">
-                  Verified Citizen ✓
+                  {getRoleLabel(citizenUser.role)} ✓
                 </span>
               </div>
             </div>
@@ -325,6 +367,16 @@ export default function ClassicCitizenShell({
 
           {/* Right side header actions */}
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* Quick Switch to Coordinator Command */}
+            <Link
+              href="/dashboard/coordinator"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#005288] hover:bg-[#003e66] px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition"
+            >
+              <span>⚡</span>
+              <span className="hidden sm:inline">Coordinator Command</span>
+              <span className="sm:hidden">Coordinator</span>
+            </Link>
+
             {/* Quick Back to Home Button on Header */}
             <Link
               href="/"

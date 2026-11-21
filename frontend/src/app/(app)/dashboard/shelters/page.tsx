@@ -280,48 +280,14 @@ export default function SheltersPage() {
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           {/* Left Side: Logo & Title Block */}
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            {/* Professional Emergency Shelter App Icon */}
-            <div className="relative shrink-0 h-[60px] w-[60px]">
-              <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-lg">
-                {/* Rounded square background */}
-                <rect width="60" height="60" rx="16" fill="url(#bgGrad)" />
-                {/* Subtle top-left shine */}
-                <rect width="60" height="60" rx="16" fill="url(#shineGrad)" />
-                {/* Inner subtle border */}
-                <rect x="0.75" y="0.75" width="58.5" height="58.5" rx="15.25" stroke="white" strokeOpacity="0.12" strokeWidth="1.5" />
-
-                {/* House roof */}
-                <path
-                  d="M30 13L14 25.5H19V43.5C19 44.33 19.67 45 20.5 45H39.5C40.33 45 41 44.33 41 43.5V25.5H46L30 13Z"
-                  fill="url(#houseGrad)"
-                />
-                {/* House door */}
-                <rect x="25.5" y="33" width="9" height="12" rx="4.5" fill="white" fillOpacity="0.95" />
-                {/* Door handle dot */}
-                <circle cx="32.5" cy="39.5" r="1" fill="url(#dotGrad)" />
-                {/* Roof ridge shine */}
-                <path d="M30 13L46 25.5H41V26L30 17.5L19 26V25.5H14L30 13Z" fill="white" fillOpacity="0.18" />
-
-                <defs>
-                  <linearGradient id="bgGrad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#1C2B3F" />
-                    <stop offset="1" stopColor="#0D1724" />
-                  </linearGradient>
-                  <linearGradient id="shineGrad" x1="0" y1="0" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="white" stopOpacity="0.07" />
-                    <stop offset="1" stopColor="white" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="houseGrad" x1="14" y1="13" x2="46" y2="45" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#14b8a6" />
-                    <stop offset="0.6" stopColor="#005288" />
-                    <stop offset="1" stopColor="#00223b" />
-                  </linearGradient>
-                  <radialGradient id="dotGrad" cx="50%" cy="50%" r="50%">
-                    <stop stopColor="#005288" />
-                    <stop offset="1" stopColor="#00223b" />
-                  </radialGradient>
-                </defs>
-              </svg>
+            {/* Official SL-DMS Logo */}
+            <div className="relative shrink-0 h-[60px] w-[60px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-md bg-white flex items-center justify-center">
+              <img
+                src="/images/sl-dms-logo.jpg"
+                alt="SL-DMS Sri Lanka Logo"
+                className="h-full w-full object-contain scale-[1.3] transition-transform"
+              />
+              <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
             </div>
 
             {/* Title & Subtitle */}

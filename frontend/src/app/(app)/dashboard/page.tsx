@@ -186,45 +186,15 @@ export default function DashboardPage() {
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-[#005288] to-emerald-500" />
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-          {/* Left: Custom Radar App Icon + Title */}
+          {/* Left: Official SL-DMS Logo + Title */}
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            {/* Custom High-Tech Tactical Radar Icon */}
-            <div className="relative shrink-0 h-[64px] w-[64px]">
-              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full drop-shadow-xl">
-                {/* Outer frame */}
-                <rect width="64" height="64" rx="18" fill="url(#cmdBg)" />
-                <rect width="64" height="64" rx="18" fill="url(#cmdGlow)" />
-                <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="17.25" stroke="white" strokeOpacity="0.16" strokeWidth="1.5" />
-
-                {/* Radar Grid Circles */}
-                <circle cx="32" cy="32" r="22" stroke="#38BDF8" strokeOpacity="0.2" strokeWidth="1.5" strokeDasharray="3 3" />
-                <circle cx="32" cy="32" r="14" stroke="#38BDF8" strokeOpacity="0.4" strokeWidth="1.5" />
-                <circle cx="32" cy="32" r="6" fill="#005288" />
-
-                {/* Pulsing Beacon Dot */}
-                <circle cx="32" cy="32" r="2.5" fill="white" />
-
-                {/* Tactical Reticle Lines */}
-                <line x1="32" y1="6" x2="32" y2="15" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
-                <line x1="32" y1="49" x2="32" y2="58" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
-                <line x1="6" y1="32" x2="15" y2="32" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
-                <line x1="49" y1="32" x2="58" y2="32" stroke="#005288" strokeWidth="2" strokeLinecap="round" />
-
-                {/* Blip */}
-                <circle cx="44" cy="22" r="2.5" fill="#10B981" />
-                <circle cx="44" cy="22" r="4.5" stroke="#10B981" strokeOpacity="0.5" strokeWidth="1" />
-
-                <defs>
-                  <linearGradient id="cmdBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#0B132B" />
-                    <stop offset="1" stopColor="#1C2541" />
-                  </linearGradient>
-                  <radialGradient id="cmdGlow" cx="50%" cy="50%" r="50%">
-                    <stop stopColor="#38BDF8" stopOpacity="0.12" />
-                    <stop offset="1" stopColor="#0B132B" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-              </svg>
+            <div className="relative shrink-0 h-[64px] w-[64px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-md bg-white flex items-center justify-center">
+              <img
+                src="/images/sl-dms-logo.jpg"
+                alt="SL-DMS Sri Lanka Logo"
+                className="h-full w-full object-contain scale-[1.3] transition-transform"
+              />
+              <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
             </div>
 
             <div className="min-w-0">
@@ -254,6 +224,16 @@ export default function DashboardPage() {
               <span className="font-bold text-slate-800">{currentDate}</span>
               <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
             </div>
+
+            {/* Coordinator Command Center */}
+            <Link href="/dashboard/coordinator">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-[#005288] hover:bg-[#003e66] text-white px-4 py-2.5 text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                <span>⚡ Incident Coordinator</span>
+              </button>
+            </Link>
 
             {/* AI Review Queue */}
             <Link href="/dashboard/ai">
