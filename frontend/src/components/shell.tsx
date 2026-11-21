@@ -201,11 +201,11 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
     >
       {/* ── Brand Logo Header (Matches Citizen Shell Theme & Official Logo) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <div className="relative h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs bg-white flex items-center justify-center">
+        <div className="relative h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center">
           <img
             src="/images/sl-dms-logo.jpg"
             alt="SL-DMS Sri Lanka Logo"
-            className="h-full w-full object-contain scale-[1.55] transition-transform"
+            className="h-11 w-11 object-contain"
           />
           <span className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
         </div>
