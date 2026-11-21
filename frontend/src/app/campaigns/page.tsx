@@ -66,7 +66,7 @@ const DEFAULT_CAMPAIGNS = [
 /** Hardcoded Red Cross campaign tile — always appended to the grid regardless of API data. */
 const RED_CROSS_CAMPAIGN = {
   id: 9999,
-  name: "Sri Lankan Red Cross Society Relief Fund",
+  name: "Red Cross Society Relief Fund",
   image: "/images/redcross-society-image.jpg",
   goalAmount: 6000000,
   raisedAmount: 4250000,
@@ -74,7 +74,7 @@ const RED_CROSS_CAMPAIGN = {
   category: "Humanitarian Aid",
   badge: "Red Cross Verified",
   description:
-    "Sri Lanka Red Cross Society multi-disaster humanitarian relief across all 25 districts — providing first aid, emergency blood bank support, restoring family links, and psychosocial care for affected communities.",
+    "Providing multi-disaster relief across all 25 districts, the Sri Lanka Red Cross Society supports affected communities with first aid, family reunification, and psychosocial care.",
   supplies: [
     "First aid kits & community health volunteer training",
     "Emergency blood bank collection & cold-chain transport",
@@ -110,19 +110,12 @@ export default async function CampaignsPage() {
       {/* Hero Header from user's pricing hero - Light Theme */}
       <section className="bg-[#f8f9fa] text-slate-900 py-14 px-4 sm:px-6 border-b border-slate-200">
         <div className="mx-auto max-w-7xl text-center">
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-xs font-bold uppercase tracking-wider"
-            style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
-          >
-            <span>❤️</span>
-            <span>100% Transparent Relief Aid</span>
-          </div>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl text-slate-900">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl text-slate-900">
             Active Disaster Relief Campaigns with <br />
             <span style={{ color: "#005288" }}>Live Donation Filling Meters</span>
           </h1>
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-            Each campaign displays a live filling progress meter that visually updates as donations come in. 100% of public contributions go directly to field supplies with zero administrative deductions.
+            Track each campaign&apos;s progress in real time as donations come in. 100% of every contribution goes directly to field supplies.
           </p>
         </div>
       </section>
