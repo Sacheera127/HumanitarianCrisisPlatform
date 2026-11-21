@@ -127,24 +127,6 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
           {/* ── Right side: AI Advisor + [User Profile with Name & Photo OR Sign In] + Request Help ── */}
           <div className="flex items-center gap-2.5 shrink-0 ml-auto lg:ml-0">
-            {/* Quick Emergency Hotlines (shown on wide screens) */}
-            <div className="hidden 2xl:flex items-center gap-1.5 mr-1">
-              <a
-                href="tel:119"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition shadow-xs"
-                title="Call 119 Police Emergency"
-              >
-                <span>🚨 119</span>
-              </a>
-              <a
-                href="tel:1990"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-xs"
-                title="Call 1990 Suwa Seriya Ambulance"
-              >
-                <span>🚑 1990</span>
-              </a>
-            </div>
-
             {/* AI Advisor Button */}
             <button
               type="button"
