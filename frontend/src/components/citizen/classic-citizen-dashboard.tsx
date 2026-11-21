@@ -111,6 +111,21 @@ function CitizenDashboardContent() {
     setMounted(true);
   }, []);
 
+  // Automatic coordinator routing: if coordinator account lands on /portal, navigate to Emergency Incident Coordination Center
+  useEffect(() => {
+    if (!mounted || !citizenUser) return;
+    const email = citizenUser.email?.toLowerCase().trim();
+    const isCoord =
+      email === "coordinatorcrisisl@gmail.com" ||
+      email === "coordinatorcrisissl@gmail.com" ||
+      email === "chamathgayanasara1234@gmail.com" ||
+      citizenUser.role === "Emergency Coordinator";
+
+    if (isCoord && searchParams.get("view") !== "citizen" && !searchParams.get("tab")) {
+      window.location.href = "/dashboard/coordinator";
+    }
+  }, [mounted, citizenUser, searchParams]);
+
   const [activeTab, setActiveTab] = useState<"inquiries" | "new" | "map" | "shelters" | "volunteers">(
     (initialTab as "inquiries" | "new" | "map" | "shelters" | "volunteers") || "inquiries"
   );
@@ -199,7 +214,7 @@ function CitizenDashboardContent() {
         "hcm_user_location",
         JSON.stringify({ lat, lng, timestamp: Date.now(), source: status })
       );
-    } catch {}
+    } catch { }
 
     window.dispatchEvent(new CustomEvent("hcm:location", { detail: { lat, lng } }));
   }, []);
@@ -213,7 +228,7 @@ function CitizenDashboardContent() {
       if (savedLat && savedLng) {
         applyUserLocation(Number(savedLat), Number(savedLng), undefined, "cached");
       }
-    } catch {}
+    } catch { }
 
     // 2. Automatically request real-time GPS position
     if (typeof window !== "undefined" && "geolocation" in navigator) {
@@ -255,7 +270,7 @@ function CitizenDashboardContent() {
       if (stored) {
         localItems = JSON.parse(stored);
       }
-    } catch {}
+    } catch { }
 
     // Sample default inquiries if empty for realistic Sri Lanka testing
     const defaultSample: InquiryItem[] = [
@@ -484,6 +499,80 @@ function CitizenDashboardContent() {
     >
       <div className="space-y-6">
         {/* ========================================================
+            STAFF / COORDINATOR QUICK-SWITCH BANNER
+            (Always visible – click to switch role and open Staff Dashboard)
+            ======================================================== */}
+        <div className="relative overflow-hidden rounded-2xl border border-[#005288]/30 bg-gradient-to-r from-[#00223b] to-[#005288] px-5 py-4 shadow-lg animate-fade-in">
+          {/* animated shimmer strip */}
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,transparent_30%,rgba(255,255,255,0.05)_50%,transparent_70%)] pointer-events-none" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="shrink-0 grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-xl border border-white/20">⚡</span>
+              <div className="min-w-0">
+                <p className="text-sm font-extrabold text-white truncate">Staff &amp; Coordinator Access</p>
+                <p className="text-[11px] text-blue-200 truncate">Switch to your assigned operational dashboard instantly.</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const raw = window.localStorage.getItem("sl_dms_google_user");
+                    if (raw) {
+                      const u = JSON.parse(raw);
+                      window.localStorage.setItem(
+                        "sl_dms_google_user",
+                        JSON.stringify({
+                          ...u,
+                          role: "Emergency Coordinator",
+                          roles: ["Emergency Coordinator", "Shelter Admin", "Admin"],
+                        })
+                      );
+                      window.dispatchEvent(new Event("sl-dms-auth-change"));
+                    }
+                  } catch {}
+                  window.location.href = "/dashboard/coordinator";
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white text-[#005288] hover:bg-blue-50 px-4 py-2 text-xs font-extrabold shadow-sm transition cursor-pointer"
+              >
+                ⚡ Emergency Coordinator
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const raw = window.localStorage.getItem("sl_dms_google_user");
+                    if (raw) {
+                      const u = JSON.parse(raw);
+                      window.localStorage.setItem(
+                        "sl_dms_google_user",
+                        JSON.stringify({
+                          ...u,
+                          role: "Shelter Admin",
+                          roles: ["Shelter Admin", "Emergency Coordinator"],
+                        })
+                      );
+                      window.dispatchEvent(new Event("sl-dms-auth-change"));
+                    }
+                  } catch {}
+                  window.location.href = "/dashboard/shelters";
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white px-4 py-2 text-xs font-bold shadow-sm transition cursor-pointer"
+              >
+                🏠 Shelter Admin
+              </button>
+              <a
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white px-4 py-2 text-xs font-bold shadow-sm transition cursor-pointer"
+              >
+                🎯 Command Centre
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================
             OFFICIAL VOLUNTEER PROMOTION BANNER
             ======================================================== */}
         {(citizenUser?.role === "volunteer" || myVolApps.some((a) => a.status === "approved")) && (
@@ -653,962 +742,948 @@ function CitizenDashboardContent() {
           </div>
         </section>
 
-      {/* ========================================================
+        {/* ========================================================
           MAIN DASHBOARD TABS & CONTENT CONTAINER
           ======================================================== */}
-      <section className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-xs min-w-0 max-w-full">
-        {/* Navigation Tabs Header */}
-        <div className="flex border-b border-slate-200 overflow-x-auto gap-2 sm:gap-4 no-scrollbar pb-1">
-          {[
-            { id: "inquiries", label: "📋 My Inquiries & History", badge: inquiries.length },
-            { id: "new", label: "🆘 Submit Emergency Request" },
-            { id: "map", label: "🗺️ Weather Radar & Crisis Map" },
-            { id: "shelters", label: "🏠 Nearby Shelters", badge: rawShelters.length },
-            { id: "volunteers", label: "🧑‍🚒 Nearby Responders", badge: rawVolunteers.length },
-          ].map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition cursor-pointer flex items-center gap-2 ${
-                  active
+        <section className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-xs min-w-0 max-w-full">
+          {/* Navigation Tabs Header */}
+          <div className="flex border-b border-slate-200 overflow-x-auto gap-2 sm:gap-4 no-scrollbar pb-1">
+            {[
+              { id: "inquiries", label: "📋 My Inquiries & History", badge: inquiries.length },
+              { id: "new", label: "🆘 Submit Emergency Request" },
+              { id: "map", label: "🗺️ Weather Radar & Crisis Map" },
+              { id: "shelters", label: "🏠 Nearby Shelters", badge: rawShelters.length },
+              { id: "volunteers", label: "🧑‍🚒 Nearby Responders", badge: rawVolunteers.length },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                  className={`py-3 px-3 sm:px-4 text-xs sm:text-sm font-bold border-b-2 whitespace-nowrap transition cursor-pointer flex items-center gap-2 ${active
                     ? "border-[#005288] text-[#005288]"
                     : "border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300"
-                }`}
-              >
-                <span>{tab.label}</span>
-                {tab.badge != null && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      active ? "bg-blue-100 text-[#005288]" : "bg-slate-200 text-slate-700"
                     }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+                >
+                  <span>{tab.label}</span>
+                  {tab.badge != null && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${active ? "bg-blue-100 text-[#005288]" : "bg-slate-200 text-slate-700"
+                        }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* ── TAB 1: INQUIRIES & HISTORY TRACKING ── */}
-        {activeTab === "inquiries" && (
-          <div className="mt-8 space-y-6 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  Track Your Emergency Inquiries
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Live updates on dispatch progression from verification to volunteer assignment.
-                </p>
-              </div>
+          {/* ── TAB 1: INQUIRIES & HISTORY TRACKING ── */}
+          {activeTab === "inquiries" && (
+            <div className="mt-8 space-y-6 animate-fade-in">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    Track Your Emergency Inquiries
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                    Live updates on dispatch progression from verification to volunteer assignment.
+                  </p>
+                </div>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("new")}
-                className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5 hover:opacity-95"
-                style={{ backgroundColor: "#005288" }}
-              >
-                <span>🆘 Submit Assistance Inquiry</span>
-              </button>
-            </div>
-
-            {inquiriesLoading ? (
-              <div className="py-12 text-center text-slate-500 text-sm">
-                <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#005288] border-t-transparent mx-auto mb-2"></div>
-                Loading your inquiries…
-              </div>
-            ) : inquiries.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-                <span className="text-4xl">📋</span>
-                <h3 className="mt-3 text-lg font-bold text-slate-800">No Inquiries Found Yet</h3>
-                <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
-                  You have not submitted any emergency assistance requests. If you or your community are affected, click below to submit an inquiry.
-                </p>
                 <button
                   type="button"
                   onClick={() => setActiveTab("new")}
-                  className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95"
+                  className="rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition self-start sm:self-auto cursor-pointer flex items-center gap-1.5 hover:opacity-95"
                   style={{ backgroundColor: "#005288" }}
                 >
-                  <span>🆘</span>
-                  <span>+ Submit Your First Assistance Inquiry</span>
+                  <span>🆘 Submit Assistance Inquiry</span>
                 </button>
               </div>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {sortedInquiries.map((req) => {
-                  const stepIdx = PROGRESS_STEPS.indexOf(req.status);
-                  const isClosed = ["fulfilled", "closed", "resolved"].includes(req.status?.toLowerCase());
-                  const isRejected = ["rejected", "merged"].includes(req.status?.toLowerCase());
-                  const icon = CATEGORY_ICONS[req.category] || "📌";
 
-                  return (
-                    <div
-                      key={req.id}
-                      className={`group rounded-3xl border transition-all duration-300 ease-out flex flex-col justify-between ${
-                        isClosed
+              {inquiriesLoading ? (
+                <div className="py-12 text-center text-slate-500 text-sm">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#005288] border-t-transparent mx-auto mb-2"></div>
+                  Loading your inquiries…
+                </div>
+              ) : inquiries.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+                  <span className="text-4xl">📋</span>
+                  <h3 className="mt-3 text-lg font-bold text-slate-800">No Inquiries Found Yet</h3>
+                  <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+                    You have not submitted any emergency assistance requests. If you or your community are affected, click below to submit an inquiry.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("new")}
+                    className="mt-5 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-md transition cursor-pointer inline-flex items-center gap-1.5 hover:opacity-95"
+                    style={{ backgroundColor: "#005288" }}
+                  >
+                    <span>🆘</span>
+                    <span>+ Submit Your First Assistance Inquiry</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {sortedInquiries.map((req) => {
+                    const stepIdx = PROGRESS_STEPS.indexOf(req.status);
+                    const isClosed = ["fulfilled", "closed", "resolved"].includes(req.status?.toLowerCase());
+                    const isRejected = ["rejected", "merged"].includes(req.status?.toLowerCase());
+                    const icon = CATEGORY_ICONS[req.category] || "📌";
+
+                    return (
+                      <div
+                        key={req.id}
+                        className={`group rounded-3xl border transition-all duration-300 ease-out flex flex-col justify-between ${isClosed
                           ? "bg-gradient-to-b from-white to-slate-50/60 border-slate-200/80 hover:border-emerald-300 hover:shadow-lg hover:-translate-y-1"
                           : "bg-white border-slate-200/90 hover:border-blue-300 hover:shadow-xl hover:-translate-y-1.5 active:scale-[0.995]"
-                      } p-5 sm:p-6`}
-                    >
-                      <div>
-                        {/* Header: Category Icon, Ref Code & Status Badge */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`grid h-12 w-12 place-items-center rounded-2xl text-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2 ${
-                                isClosed
+                          } p-5 sm:p-6`}
+                      >
+                        <div>
+                          {/* Header: Category Icon, Ref Code & Status Badge */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`grid h-12 w-12 place-items-center rounded-2xl text-2xl border shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2 ${isClosed
                                   ? "bg-emerald-50 text-emerald-800 border-emerald-100"
                                   : "bg-blue-50 text-blue-950 border-blue-100 shadow-xs"
-                              }`}
-                            >
-                              {icon}
-                            </span>
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                                  {req.referenceCode}
-                                </span>
-                                <span className="text-slate-300">·</span>
-                                <span className="text-[11px] text-slate-400">{fmtAgo(req.createdAt)}</span>
-                              </div>
-                              <h3 className="font-bold text-slate-900 text-base mt-0.5 line-clamp-1">{req.title}</h3>
-                            </div>
-                          </div>
-
-                          <Badge tone={statusTone(req.status)}>
-                            {req.status === "fulfilled" || req.status === "closed"
-                              ? "Fulfilled"
-                              : req.status.replace("_", " ")}
-                          </Badge>
-                        </div>
-
-                        {/* Location & People Details */}
-                        <div className="mt-3.5 text-xs text-slate-600 space-y-1 pl-0.5">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-slate-400">📍</span>
-                            <span className="truncate font-medium">{req.locationText}</span>
-                          </div>
-                          <div className="flex items-center gap-4 text-slate-500">
-                            <span>👥 <strong>{req.peopleAffected}</strong> people affected</span>
-                            {req.selfReportedUrgency && (
-                              <span>🚨 Urgency: <strong>Level {req.selfReportedUrgency}/5</strong></span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Progression Area: Completed Box vs Active Progression Bar */}
-                        {isClosed ? (
-                          /* Beautiful Completion Message Box (Replacing the progress bar) */
-                          <div className="mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-emerald-200">
-                                ✓
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-bold text-emerald-950">
-                                    Assistance Completed & Verified
+                                  }`}
+                              >
+                                {icon}
+                              </span>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+                                    {req.referenceCode}
                                   </span>
-                                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                  <span className="text-slate-300">·</span>
+                                  <span className="text-[11px] text-slate-400">{fmtAgo(req.createdAt)}</span>
                                 </div>
-                                <p className="text-[11px] text-emerald-700/90 truncate mt-0.5">
-                                  Response team deployed & relief delivered to site
-                                </p>
+                                <h3 className="font-bold text-slate-900 text-base mt-0.5 line-clamp-1">{req.title}</h3>
                               </div>
                             </div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-2.5 py-1 rounded-full shrink-0 border border-emerald-200/70">
-                              Resolved ✓
-                            </span>
+
+                            <Badge tone={statusTone(req.status)}>
+                              {req.status === "fulfilled" || req.status === "closed"
+                                ? "Fulfilled"
+                                : req.status.replace("_", " ")}
+                            </Badge>
                           </div>
-                        ) : isRejected ? (
-                          <div className="mt-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
-                            <span>⚠️</span>
-                            <span>This inquiry was merged or marked duplicate. Call 117 for details.</span>
+
+                          {/* Location & People Details */}
+                          <div className="mt-3.5 text-xs text-slate-600 space-y-1 pl-0.5">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-slate-400">📍</span>
+                              <span className="truncate font-medium">{req.locationText}</span>
+                            </div>
+                            <div className="flex items-center gap-4 text-slate-500">
+                              <span>👥 <strong>{req.peopleAffected}</strong> people affected</span>
+                              {req.selfReportedUrgency && (
+                                <span>🚨 Urgency: <strong>Level {req.selfReportedUrgency}/5</strong></span>
+                              )}
+                            </div>
                           </div>
-                        ) : (
-                          /* Active Ongoing Dispatch Progression Stepper */
-                          <div className="mt-4">
-                            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                              <span className="flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
-                                <span>Active Dispatch Progression</span>
-                              </span>
-                              <span className="text-[#005288] font-black uppercase">
-                                {req.status.replace("_", " ")}
+
+                          {/* Progression Area: Completed Box vs Active Progression Bar */}
+                          {isClosed ? (
+                            /* Beautiful Completion Message Box (Replacing the progress bar) */
+                            <div className="mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ring-2 ring-emerald-200">
+                                  ✓
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-bold text-emerald-950">
+                                      Assistance Completed & Verified
+                                    </span>
+                                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                  </div>
+                                  <p className="text-[11px] text-emerald-700/90 truncate mt-0.5">
+                                    Response team deployed & relief delivered to site
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-2.5 py-1 rounded-full shrink-0 border border-emerald-200/70">
+                                Resolved ✓
                               </span>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                              {PROGRESS_STEPS.map((s, idx) => {
-                                const isPassed = idx < stepIdx;
-                                const isCurrent = idx === stepIdx;
-                                return (
-                                  <div
-                                    key={s}
-                                    className={`h-2 flex-1 rounded-full transition-all duration-300 relative ${
-                                      isPassed
+                          ) : isRejected ? (
+                            <div className="mt-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+                              <span>⚠️</span>
+                              <span>This inquiry was merged or marked duplicate. Call 117 for details.</span>
+                            </div>
+                          ) : (
+                            /* Active Ongoing Dispatch Progression Stepper */
+                            <div className="mt-4">
+                              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                <span className="flex items-center gap-1.5">
+                                  <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
+                                  <span>Active Dispatch Progression</span>
+                                </span>
+                                <span className="text-[#005288] font-black uppercase">
+                                  {req.status.replace("_", " ")}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                {PROGRESS_STEPS.map((s, idx) => {
+                                  const isPassed = idx < stepIdx;
+                                  const isCurrent = idx === stepIdx;
+                                  return (
+                                    <div
+                                      key={s}
+                                      className={`h-2 flex-1 rounded-full transition-all duration-300 relative ${isPassed
                                         ? "bg-emerald-500"
                                         : isCurrent
-                                        ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
-                                        : "bg-slate-200"
-                                    }`}
-                                    title={`Step ${idx + 1}: ${s}`}
-                                  >
-                                    {isCurrent && (
-                                      <span className="absolute inset-0 rounded-full bg-[#005288] animate-pulse" />
-                                    )}
-                                  </div>
-                                );
-                              })}
+                                          ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
+                                          : "bg-slate-200"
+                                        }`}
+                                      title={`Step ${idx + 1}: ${s}`}
+                                    >
+                                      {isCurrent && (
+                                        <span className="absolute inset-0 rounded-full bg-[#005288] animate-pulse" />
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                                <span>Received</span>
+                                <span className="text-[#005288] font-semibold capitalize">Status: {req.status.replace("_", " ")}</span>
+                                <span>Fulfilled</span>
+                              </div>
                             </div>
-                            <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 font-medium">
-                              <span>Received</span>
-                              <span className="text-[#005288] font-semibold capitalize">Status: {req.status.replace("_", " ")}</span>
-                              <span>Fulfilled</span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Card Footer: Priority Badge & Details Action */}
-                      <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Badge tone={priorityTone(req.priorityScore)}>
-                            Priority: {priorityLabel(req.priorityScore)}
-                          </Badge>
-                          {req.feedbackRating && (
-                            <span className="text-amber-500 text-xs font-semibold flex items-center gap-0.5">
-                              {"★".repeat(req.feedbackRating)}
-                            </span>
                           )}
                         </div>
 
+                        {/* Card Footer: Priority Badge & Details Action */}
+                        <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Badge tone={priorityTone(req.priorityScore)}>
+                              Priority: {priorityLabel(req.priorityScore)}
+                            </Badge>
+                            {req.feedbackRating && (
+                              <span className="text-amber-500 text-xs font-semibold flex items-center gap-0.5">
+                                {"★".repeat(req.feedbackRating)}
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedInquiry(req)}
+                            className="text-xs font-bold text-[#005288] hover:text-[#003e67] transition-colors cursor-pointer flex items-center gap-1 group/btn"
+                          >
+                            <span>View Full Details</span>
+                            <span className="inline-block transition-transform duration-200 group-hover/btn:translate-x-1 font-bold">→</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ── TAB 2: SUBMIT EMERGENCY ASSISTANCE REQUEST ── */}
+          {activeTab === "new" && (
+            <div className="mt-8 max-w-4xl mx-auto animate-fade-in">
+              <AssistanceInquiryForm
+                onSuccess={() => {
+                  loadInquiries();
+                  setActiveTab("inquiries");
+                }}
+              />
+            </div>
+          )}
+
+          {/* ── TAB 3: WEATHER RADAR & CRISIS MAP ── */}
+          {activeTab === "map" && (
+            <div className="mt-8 space-y-6 animate-fade-in">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    Real-time Weather Radar & Hazard Map
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                    Doppler precipitation radar, active flood risk sectors, NBRO landslide zones, and nearby relief assets.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-bold text-slate-700">Centered at:</span>
+                  <span className="rounded-full bg-slate-200 px-2.5 py-1 font-mono font-bold text-slate-800">
+                    {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
+                  </span>
+                </div>
+              </div>
+
+              {/* Weather Crisis Map Component */}
+              <WeatherCrisisMap
+                userLocation={coords}
+                shelters={sortedShelters}
+                volunteers={sortedVolunteers}
+                onSelectShelter={(s) => {
+                  // Focus shelter
+                }}
+                height={520}
+              />
+            </div>
+          )}
+
+          {/* ── TAB 4: NEARBY SHELTERS LIST ── */}
+          {activeTab === "shelters" && (
+            <div className="mt-8 space-y-6 animate-fade-in">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                    Approved Relief Shelters in Your Area
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                    Distances calculated from your live location ({coords.lat.toFixed(3)}°N, {coords.lng.toFixed(3)}°E).
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("map")}
+                  className="text-xs font-bold text-[#005288] hover:underline cursor-pointer flex items-center gap-1"
+                >
+                  <span>🗺️ View on Full Screen Map →</span>
+                </button>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-2">
+                {sortedShelters.map((s) => {
+                  const freeBeds = Math.max(0, s.capacity - s.occupancy);
+                  const occupancyPct = Math.round((s.occupancy / (s.capacity || 1)) * 100);
+                  const isFull = occupancyPct >= 90 || freeBeds <= 5;
+                  const isModerate = !isFull && occupancyPct >= 65;
+
+                  // Color styling based on occupancy level: Red if full/nearly full (>=90%), Amber if moderate (>=65%), Green if available (<65%)
+                  const barColor = isFull
+                    ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]"
+                    : isModerate
+                      ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.35)]"
+                      : "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.35)]";
+
+                  const badgeTone = isFull
+                    ? "bg-rose-50 border border-rose-200 text-rose-700"
+                    : isModerate
+                      ? "bg-amber-50 border border-amber-200 text-amber-800"
+                      : "bg-emerald-50 border border-emerald-200 text-emerald-700";
+
+                  const badgeText = freeBeds === 0
+                    ? "Full"
+                    : `${freeBeds} Free Beds`;
+
+                  return (
+                    <div
+                      key={s.id}
+                      className="group rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="rounded-full bg-blue-100 text-[#005288] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+                                {s.distanceKm} km away
+                              </span>
+                              <span className="text-[11px] text-slate-400">Refuge Site</span>
+                            </div>
+                            <h3 className="font-bold text-slate-900 text-base mt-1">{s.name}</h3>
+                            <p className="text-xs text-slate-500 mt-0.5">{s.address}</p>
+                          </div>
+
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider shrink-0 ${badgeTone}`}
+                          >
+                            {badgeText}
+                          </span>
+                        </div>
+
+                        {/* Bed Capacity Bar (Color based on occupancy percentage) */}
+                        <div className="mt-4">
+                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
+                            <span className="flex items-center gap-1.5">
+                              <span
+                                className={`h-2 w-2 rounded-full ${isFull ? "bg-rose-500 animate-pulse" : isModerate ? "bg-amber-500" : "bg-emerald-500"
+                                  }`}
+                              />
+                              <span>Occupancy</span>
+                            </span>
+                            <span className="tabular-nums">
+                              {s.occupancy} / {s.capacity} beds filled (
+                              <span
+                                className={`font-bold ${isFull ? "text-rose-600" : isModerate ? "text-amber-700" : "text-emerald-700"
+                                  }`}
+                              >
+                                {occupancyPct}%
+                              </span>
+                              )
+                            </span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                              style={{ width: `${Math.min(100, Math.max(3, occupancyPct))}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Facilities Badges */}
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 text-[11px]">
+                          {s.wheelchairAccessible && (
+                            <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                              ♿ Wheelchair Accessible
+                            </span>
+                          )}
+                          {s.hasMedical && (
+                            <span className="rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 font-bold">
+                              🏥 EMT Medical Post
+                            </span>
+                          )}
+                          <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-slate-600">
+                            {s.facilities}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                         <button
                           type="button"
-                          onClick={() => setSelectedInquiry(req)}
-                          className="text-xs font-bold text-[#005288] hover:text-[#003e67] transition-colors cursor-pointer flex items-center gap-1 group/btn"
+                          onClick={() => setActiveTab("map")}
+                          className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
                         >
-                          <span>View Full Details</span>
-                          <span className="inline-block transition-transform duration-200 group-hover/btn:translate-x-1 font-bold">→</span>
+                          📍 Show on Weather Map
                         </button>
+
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition"
+                        >
+                          🗺️ Get Directions
+                        </a>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            )}
-          </div>
-        )}
-
-        {/* ── TAB 2: SUBMIT EMERGENCY ASSISTANCE REQUEST ── */}
-        {activeTab === "new" && (
-          <div className="mt-8 max-w-4xl mx-auto animate-fade-in">
-            <AssistanceInquiryForm
-              onSuccess={() => {
-                loadInquiries();
-                setActiveTab("inquiries");
-              }}
-            />
-          </div>
-        )}
-
-        {/* ── TAB 3: WEATHER RADAR & CRISIS MAP ── */}
-        {activeTab === "map" && (
-          <div className="mt-8 space-y-6 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  Real-time Weather Radar & Hazard Map
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Doppler precipitation radar, active flood risk sectors, NBRO landslide zones, and nearby relief assets.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-slate-700">Centered at:</span>
-                <span className="rounded-full bg-slate-200 px-2.5 py-1 font-mono font-bold text-slate-800">
-                  {coords.lat.toFixed(4)}°N, {coords.lng.toFixed(4)}°E
-                </span>
-              </div>
             </div>
+          )}
 
-            {/* Weather Crisis Map Component */}
-            <WeatherCrisisMap
-              userLocation={coords}
-              shelters={sortedShelters}
-              volunteers={sortedVolunteers}
-              onSelectShelter={(s) => {
-                // Focus shelter
-              }}
-              height={520}
-            />
-          </div>
-        )}
-
-        {/* ── TAB 4: NEARBY SHELTERS LIST ── */}
-        {activeTab === "shelters" && (
-          <div className="mt-8 space-y-6 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-                  Approved Relief Shelters in Your Area
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Distances calculated from your live location ({coords.lat.toFixed(3)}°N, {coords.lng.toFixed(3)}°E).
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("map")}
-                className="text-xs font-bold text-[#005288] hover:underline cursor-pointer flex items-center gap-1"
-              >
-                <span>🗺️ View on Full Screen Map →</span>
-              </button>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {sortedShelters.map((s) => {
-                const freeBeds = Math.max(0, s.capacity - s.occupancy);
-                const occupancyPct = Math.round((s.occupancy / (s.capacity || 1)) * 100);
-                const isFull = occupancyPct >= 90 || freeBeds <= 5;
-                const isModerate = !isFull && occupancyPct >= 65;
-
-                // Color styling based on occupancy level: Red if full/nearly full (>=90%), Amber if moderate (>=65%), Green if available (<65%)
-                const barColor = isFull
-                  ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]"
-                  : isModerate
-                  ? "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.35)]"
-                  : "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.35)]";
-
-                const badgeTone = isFull
-                  ? "bg-rose-50 border border-rose-200 text-rose-700"
-                  : isModerate
-                  ? "bg-amber-50 border border-amber-200 text-amber-800"
-                  : "bg-emerald-50 border border-emerald-200 text-emerald-700";
-
-                const badgeText = freeBeds === 0
-                  ? "Full"
-                  : `${freeBeds} Free Beds`;
-
-                return (
-                  <div
-                    key={s.id}
-                    className="group rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-full bg-blue-100 text-[#005288] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                              {s.distanceKm} km away
-                            </span>
-                            <span className="text-[11px] text-slate-400">Refuge Site</span>
-                          </div>
-                          <h3 className="font-bold text-slate-900 text-base mt-1">{s.name}</h3>
-                          <p className="text-xs text-slate-500 mt-0.5">{s.address}</p>
-                        </div>
-
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider shrink-0 ${badgeTone}`}
-                        >
-                          {badgeText}
-                        </span>
-                      </div>
-
-                      {/* Bed Capacity Bar (Color based on occupancy percentage) */}
-                      <div className="mt-4">
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
-                          <span className="flex items-center gap-1.5">
-                            <span
-                              className={`h-2 w-2 rounded-full ${
-                                isFull ? "bg-rose-500 animate-pulse" : isModerate ? "bg-amber-500" : "bg-emerald-500"
-                              }`}
-                            />
-                            <span>Occupancy</span>
-                          </span>
-                          <span className="tabular-nums">
-                            {s.occupancy} / {s.capacity} beds filled (
-                            <span
-                              className={`font-bold ${
-                                isFull ? "text-rose-600" : isModerate ? "text-amber-700" : "text-emerald-700"
-                              }`}
-                            >
-                              {occupancyPct}%
-                            </span>
-                            )
-                          </span>
-                        </div>
-                        <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
-                            style={{ width: `${Math.min(100, Math.max(3, occupancyPct))}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Facilities Badges */}
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5 text-[11px]">
-                        {s.wheelchairAccessible && (
-                          <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-                            ♿ Wheelchair Accessible
-                          </span>
-                        )}
-                        {s.hasMedical && (
-                          <span className="rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 font-bold">
-                            🏥 EMT Medical Post
-                          </span>
-                        )}
-                        <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-slate-600">
-                          {s.facilities}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("map")}
-                        className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
-                      >
-                        📍 Show on Weather Map
-                      </button>
-
-                      <a
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition"
-                      >
-                        🗺️ Get Directions
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ── TAB 5: NEARBY VOLUNTEERS & RESPONDERS ── */}
-        {activeTab === "volunteers" && (
-          <div className="mt-8 space-y-6 animate-fade-in">
-            {/* ── Volunteer Join CTA Banner ── */}
-            <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-r from-blue-50/90 via-amber-50/60 to-white p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-start gap-3.5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#005288] text-2xl text-white shadow-md shadow-blue-600/20">
-                  🤝
-                </span>
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-[#005288] uppercase tracking-wider mb-1">
-                    <span>🇱🇰</span> Certified Emergency Volunteers
-                  </div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                    Want to Help Your Community in Floods & Disasters?
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
-                    Apply to join the Sri Lanka Emergency Volunteer Corps. Submit your National Identity Card (NIC) details and reason to join for vetting by the District Volunteer Coordinator.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center">
-                <button
-                  type="button"
-                  onClick={() => setVolunteerSubTab("apply")}
-                  className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer flex items-center gap-1.5"
-                  style={{ backgroundColor: "#005288" }}
-                >
-                  <span>✍️ Apply as a Volunteer</span>
-                </button>
-                {myVolApps.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setVolunteerSubTab("my_apps")}
-                    className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 transition cursor-pointer shadow-2xs"
-                  >
-                    My Status ({myVolApps.length})
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* ── Sub-tabs Switcher ── */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
-              <div className="inline-flex items-center rounded-2xl bg-slate-100 p-1 border border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => setVolunteerSubTab("responders")}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                    volunteerSubTab === "responders"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span>🧑‍🚒 Responders on Duty</span>
-                  <span className="rounded-full bg-slate-200 px-1.5 py-0.2 text-[10px] text-slate-700">
-                    {sortedVolunteers.length}
+          {/* ── TAB 5: NEARBY VOLUNTEERS & RESPONDERS ── */}
+          {activeTab === "volunteers" && (
+            <div className="mt-8 space-y-6 animate-fade-in">
+              {/* ── Volunteer Join CTA Banner ── */}
+              <div className="rounded-3xl border border-blue-200/90 bg-gradient-to-r from-blue-50/90 via-amber-50/60 to-white p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#005288] text-2xl text-white shadow-md shadow-blue-600/20">
+                    🤝
                   </span>
-                </button>
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold text-[#005288] uppercase tracking-wider mb-1">
+                      <span>🇱🇰</span> Certified Emergency Volunteers
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                      Want to Help Your Community in Floods & Disasters?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl leading-relaxed">
+                      Apply to join the Sri Lanka Emergency Volunteer Corps. Submit your National Identity Card (NIC) details and reason to join for vetting by the District Volunteer Coordinator.
+                    </p>
+                  </div>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => setVolunteerSubTab("apply")}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                    volunteerSubTab === "apply"
-                      ? "bg-white text-[#005288] shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span>✍️ Volunteer Application Form</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setVolunteerSubTab("my_apps")}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
-                    volunteerSubTab === "my_apps"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <span>📋 My Application Status</span>
-                  {myVolApps.length > 0 && (
-                    <span className="rounded-full bg-[#005288] px-1.5 py-0.2 text-[10px] text-white">
-                      {myVolApps.length}
-                    </span>
-                  )}
-                </button>
-              </div>
-
-              <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
-                District: <strong>Ratnapura & Islandwide</strong>
-              </span>
-            </div>
-
-            {/* ── SUB-VIEW 1: APPLICATION FORM ── */}
-            {volunteerSubTab === "apply" && (
-              <VolunteerApplicationForm
-                onSuccess={() => setVolunteerSubTab("my_apps")}
-                onCancel={() => setVolunteerSubTab("responders")}
-              />
-            )}
-
-            {/* ── SUB-VIEW 2: MY APPLICATION STATUS ── */}
-            {volunteerSubTab === "my_apps" && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-slate-900">
-                    Your Volunteer Application Submissions
-                  </h3>
+                <div className="flex items-center gap-2.5 shrink-0 self-start md:self-center">
                   <button
                     type="button"
                     onClick={() => setVolunteerSubTab("apply")}
-                    className="text-xs font-bold text-[#005288] hover:underline"
+                    className="rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer flex items-center gap-1.5"
+                    style={{ backgroundColor: "#005288" }}
                   >
-                    + Submit New Application
+                    <span>✍️ Apply as a Volunteer</span>
+                  </button>
+                  {myVolApps.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setVolunteerSubTab("my_apps")}
+                      className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 transition cursor-pointer shadow-2xs"
+                    >
+                      My Status ({myVolApps.length})
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Sub-tabs Switcher ── */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+                <div className="inline-flex items-center rounded-2xl bg-slate-100 p-1 border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => setVolunteerSubTab("responders")}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${volunteerSubTab === "responders"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
+                  >
+                    <span>🧑‍🚒 Responders on Duty</span>
+                    <span className="rounded-full bg-slate-200 px-1.5 py-0.2 text-[10px] text-slate-700">
+                      {sortedVolunteers.length}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setVolunteerSubTab("apply")}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${volunteerSubTab === "apply"
+                      ? "bg-white text-[#005288] shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
+                  >
+                    <span>✍️ Volunteer Application Form</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setVolunteerSubTab("my_apps")}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${volunteerSubTab === "my_apps"
+                      ? "bg-white text-slate-900 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
+                  >
+                    <span>📋 My Application Status</span>
+                    {myVolApps.length > 0 && (
+                      <span className="rounded-full bg-[#005288] px-1.5 py-0.2 text-[10px] text-white">
+                        {myVolApps.length}
+                      </span>
+                    )}
                   </button>
                 </div>
 
-                {myVolApps.length === 0 ? (
-                  <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
-                    <p className="text-2xl mb-2">📭</p>
-                    <p className="font-bold text-slate-800 text-sm">No applications recorded on this device.</p>
-                    <p className="mt-1">Fill out the form with your NIC details to apply as an Emergency Volunteer.</p>
+                <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
+                  District: <strong>Ratnapura & Islandwide</strong>
+                </span>
+              </div>
+
+              {/* ── SUB-VIEW 1: APPLICATION FORM ── */}
+              {volunteerSubTab === "apply" && (
+                <VolunteerApplicationForm
+                  onSuccess={() => setVolunteerSubTab("my_apps")}
+                  onCancel={() => setVolunteerSubTab("responders")}
+                />
+              )}
+
+              {/* ── SUB-VIEW 2: MY APPLICATION STATUS ── */}
+              {volunteerSubTab === "my_apps" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-slate-900">
+                      Your Volunteer Application Submissions
+                    </h3>
                     <button
                       type="button"
                       onClick={() => setVolunteerSubTab("apply")}
-                      className="mt-4 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs"
-                      style={{ backgroundColor: "#005288" }}
+                      className="text-xs font-bold text-[#005288] hover:underline"
                     >
-                      Apply Now
+                      + Submit New Application
                     </button>
                   </div>
-                ) : (
-                  <div className="grid gap-4">
-                    {myVolApps.map((app) => (
-                      <div
-                        key={app.id}
-                        className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-sm transition"
+
+                  {myVolApps.length === 0 ? (
+                    <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                      <p className="text-2xl mb-2">📭</p>
+                      <p className="font-bold text-slate-800 text-sm">No applications recorded on this device.</p>
+                      <p className="mt-1">Fill out the form with your NIC details to apply as an Emergency Volunteer.</p>
+                      <button
+                        type="button"
+                        onClick={() => setVolunteerSubTab("apply")}
+                        className="mt-4 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-xs"
+                        style={{ backgroundColor: "#005288" }}
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        Apply Now
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {myVolApps.map((app) => (
+                        <div
+                          key={app.id}
+                          className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-sm transition"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div className="flex items-center gap-3">
+                              <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-xl border border-blue-200">
+                                🧑‍🚒
+                              </span>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-bold text-sm text-slate-900">{app.fullName}</h4>
+                                  <span className="font-mono text-xs font-semibold text-[#005288]">({app.id})</span>
+                                </div>
+                                <p className="text-xs text-slate-500">
+                                  {app.district} District · {app.city} · Applied {new Date(app.appliedAt).toLocaleDateString()}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div>
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${app.status === "approved"
+                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs"
+                                  : app.status === "rejected"
+                                    ? "bg-rose-100 text-rose-800 border border-rose-300"
+                                    : "bg-amber-100 text-amber-800 border border-amber-300"
+                                  }`}
+                              >
+                                <span
+                                  className={`h-2 w-2 rounded-full ${app.status === "approved"
+                                    ? "bg-emerald-600"
+                                    : app.status === "rejected"
+                                      ? "bg-rose-600"
+                                      : "bg-amber-500 animate-pulse"
+                                    }`}
+                                />
+                                {app.status === "approved"
+                                  ? "✓ Verified & Approved Volunteer"
+                                  : app.status === "rejected"
+                                    ? "✕ Application Declined"
+                                    : "⏳ Pending Coordinator Review"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                            <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
+                              <span className="text-[10px] font-bold uppercase text-slate-400 block">NIC Number</span>
+                              <span className="font-mono font-bold text-slate-900 text-[13px]">{app.nicNumber}</span>
+                            </div>
+                            <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
+                              <span className="text-[10px] font-bold uppercase text-slate-400 block">Location Address</span>
+                              <span className="text-slate-700">{app.location}</span>
+                            </div>
+                            <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
+                              <span className="text-[10px] font-bold uppercase text-slate-400 block">City & Postal Code</span>
+                              <span className="text-slate-700">{app.city} ({app.postalCode})</span>
+                            </div>
+                          </div>
+
+                          <div className="mt-3">
+                            <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
+                              Reason for Joining as Volunteer:
+                            </span>
+                            <p className="rounded-xl bg-[#f8f9fa] border border-slate-200 p-2.5 text-xs text-slate-700 italic">
+                              &ldquo;{app.reason}&rdquo;
+                            </p>
+                          </div>
+
+                          {/* Coordinator Reviewer Remarks / Feedback */}
+                          {(app.reviewedBy || app.reviewNotes) && (
+                            <div
+                              className={`mt-3 rounded-2xl p-3 border text-xs ${app.status === "approved"
+                                ? "bg-emerald-50/80 border-emerald-200 text-emerald-900"
+                                : app.status === "rejected"
+                                  ? "bg-rose-50/80 border-rose-200 text-rose-900"
+                                  : "bg-amber-50/80 border-amber-200 text-amber-900"
+                                }`}
+                            >
+                              <div className="flex items-center justify-between font-bold text-[11px] mb-1">
+                                <span>
+                                  {app.status === "approved"
+                                    ? "✓ Coordinator Verification & Deployment Remarks:"
+                                    : app.status === "rejected"
+                                      ? "✕ Reviewer Feedback / Reason for Decline:"
+                                      : "Coordinator Note:"}
+                                </span>
+                                {app.reviewedBy && (
+                                  <span className="font-normal text-slate-500">
+                                    by {app.reviewedBy}
+                                  </span>
+                                )}
+                              </div>
+                              {app.reviewNotes && (
+                                <p className="italic font-medium">{app.reviewNotes}</p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Re-apply action if declined */}
+                          {app.status === "rejected" && (
+                            <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              <span className="text-xs text-rose-700 font-medium">
+                                Review the coordinator remarks above and submit an updated application.
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setVolunteerSubTab("apply")}
+                                className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer hover:opacity-90"
+                                style={{ backgroundColor: "#005288" }}
+                              >
+                                Re-Apply / Update Details →
+                              </button>
+                            </div>
+                          )}
+
+                          {app.nicImageUrl && (
+                            <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                              <div className="flex items-center gap-2.5">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={app.nicImageUrl}
+                                  alt="NIC Card"
+                                  className="h-10 w-16 object-cover rounded-lg border border-slate-300"
+                                />
+                                <span className="text-xs text-slate-500">NIC Photo Uploaded</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewNicModal(app)}
+                                className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
+                              >
+                                Inspect NIC Document →
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ── SUB-VIEW 3: ACTIVE RESPONDERS LIST ── */}
+              {volunteerSubTab === "responders" && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {sortedVolunteers.map((v) => (
+                    <div
+                      key={v.id}
+                      className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-xl border border-blue-200">
+                            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-2xl border border-blue-100 shrink-0">
                               🧑‍🚒
                             </span>
                             <div>
-                              <div className="flex items-center gap-2">
-                                <h4 className="font-bold text-sm text-slate-900">{app.fullName}</h4>
-                                <span className="font-mono text-xs font-semibold text-[#005288]">({app.id})</span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold text-slate-900 text-base">{v.name}</span>
+                                <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[9px] font-bold text-blue-700">
+                                  Verified ✓
+                                </span>
                               </div>
-                              <p className="text-xs text-slate-500">
-                                {app.district} District · {app.city} · Applied {new Date(app.appliedAt).toLocaleDateString()}
+                              <p className="text-xs text-[#005288] font-bold mt-0.5">
+                                📍 {v.distanceKm} km from your live location
                               </p>
                             </div>
                           </div>
 
-                          <div>
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
-                                app.status === "approved"
-                                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs"
-                                  : app.status === "rejected"
-                                  ? "bg-rose-100 text-rose-800 border border-rose-300"
-                                  : "bg-amber-100 text-amber-800 border border-amber-300"
-                              }`}
-                            >
-                              <span
-                                className={`h-2 w-2 rounded-full ${
-                                  app.status === "approved"
-                                    ? "bg-emerald-600"
-                                    : app.status === "rejected"
-                                    ? "bg-rose-600"
-                                    : "bg-amber-500 animate-pulse"
-                                }`}
-                              />
-                              {app.status === "approved"
-                                ? "✓ Verified & Approved Volunteer"
-                                : app.status === "rejected"
-                                ? "✕ Application Declined"
-                                : "⏳ Pending Coordinator Review"}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                          <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
-                            <span className="text-[10px] font-bold uppercase text-slate-400 block">NIC Number</span>
-                            <span className="font-mono font-bold text-slate-900 text-[13px]">{app.nicNumber}</span>
-                          </div>
-                          <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
-                            <span className="text-[10px] font-bold uppercase text-slate-400 block">Location Address</span>
-                            <span className="text-slate-700">{app.location}</span>
-                          </div>
-                          <div className="rounded-xl bg-[#f8f9fa] p-2.5 border border-slate-200">
-                            <span className="text-[10px] font-bold uppercase text-slate-400 block">City & Postal Code</span>
-                            <span className="text-slate-700">{app.city} ({app.postalCode})</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-3">
-                          <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                            Reason for Joining as Volunteer:
+                          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 uppercase">
+                            {v.availability || "Available"}
                           </span>
-                          <p className="rounded-xl bg-[#f8f9fa] border border-slate-200 p-2.5 text-xs text-slate-700 italic">
-                            &ldquo;{app.reason}&rdquo;
-                          </p>
                         </div>
 
-                        {/* Coordinator Reviewer Remarks / Feedback */}
-                        {(app.reviewedBy || app.reviewNotes) && (
-                          <div
-                            className={`mt-3 rounded-2xl p-3 border text-xs ${
-                              app.status === "approved"
-                                ? "bg-emerald-50/80 border-emerald-200 text-emerald-900"
-                                : app.status === "rejected"
-                                ? "bg-rose-50/80 border-rose-200 text-rose-900"
-                                : "bg-amber-50/80 border-amber-200 text-amber-900"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between font-bold text-[11px] mb-1">
-                              <span>
-                                {app.status === "approved"
-                                  ? "✓ Coordinator Verification & Deployment Remarks:"
-                                  : app.status === "rejected"
-                                  ? "✕ Reviewer Feedback / Reason for Decline:"
-                                  : "Coordinator Note:"}
-                              </span>
-                              {app.reviewedBy && (
-                                <span className="font-normal text-slate-500">
-                                  by {app.reviewedBy}
-                                </span>
-                              )}
-                            </div>
-                            {app.reviewNotes && (
-                              <p className="italic font-medium">{app.reviewNotes}</p>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Re-apply action if declined */}
-                        {app.status === "rejected" && (
-                          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <span className="text-xs text-rose-700 font-medium">
-                              Review the coordinator remarks above and submit an updated application.
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setVolunteerSubTab("apply")}
-                              className="rounded-xl px-3.5 py-1.5 text-xs font-bold text-white shadow-xs cursor-pointer hover:opacity-90"
-                              style={{ backgroundColor: "#005288" }}
-                            >
-                              Re-Apply / Update Details →
-                            </button>
-                          </div>
-                        )}
-
-                        {app.nicImageUrl && (
-                          <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <div className="flex items-center gap-2.5">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={app.nicImageUrl}
-                                alt="NIC Card"
-                                className="h-10 w-16 object-cover rounded-lg border border-slate-300"
-                              />
-                              <span className="text-xs text-slate-500">NIC Photo Uploaded</span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => setPreviewNicModal(app)}
-                              className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
-                            >
-                              Inspect NIC Document →
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ── SUB-VIEW 3: ACTIVE RESPONDERS LIST ── */}
-            {volunteerSubTab === "responders" && (
-              <div className="grid gap-4 md:grid-cols-2">
-                {sortedVolunteers.map((v) => (
-                  <div
-                    key={v.id}
-                    className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-2xl border border-blue-100 shrink-0">
-                            🧑‍🚒
-                          </span>
+                        <div className="mt-4 space-y-1.5 text-xs text-slate-600">
                           <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-slate-900 text-base">{v.name}</span>
-                              <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[9px] font-bold text-blue-700">
-                                Verified ✓
-                              </span>
-                            </div>
-                            <p className="text-xs text-[#005288] font-bold mt-0.5">
-                              📍 {v.distanceKm} km from your live location
-                            </p>
+                            <span className="font-bold text-slate-700">Verified Skills: </span>
+                            <span>{v.skills}</span>
                           </div>
                         </div>
-
-                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 uppercase">
-                          {v.availability || "Available"}
-                        </span>
                       </div>
 
-                      <div className="mt-4 space-y-1.5 text-xs text-slate-600">
-                        <div>
-                          <span className="font-bold text-slate-700">Verified Skills: </span>
-                          <span>{v.skills}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("map")}
-                        className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
-                      >
-                        📍 Locate on Map
-                      </button>
-
-                      {v.phone && (
-                        <a
-                          href={`tel:${v.phone}`}
-                          className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-xs"
+                      <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("map")}
+                          className="text-xs font-bold text-[#005288] hover:underline cursor-pointer"
                         >
-                          <span>📞</span>
-                          <span>Call Responder</span>
-                        </a>
-                      )}
+                          📍 Locate on Map
+                        </button>
+
+                        {v.phone && (
+                          <a
+                            href={`tel:${v.phone}`}
+                            className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-xs"
+                          >
+                            <span>📞</span>
+                            <span>Call Responder</span>
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* ========================================================
-          NIC DOCUMENT PREVIEW MODAL
-          ======================================================== */}
-      {previewNicModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-              <div>
-                <h3 className="font-bold text-sm text-slate-900">National Identity Card Document</h3>
-                <p className="text-xs text-slate-500 font-mono">
-                  {previewNicModal.fullName} · NIC: {previewNicModal.nicNumber}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewNicModal(null)}
-                className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="relative h-64 w-full rounded-2xl overflow-hidden border border-slate-300 bg-slate-100 flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewNicModal.nicImageUrl}
-                alt="NIC Document Preview"
-                className="max-h-full max-w-full object-contain"
-              />
-            </div>
-
-            <div className="mt-4 text-xs text-slate-600 space-y-1">
-              <p>
-                <strong>Location:</strong> {previewNicModal.location}, {previewNicModal.city}, {previewNicModal.district} ({previewNicModal.postalCode})
-              </p>
-              <p>
-                <strong>Reason to Join:</strong> &ldquo;{previewNicModal.reason}&rdquo;
-              </p>
-            </div>
-
-            <div className="mt-5 text-right">
-              <button
-                type="button"
-                onClick={() => setPreviewNicModal(null)}
-                className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs"
-              >
-                Close Preview
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          INQUIRY DETAIL MODAL
-          ======================================================== */}
-      {selectedInquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-          <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setSelectedInquiry(null)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer"
-            >
-              ✕
-            </button>
-
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-[#005288]">
-                {selectedInquiry.referenceCode}
-              </span>
-              <span className="text-slate-300">·</span>
-              <Badge tone={statusTone(selectedInquiry.status)}>
-                {selectedInquiry.status.replace("_", " ")}
-              </Badge>
-            </div>
-
-            <h3 className="mt-2 text-xl font-bold text-slate-900">
-              {selectedInquiry.title}
-            </h3>
-
-            <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 text-slate-600">
-              <div>📍 <strong>Location:</strong> {selectedInquiry.locationText}</div>
-              <div>👥 <strong>People Affected:</strong> {selectedInquiry.peopleAffected}</div>
-              <div>📅 <strong>Submitted:</strong> {fmtDate(selectedInquiry.createdAt)}</div>
-              {selectedInquiry.description && (
-                <div className="pt-2 border-t border-slate-200/80 text-slate-700 leading-relaxed">
-                  <strong>Notes:</strong> {selectedInquiry.description}
+                  ))}
                 </div>
               )}
             </div>
+          )}
+        </section>
 
-            {/* Stepper / Completion Status */}
-            {["fulfilled", "closed", "resolved"].includes(selectedInquiry.status.toLowerCase()) ? (
-              <div className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 ring-2 ring-emerald-200">
-                    ✓
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-emerald-950">Assistance Request Completed & Verified</h4>
-                    <p className="text-[11px] text-emerald-700/90 mt-0.5">Field operations confirmed relief dispatch was delivered successfully.</p>
-                  </div>
+        {/* ========================================================
+          NIC DOCUMENT PREVIEW MODAL
+          ======================================================== */}
+        {previewNicModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+            <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900">National Identity Card Document</h3>
+                  <p className="text-xs text-slate-500 font-mono">
+                    {previewNicModal.fullName} · NIC: {previewNicModal.nicNumber}
+                  </p>
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200/70 shrink-0">
-                  Resolved ✓
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewNicModal(null)}
+                  className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100"
+                >
+                  ✕
+                </button>
               </div>
-            ) : (
-              <div className="mt-5">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
-                    <span>Dispatch Progress Status</span>
-                  </span>
-                  <span className="text-[#005288] font-black uppercase">{selectedInquiry.status.replace("_", " ")}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {PROGRESS_STEPS.map((step, i) => {
-                    const currentIdx = PROGRESS_STEPS.indexOf(selectedInquiry.status);
-                    const isDone = i < currentIdx;
-                    const isCurrent = i === currentIdx;
-                    return (
-                      <div
-                        key={step}
-                        className={`h-2.5 flex-1 rounded-full transition-all ${
-                          isDone
-                            ? "bg-emerald-500"
-                            : isCurrent
-                            ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
-                            : "bg-slate-200"
-                        }`}
-                        title={step}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
-            {/* Feedback display if fulfilled */}
-            {selectedInquiry.feedbackRating && (
-              <div className="mt-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                <span className="font-bold">Citizen Rating: </span>
-                <span>{"★".repeat(selectedInquiry.feedbackRating)}</span>
-                {selectedInquiry.feedbackComment && (
-                  <p className="mt-0.5 italic">"{selectedInquiry.feedbackComment}"</p>
-                )}
+              <div className="relative h-64 w-full rounded-2xl overflow-hidden border border-slate-300 bg-slate-100 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewNicModal.nicImageUrl}
+                  alt="NIC Document Preview"
+                  className="max-h-full max-w-full object-contain"
+                />
               </div>
-            )}
 
-            <div className="mt-6 flex justify-end">
+              <div className="mt-4 text-xs text-slate-600 space-y-1">
+                <p>
+                  <strong>Location:</strong> {previewNicModal.location}, {previewNicModal.city}, {previewNicModal.district} ({previewNicModal.postalCode})
+                </p>
+                <p>
+                  <strong>Reason to Join:</strong> &ldquo;{previewNicModal.reason}&rdquo;
+                </p>
+              </div>
+
+              <div className="mt-5 text-right">
+                <button
+                  type="button"
+                  onClick={() => setPreviewNicModal(null)}
+                  className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-xs"
+                >
+                  Close Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================
+          INQUIRY DETAIL MODAL
+          ======================================================== */}
+        {selectedInquiry && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
+            <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200">
               <button
                 type="button"
                 onClick={() => setSelectedInquiry(null)}
-                className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer"
               >
-                Close Details
+                ✕
               </button>
+
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs font-bold text-[#005288]">
+                  {selectedInquiry.referenceCode}
+                </span>
+                <span className="text-slate-300">·</span>
+                <Badge tone={statusTone(selectedInquiry.status)}>
+                  {selectedInquiry.status.replace("_", " ")}
+                </Badge>
+              </div>
+
+              <h3 className="mt-2 text-xl font-bold text-slate-900">
+                {selectedInquiry.title}
+              </h3>
+
+              <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 text-slate-600">
+                <div>📍 <strong>Location:</strong> {selectedInquiry.locationText}</div>
+                <div>👥 <strong>People Affected:</strong> {selectedInquiry.peopleAffected}</div>
+                <div>📅 <strong>Submitted:</strong> {fmtDate(selectedInquiry.createdAt)}</div>
+                {selectedInquiry.description && (
+                  <div className="pt-2 border-t border-slate-200/80 text-slate-700 leading-relaxed">
+                    <strong>Notes:</strong> {selectedInquiry.description}
+                  </div>
+                )}
+              </div>
+
+              {/* Stepper / Completion Status */}
+              {["fulfilled", "closed", "resolved"].includes(selectedInquiry.status.toLowerCase()) ? (
+                <div className="mt-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-emerald-100/50 to-emerald-50/30 border border-emerald-200/80 p-4 flex items-center justify-between gap-3 shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0 ring-2 ring-emerald-200">
+                      ✓
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-emerald-950">Assistance Request Completed & Verified</h4>
+                      <p className="text-[11px] text-emerald-700/90 mt-0.5">Field operations confirmed relief dispatch was delivered successfully.</p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-full border border-emerald-200/70 shrink-0">
+                    Resolved ✓
+                  </span>
+                </div>
+              ) : (
+                <div className="mt-5">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#005288] animate-ping inline-block" />
+                      <span>Dispatch Progress Status</span>
+                    </span>
+                    <span className="text-[#005288] font-black uppercase">{selectedInquiry.status.replace("_", " ")}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {PROGRESS_STEPS.map((step, i) => {
+                      const currentIdx = PROGRESS_STEPS.indexOf(selectedInquiry.status);
+                      const isDone = i < currentIdx;
+                      const isCurrent = i === currentIdx;
+                      return (
+                        <div
+                          key={step}
+                          className={`h-2.5 flex-1 rounded-full transition-all ${isDone
+                            ? "bg-emerald-500"
+                            : isCurrent
+                              ? "bg-[#005288] shadow-[0_0_8px_rgba(0, 82, 136, 0.5)]"
+                              : "bg-slate-200"
+                            }`}
+                          title={step}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Feedback display if fulfilled */}
+              {selectedInquiry.feedbackRating && (
+                <div className="mt-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                  <span className="font-bold">Citizen Rating: </span>
+                  <span>{"★".repeat(selectedInquiry.feedbackRating)}</span>
+                  {selectedInquiry.feedbackComment && (
+                    <p className="mt-0.5 italic">"{selectedInquiry.feedbackComment}"</p>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedInquiry(null)}
+                  className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                >
+                  Close Details
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       </div>
     </ClassicCitizenShell>

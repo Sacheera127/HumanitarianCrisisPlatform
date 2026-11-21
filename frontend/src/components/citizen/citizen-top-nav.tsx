@@ -23,6 +23,7 @@ interface CitizenTopNavProps {
     fullName: string;
     email: string;
     picture?: string;
+    role?: string;
   } | null;
   onLogout: () => void;
   onNewRequestClick?: () => void;
@@ -208,7 +209,15 @@ export default function CitizenTopNav({
                 <p className="text-[10px] text-[#64748B] truncate">{citizenUser?.email || "Signed In"}</p>
                 <div className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
                   <IconShieldCheck className="h-3.5 w-3.5" />
-                  <span>{isVolunteerApproved ? "Promoted Volunteer" : "Verified Citizen"}</span>
+                  <span>{
+                    isVolunteerApproved ? "Emergency Volunteer" :
+                    citizenUser?.role && citizenUser.role.toLowerCase().includes("coordinator") ? "Emergency Coordinator" :
+                    citizenUser?.role && citizenUser.role.toLowerCase().includes("shelter") ? "Shelter Administrator" :
+                    citizenUser?.role && citizenUser.role.toLowerCase().includes("admin") ? "System Admin" :
+                    citizenUser?.role && citizenUser.role.toLowerCase().includes("logistics") ? "Logistics Manager" :
+                    citizenUser?.role && citizenUser.role.toLowerCase().includes("case") ? "Case Manager" :
+                    "Verified Citizen"
+                  }</span>
                 </div>
               </div>
 
@@ -233,6 +242,32 @@ export default function CitizenTopNav({
                     <span>Citizen Dashboard</span>
                   </span>
                   <span className="text-[10px] text-blue-700 font-black">Active</span>
+                </Link>
+
+                {/* 2. Emergency Coordinator Command Center */}
+                <Link
+                  href="/dashboard/coordinator"
+                  className="flex items-center justify-between rounded-xl px-3 py-2 bg-blue-100/70 text-[#005288] font-bold border border-blue-300 hover:bg-blue-200/80 transition"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span>⚡</span>
+                    <span>Emergency Coordinator</span>
+                  </span>
+                  <IconExternalLink className="h-3.5 w-3.5 text-[#005288]" />
+                </Link>
+
+                {/* 3. Shelter Operations Dashboard */}
+                <Link
+                  href="/dashboard/shelters"
+                  className="flex items-center justify-between rounded-xl px-3 py-2 text-slate-700 font-bold hover:bg-slate-100 transition"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>Shelter Operations</span>
+                  </span>
+                  <IconExternalLink className="h-3.5 w-3.5 text-slate-400" />
                 </Link>
 
                 {/* 2. Volunteer Dashboard (Appears right under Citizen Dashboard when promoted) */}

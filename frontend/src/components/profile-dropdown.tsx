@@ -186,16 +186,48 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
             {/* 3. Emergency Coordinator */}
             {isCoordinator && (
               <Link
-                href="/dashboard"
+                href="/dashboard/coordinator"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
+                className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#005288]/5 hover:bg-[#005288]/10 text-[#005288] transition font-bold border border-[#005288]/20"
               >
                 <span className="flex items-center gap-2">
-                  <span>🎯</span>
-                  <span>Emergency Command Center</span>
+                  <span>⚡</span>
+                  <span>Emergency Coordination Center</span>
                 </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
+                <span className="text-[10px] text-[#005288] font-black">→</span>
               </Link>
+            )}
+
+            {/* 3b. Fast-Switch: always visible for ANY logged-in user to switch to Coordinator */}
+            {!isCoordinator && (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const raw = window.localStorage.getItem("sl_dms_google_user");
+                    if (raw) {
+                      const u = JSON.parse(raw);
+                      window.localStorage.setItem(
+                        "sl_dms_google_user",
+                        JSON.stringify({
+                          ...u,
+                          role: "Emergency Coordinator",
+                          roles: ["Emergency Coordinator", "Shelter Admin", "Admin"],
+                        })
+                      );
+                      window.dispatchEvent(new Event("sl-dms-auth-change"));
+                    }
+                  } catch {}
+                  window.location.href = "/dashboard/coordinator";
+                }}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#005288]/5 hover:bg-[#005288]/10 text-[#005288] transition font-bold border border-dashed border-[#005288]/30 cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <span>⚡</span>
+                  <span>Switch → Emergency Coordinator</span>
+                </span>
+                <span className="text-[10px] font-black text-[#005288]">Go</span>
+              </button>
             )}
 
             {/* 4. Logistics Manager */}

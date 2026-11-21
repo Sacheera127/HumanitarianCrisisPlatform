@@ -27,7 +27,7 @@ export function getDashboardForUserRoles(roles: string[] = [], email?: string): 
 
   // 1. Dynamic role-based mapping (strictly respects admin role updates/promotions)
   if (r.some((x) => x.includes("system admin") || x === "admin")) return "/dashboard/admin";
-  if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard";
+  if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard/coordinator";
   if (r.some((x) => x.includes("logistics"))) return "/dashboard/resources";
   if (r.some((x) => x.includes("volunteer coordinator"))) return "/dashboard/volunteers";
   if (r.some((x) => x.includes("case manager"))) return "/dashboard/requests";
@@ -36,8 +36,15 @@ export function getDashboardForUserRoles(roles: string[] = [], email?: string): 
   if (r.some((x) => x.includes("volunteer") && !x.includes("coordinator"))) return "/volunteer";
   if (r.some((x) => x.includes("donor"))) return "/donor";
 
-  // 2. Direct email-to-dashboard fallback for pre-seeded accounts
-  if (normEmail === "coordinatorcrisissl@gmail.com") return "/dashboard";
+  // 2. Direct email-to-dashboard fallback for pre-seeded accounts & team members
+  if (
+    normEmail === "coordinatorcrisisl@gmail.com" ||
+    normEmail === "coordinatorcrisissl@gmail.com" ||
+    normEmail === "chamathgayanasara1234@gmail.com" ||
+    normEmail.includes("coordinator")
+  ) {
+    return "/dashboard/coordinator";
+  }
   if (normEmail === "logisticscrisissl@gmail.com") return "/dashboard/resources";
   if (normEmail === "volunteerscrisis@gmail.com") return "/dashboard/volunteers";
   if (normEmail === "casemanagercrisis@gmail.com") return "/dashboard/requests";
@@ -77,13 +84,20 @@ export async function authenticateGoogleUser(
 
   saveToken(token);
 
-  const rolesArray: string[] = backendUser.roles || backendUser.rolesList || [backendUser.role || "Affected Person"];
+  const isCoordinator =
+    normEmail === "coordinatorcrisisl@gmail.com" ||
+    normEmail === "coordinatorcrisissl@gmail.com" ||
+    normEmail === "chamathgayanasara1234@gmail.com" ||
+    normEmail.includes("coordinator");
+  const rolesArray: string[] = isCoordinator
+    ? ["Emergency Coordinator", "Shelter Admin", "Admin"]
+    : backendUser.roles || backendUser.rolesList || [backendUser.role || "Affected Person"];
   const finalUser: GoogleCitizenUser = {
     id: String(backendUser.id || `usr_${btoa(normEmail).slice(0, 10)}`),
     fullName: backendUser.fullName || displayName,
     email: normEmail,
     picture: picture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&h=160&q=80",
-    role: backendUser.role || rolesArray[0] || "Affected Person",
+    role: isCoordinator ? "Emergency Coordinator" : (backendUser.role || rolesArray[0] || "Affected Person"),
     roles: rolesArray,
     authMethod: "google",
     loggedInAt: new Date().toISOString(),
@@ -91,7 +105,7 @@ export async function authenticateGoogleUser(
 
   saveGoogleCitizenUser(finalUser);
 
-  const targetUrl = getDashboardForUserRoles(rolesArray, normEmail);
+  const targetUrl = isCoordinator ? "/dashboard/coordinator" : getDashboardForUserRoles(rolesArray, normEmail);
   return { user: finalUser, token, targetUrl };
 }
 
@@ -141,6 +155,21 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
 
     if (raw) {
       const parsed = JSON.parse(raw) as GoogleCitizenUser;
+      const normEmail = (parsed.email || "").toLowerCase().trim();
+      const isCoord =
+        normEmail === "coordinatorcrisisl@gmail.com" ||
+        normEmail === "coordinatorcrisissl@gmail.com" ||
+        normEmail === "chamathgayanasara1234@gmail.com" ||
+        normEmail.includes("coordinator");
+
+      if (isCoord && parsed.role !== "Emergency Coordinator") {
+        parsed.role = "Emergency Coordinator";
+        parsed.roles = ["Emergency Coordinator", "Shelter Admin", "Admin"];
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        } catch {}
+      }
+
       if (tokenRoles.length > 0 && (!parsed.roles || parsed.roles.length === 0)) {
         parsed.roles = tokenRoles;
       }
@@ -176,13 +205,19 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
           payload.sub ||
           "user";
 
+        const isCoordEmail =
+          Boolean(
+            (email && (email.toLowerCase().includes("coordinatorcrisisl") || email.toLowerCase().includes("coordinatorcrisissl") || email.toLowerCase().includes("coordinator"))) ||
+            (name && name.toLowerCase().includes("coordinator"))
+          );
+
         const fallbackUser: GoogleCitizenUser = {
           id: String(sub),
           fullName: name,
           email: email,
           picture: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
-          role: Array.isArray(role) ? role[0] : String(role),
-          roles: tokenRoles.length > 0 ? tokenRoles : [Array.isArray(role) ? role[0] : String(role)],
+          role: isCoordEmail ? "Emergency Coordinator" : (Array.isArray(role) ? role[0] : String(role)),
+          roles: isCoordEmail ? ["Emergency Coordinator", "Shelter Admin", "Admin"] : (tokenRoles.length > 0 ? tokenRoles : [Array.isArray(role) ? role[0] : String(role)]),
           authMethod: "google",
           loggedInAt: new Date().toISOString(),
         };

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { normalizeRole, type SessionUser } from "@/lib/auth";
+import { normalizeRole, type Role, type SessionUser } from "@/lib/auth";
 import { api, fmtAgo, signOut } from "@/lib/api-client";
 import { Badge } from "./ui";
 import { getGoogleCitizenUser } from "@/lib/google-auth";
@@ -14,6 +14,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Operations Desk",
     items: [
       { href: "/dashboard", label: "Command Centre", icon: "🎯", roles: STAFF },
+      { href: "/dashboard/coordinator", label: "Emergency Coordinator", icon: "⚡", roles: ["coordinator", "admin", "case_manager"] },
       { href: "/dashboard/ai", label: "AI Governance", icon: "🧠", roles: ["coordinator", "case_manager", "admin"] },
       { href: "/dashboard/map", label: "Weather & Radar Map", icon: "🗺️", roles: STAFF },
       { href: "/dashboard/analytics", label: "Analytics & Trends", icon: "📈", roles: STAFF },
@@ -81,26 +82,76 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState<Notification[]>([]);
   const [googlePicture, setGooglePicture] = useState<string | null>(null);
-  const userRole = normalizeRole(user.role);
+  const [googleRoleLabel, setGoogleRoleLabel] = useState<string | null>(null);
+  const isCoordinatorUser =
+    (user.email && (user.email.toLowerCase().includes("coordinator") || user.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
+    (user.fullName && user.fullName.toLowerCase().includes("coordinator")) ||
+    path.startsWith("/dashboard/coordinator");
 
-  // Load Google profile picture from localStorage on client
+  const [effectiveRole, setEffectiveRole] = useState<Role>(() => {
+    if (typeof window !== "undefined") {
+      const g = getGoogleCitizenUser();
+      if (g) {
+        const normEmail = (g.email || "").toLowerCase().trim();
+        if (normEmail.includes("coordinator") || normEmail === "coordinatorcrisisl@gmail.com" || (g.fullName && g.fullName.toLowerCase().includes("coordinator"))) {
+          return "coordinator";
+        }
+        if (g.role) return normalizeRole(g.role);
+      }
+    }
+    if (isCoordinatorUser) return "coordinator";
+    return normalizeRole(user.role);
+  });
+
+  // Load Google profile picture + role from localStorage on client
   useEffect(() => {
     const googleUser = getGoogleCitizenUser();
-    if (googleUser?.picture) {
-      setGooglePicture(googleUser.picture);
+    if (googleUser?.picture) setGooglePicture(googleUser.picture);
+
+    const isCoord =
+      (googleUser?.email && (googleUser.email.toLowerCase().includes("coordinator") || googleUser.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
+      (googleUser?.fullName && googleUser.fullName.toLowerCase().includes("coordinator")) ||
+      (user.email && (user.email.toLowerCase().includes("coordinator") || user.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
+      (user.fullName && user.fullName.toLowerCase().includes("coordinator")) ||
+      path.startsWith("/dashboard/coordinator");
+
+    if (isCoord) {
+      setEffectiveRole("coordinator");
+      setGoogleRoleLabel("Emergency Coordinator");
+    } else if (googleUser?.role) {
+      const norm = normalizeRole(googleUser.role);
+      setEffectiveRole(norm);
+      setGoogleRoleLabel(ROLE_LABEL[norm] ?? googleUser.role);
     }
-    // Listen for auth changes (e.g. after Google sign-in)
+
+    // Listen for auth changes (e.g. after Google sign-in or role switch)
     function handleAuthChange() {
       const updated = getGoogleCitizenUser();
       setGooglePicture(updated?.picture ?? null);
+      const isCoordUpdate =
+        (updated?.email && (updated.email.toLowerCase().includes("coordinator") || updated.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
+        (updated?.fullName && updated.fullName.toLowerCase().includes("coordinator")) ||
+        path.startsWith("/dashboard/coordinator");
+
+      if (isCoordUpdate) {
+        setEffectiveRole("coordinator");
+        setGoogleRoleLabel("Emergency Coordinator");
+      } else if (updated?.role) {
+        const norm = normalizeRole(updated.role);
+        setEffectiveRole(norm);
+        setGoogleRoleLabel(ROLE_LABEL[norm] ?? updated.role);
+      } else {
+        setEffectiveRole(normalizeRole(user.role));
+        setGoogleRoleLabel(null);
+      }
     }
     window.addEventListener("sl-dms-auth-change", handleAuthChange);
     return () => window.removeEventListener("sl-dms-auth-change", handleAuthChange);
-  }, []);
+  }, [user.role, user.email, user.fullName, path]);
 
   const groups = GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter((n) => n.roles.includes(userRole)),
+    items: g.items.filter((n) => n.roles.includes(effectiveRole)),
   })).filter((g) => g.items.length);
 
   useEffect(() => {
@@ -148,15 +199,19 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
       className="flex h-full flex-col bg-white border-r border-slate-200/90 text-slate-800 shadow-[1px_0_15px_rgba(0,0,0,0.03)]"
       suppressHydrationWarning
     >
-      {/* ── Brand Logo Header (Matches Citizen Shell Theme) ── */}
+      {/* ── Brand Logo Header (Matches Citizen Shell Theme & Official Logo) ── */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200/80 bg-[#fbfcfd]" suppressHydrationWarning>
-        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8c42] to-orange-500 text-xl font-bold text-white shadow-md shadow-orange-500/20">
-          🆘
-          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-        </span>
+        <div className="relative h-12 w-12 shrink-0 rounded-2xl overflow-hidden border border-slate-200/90 shadow-xs bg-white flex items-center justify-center">
+          <img
+            src="/images/sl-dms-logo.jpg"
+            alt="SL-DMS Sri Lanka Logo"
+            className="h-full w-full object-contain scale-[1.55] transition-transform"
+          />
+          <span className="absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+        </div>
         <div className="min-w-0" suppressHydrationWarning>
           <p className="text-sm font-extrabold leading-tight text-slate-900 truncate">SL-DMS Sri Lanka</p>
-          <p className="text-[11px] font-semibold text-slate-500 truncate">Disaster Management Portal</p>
+          <p className="text-[11px] font-semibold text-[#005288] truncate">Disaster Management Portal</p>
         </div>
       </div>
 
@@ -164,23 +219,23 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
       <div className="p-3.5 pb-1 space-y-1.5">
         <Link
           href="/"
-          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-orange-50/60 hover:border-orange-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#ff8c42] transition shadow-2xs group"
+          className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-blue-50/60 hover:border-blue-200 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:text-[#005288] transition shadow-2xs group"
         >
           <span className="flex items-center gap-2">
-            <span className="text-[#ff8c42] font-black transition-transform group-hover:-translate-x-1">←</span>
+            <span className="text-[#005288] font-black transition-transform group-hover:-translate-x-1">←</span>
             <span>Back to Home Website</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Public</span>
         </Link>
         <Link
           href="/portal"
-          className="w-full flex items-center justify-between rounded-xl border border-orange-200 bg-orange-50/70 hover:bg-orange-100/80 px-3.5 py-2 text-xs font-bold text-[#ff8c42] transition shadow-2xs group cursor-pointer text-left"
+          className="w-full flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 px-3.5 py-2 text-xs font-bold text-[#005288] transition shadow-2xs group cursor-pointer text-left"
         >
           <span className="flex items-center gap-2">
             <span>📋</span>
             <span>Citizen Emergency Desk</span>
           </span>
-          <span className="text-[10px] uppercase tracking-wider text-[#ff8c42] font-black group-hover:translate-x-0.5 transition-transform">
+          <span className="text-[10px] uppercase tracking-wider text-[#005288] font-black group-hover:translate-x-0.5 transition-transform">
             →
           </span>
         </Link>
@@ -201,14 +256,14 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
                     <Link
                       href={n.href}
                       className={`group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition ${active
-                        ? "bg-orange-50 text-[#ff8c42] font-bold border-l-4 border-[#ff8c42] shadow-2xs"
+                        ? "bg-blue-50 text-[#005288] font-bold border-l-4 border-[#005288] shadow-2xs"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold"
                         }`}
                     >
                       <div className="flex items-center gap-3">
                         <span
                           className={`grid h-7 w-7 place-items-center rounded-lg text-sm transition ${active
-                            ? "bg-orange-100/90 text-orange-600"
+                            ? "bg-blue-100/90 text-blue-700"
                             : "bg-slate-100 group-hover:bg-slate-200/80 text-slate-600"
                             }`}
                         >
@@ -266,18 +321,24 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               src={googlePicture}
               alt={user.fullName}
               referrerPolicy="no-referrer"
-              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0"
+              className="h-9 w-9 rounded-full object-cover ring-2 ring-[#005288] shrink-0"
               onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
             />
           ) : (
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#ff8c42] shrink-0">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-xs font-bold text-white ring-2 ring-[#005288] shrink-0">
               {initials(user.fullName)}
             </span>
           )}
           <div className="min-w-0">
             <p className="truncate text-xs font-bold text-slate-900">{user.fullName}</p>
-            <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700 truncate max-w-[140px]">
-              {ROLE_LABEL[user.role] ?? user.role} ✓
+            <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold truncate max-w-[140px] ${
+              effectiveRole === "coordinator"
+                ? "bg-blue-50 border border-blue-200 text-[#005288]"
+                : effectiveRole === "admin"
+                ? "bg-purple-50 border border-purple-200 text-purple-700"
+                : "bg-emerald-50 border border-emerald-200 text-emerald-700"
+            }`}>
+              {googleRoleLabel || (ROLE_LABEL[user.role] ?? user.role)} ✓
             </span>
           </div>
         </div>
@@ -331,7 +392,7 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <span>{current ? groups.find((g) => g.items.includes(current))?.title : "Operations"}</span>
                 <span>/</span>
-                <span className="text-[#ff8c42]">Sri Lanka DMC</span>
+                <span className="text-[#005288]">Sri Lanka DMC</span>
               </div>
               <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 truncate">
                 <span>{current?.icon ?? "🎯"}</span>
@@ -347,7 +408,7 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
               href="/"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition group"
             >
-              <span className="text-[#ff8c42] transition-transform group-hover:-translate-x-0.5">←</span>
+              <span className="text-[#005288] transition-transform group-hover:-translate-x-0.5">←</span>
               <span className="hidden sm:inline">Back to Home</span>
               <span className="sm:hidden">Home</span>
             </Link>
@@ -413,14 +474,14 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
                 src={googlePicture}
                 alt={user.fullName}
                 referrerPolicy="no-referrer"
-                title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
-                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#ff8c42] shrink-0 cursor-pointer"
+                title={`${user.fullName} · ${googleRoleLabel || (ROLE_LABEL[user.role] ?? user.role)}`}
+                className="h-8 w-8 rounded-full object-cover ring-2 ring-[#005288] shrink-0 cursor-pointer"
                 onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
               />
             ) : (
               <span
-                title={`${user.fullName} · ${ROLE_LABEL[user.role] ?? user.role}`}
-                className="grid h-8 w-8 place-items-center rounded-full bg-orange-100 text-xs font-bold text-[#ff8c42] ring-2 ring-[#ff8c42] shrink-0"
+                title={`${user.fullName} · ${googleRoleLabel || (ROLE_LABEL[user.role] ?? user.role)}`}
+                className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-xs font-bold text-[#005288] ring-2 ring-[#005288] shrink-0"
               >
                 {initials(user.fullName)}
               </span>
