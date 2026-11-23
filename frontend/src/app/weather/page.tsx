@@ -1102,38 +1102,35 @@ export default function HydroMeteorologicalTelemetryPage() {
   }, [riverGauges, selectedDistrict]);
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] text-slate-800 font-sans antialiased selection:bg-cyan-500 selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#F4F7FB] text-slate-800 font-sans antialiased selection:bg-rose-500 selection:text-white flex flex-col">
       {/* ── Public Main Navigation Bar ── */}
       <PublicNav activePage="weather" />
 
       {/* ── Live Emergency Telemetry Ticker with Pulsing Radar Heartbeat ── */}
-      <div className="bg-[#001A30] text-white py-2.5 px-4 border-b border-cyan-500/20 relative overflow-hidden">
-        {/* Animated Background Subtle Radial Water Glow */}
-        <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-400 via-transparent to-transparent animate-pulse" />
-
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-3 text-xs relative z-10">
-          <div className="flex items-center gap-3">
-            <span className="flex h-3 w-3 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-80"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+      <div className="bg-slate-900 text-white py-2 px-4 border-b border-slate-800 relative">
+        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-2.5 w-2.5 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
-            <span className="font-black tracking-wider uppercase text-cyan-300 text-[11px] sm:text-xs">
+            <span className="font-bold tracking-wider uppercase text-emerald-400 text-[11px] sm:text-xs">
               National Hydro-Meteorological Stream:
             </span>
-            <span className="font-medium text-slate-300 hidden md:inline">
+            <span className="text-slate-300 hidden md:inline text-xs">
               Live Department of Irrigation Gauges · Open-Meteo Doppler Feed · Coastal Wave Surges
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-cyan-200">
+          <div className="flex items-center gap-3 text-xs text-slate-300">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Telemetry Heartbeat: <strong className="text-white font-mono tracking-tight">{lastUpdated || "Streaming"}</strong>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Telemetry Heartbeat: <strong className="text-white font-mono">{lastUpdated || "Streaming"}</strong>
             </span>
-            <span className="text-cyan-700">•</span>
+            <span className="text-slate-600">•</span>
             <button
               onClick={() => fetchWeather(selectedDistrict)}
-              className="hover:text-white underline cursor-pointer inline-flex items-center gap-1.5 font-bold text-cyan-300 hover:text-cyan-200 transition"
+              className="hover:text-white underline cursor-pointer inline-flex items-center gap-1.5 font-semibold text-blue-300 hover:text-blue-200 transition"
             >
               <span className={isRefreshing ? "animate-spin" : ""}>🔄</span> Refresh Telemetry
             </button>
@@ -1142,40 +1139,39 @@ export default function HydroMeteorologicalTelemetryPage() {
       </div>
 
       <main className="flex-1 pb-20">
-        {/* ── Hero / Telemetry Command Header with Luxury Ocean Gradient & Glassmorphism ── */}
-        <section className="relative bg-gradient-to-b from-[#002240] via-[#00365D] to-[#002240] text-white pt-12 pb-16 px-4 sm:px-6 shadow-xl overflow-hidden">
-          {/* Ambient Lighting & Glow Orbs */}
-          <div className="absolute -top-32 -right-24 w-[480px] h-[480px] rounded-full bg-cyan-400/15 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-32 -left-24 w-[480px] h-[480px] rounded-full bg-blue-500/15 blur-3xl pointer-events-none" />
-          <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
-
-          <div className="mx-auto max-w-7xl relative z-10">
+        {/* ── Hero / Telemetry Command Header (Light theme matching Inventra template & site style) ── */}
+        <section className="bg-[#f8f9fa] text-slate-900 pt-10 pb-16 px-4 sm:px-6 border-b border-slate-200/80">
+          <div className="mx-auto max-w-7xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-cyan-400/30 text-cyan-200 text-xs font-black tracking-wide mb-3.5 shadow-[0_0_20px_rgba(34,211,238,0.15)]">
-                  <span className="animate-spin text-cyan-300">⚙️</span>
-                  <span>DUAL TELEMETRY ENGINE: WEATHER RADAR + LIVE HYDROLOGICAL GAUGES</span>
+                <div
+                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide mb-3 uppercase"
+                  style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
+                >
+                  <span className="text-xs">⚙️</span>
+                  <span>Dual Telemetry Engine: Weather Radar + Live Hydrological Gauges</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-                  Hydro-Meteorological Telemetry & Flood Radar
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                  Hydro-Meteorological Telemetry & <br />
+                  <span style={{ color: "#005288" }}>Flood Radar</span>
                 </h1>
-                <p className="mt-2.5 text-sm sm:text-base text-cyan-100 max-w-3xl leading-relaxed">
+                <p className="mt-3 text-base text-slate-600 max-w-3xl leading-relaxed">
                   Real-time multi-hazard telemetry integrating Open-Meteo precipitation Doppler, live river water levels (Kelani, Kalu, Gin, Nilwala), and coastal wave surge advisories for Sri Lanka.
                 </p>
-                <div className="mt-2.5 text-xs text-cyan-200/90 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
-                  <span>ජල කාලගුණ විද්‍යාත්මක සහ ගංගා මට්ටම් සජීවී නිරීක්ෂණ පද්ධතිය</span>
+                <div className="mt-2.5 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 font-medium">
+                  <span>ශ්‍රී ලංකා කාලගුණ විද්‍යාත්මක සහ ගංගා මට්ටම් සජීවී නිරීක්ෂණ පද්ධතිය</span>
                   <span>•</span>
                   <span>நீரியல் மற்றும் வானிலை நேரடி அவதானிப்பு கட்டமைப்பு</span>
                 </div>
               </div>
 
-              {/* Action Buttons: Geolocation & SOS */}
+              {/* Action Buttons: Geolocation & SOS matching Home & Nav button styles */}
               <div className="flex items-center gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={isLocating}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl border border-white/25 bg-white/10 hover:bg-white/20 text-white text-xs font-extrabold shadow-lg backdrop-blur-xl transition duration-200 cursor-pointer disabled:opacity-50 hover:shadow-cyan-500/20 active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs transition duration-150 cursor-pointer disabled:opacity-50 hover:border-slate-400 active:scale-95"
                   title="Detect nearest district via GPS"
                 >
                   <span className="text-sm">📍</span>
@@ -1184,7 +1180,7 @@ export default function HydroMeteorologicalTelemetryPage() {
 
                 <Link
                   href="/portal"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-black shadow-[0_4px_25px_rgba(225,29,72,0.4)] transition duration-200 active:scale-95"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm hover:shadow transition duration-150 active:scale-95"
                 >
                   <span className="text-sm">🚨</span> Report Emergency / Flood
                 </Link>
@@ -1192,40 +1188,51 @@ export default function HydroMeteorologicalTelemetryPage() {
             </div>
 
             {/* ── Interactive 3-Way Mode Switcher (Weather Radar / River Gauges / Coastal Seas) ── */}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-white/15">
-              <div className="inline-flex p-1.5 rounded-2xl bg-[#001428]/60 backdrop-blur-xl border border-white/15 shadow-2xl gap-1">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-200">
+              <div className="inline-flex p-1 rounded-2xl bg-slate-200/70 border border-slate-200 shadow-inner gap-1">
                 <button
                   onClick={() => setActiveTab("weather")}
-                  className={`px-4.5 py-2.5 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center gap-2 cursor-pointer ${activeTab === "weather"
-                    ? "bg-white text-[#002B52] shadow-[0_4px_16px_rgba(0,0,0,0.2)] font-black scale-[1.02]"
-                    : "text-cyan-100 hover:text-white hover:bg-white/10"
-                    }`}
+                  className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 flex items-center gap-2 cursor-pointer ${
+                    activeTab === "weather"
+                      ? "bg-white text-[#005288] shadow-xs font-black"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  }`}
                 >
                   <span>🌦️</span> Weather & Rainfall Radar
                 </button>
 
                 <button
                   onClick={() => setActiveTab("rivers")}
-                  className={`px-4.5 py-2.5 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center gap-2 cursor-pointer ${activeTab === "rivers"
-                    ? "bg-white text-[#002B52] shadow-[0_4px_16px_rgba(0,0,0,0.2)] font-black scale-[1.02]"
-                    : "text-cyan-100 hover:text-white hover:bg-white/10"
-                    }`}
+                  className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 flex items-center gap-2 cursor-pointer ${
+                    activeTab === "rivers"
+                      ? "bg-white text-[#005288] shadow-xs font-black"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  }`}
                 >
                   <span>🌊</span> Live River Water Levels
-                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500 text-white font-mono font-black animate-pulse shadow-sm">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === "rivers" ? "bg-rose-100 text-rose-700 border border-rose-200" : "bg-rose-600 text-white"
+                    }`}
+                  >
                     8 Gauges
                   </span>
                 </button>
 
                 <button
                   onClick={() => setActiveTab("seas")}
-                  className={`px-4.5 py-2.5 rounded-xl text-xs font-extrabold transition-all duration-200 flex items-center gap-2 cursor-pointer ${activeTab === "seas"
-                    ? "bg-white text-[#002B52] shadow-[0_4px_16px_rgba(0,0,0,0.2)] font-black scale-[1.02]"
-                    : "text-cyan-100 hover:text-white hover:bg-white/10"
-                    }`}
+                  className={`px-4.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-150 flex items-center gap-2 cursor-pointer ${
+                    activeTab === "seas"
+                      ? "bg-white text-[#005288] shadow-xs font-black"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                  }`}
                 >
                   <span>⚓</span> Coastal Sea & Surge Levels
-                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-cyan-500 text-slate-900 font-mono font-black shadow-sm">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      activeTab === "seas" ? "bg-blue-100 text-[#005288] border border-blue-200" : "bg-[#005288] text-white"
+                    }`}
+                  >
                     7 Ports
                   </span>
                 </button>
@@ -1233,7 +1240,7 @@ export default function HydroMeteorologicalTelemetryPage() {
 
               {/* District Search Input within Hero */}
               <div className="relative w-full sm:w-80">
-                <span className="absolute inset-y-0 left-3.5 flex items-center text-cyan-300 pointer-events-none text-xs">
+                <span className="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none text-xs">
                   🔍
                 </span>
                 <input
@@ -1241,12 +1248,12 @@ export default function HydroMeteorologicalTelemetryPage() {
                   value={filterQuery}
                   onChange={(e) => setFilterQuery(e.target.value)}
                   placeholder="Filter 25 districts or river basins..."
-                  className="w-full rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 pl-9 pr-8 py-2.5 text-xs text-white placeholder-cyan-200/60 focus:outline-none focus:border-cyan-300 focus:bg-white/15 focus:ring-2 focus:ring-cyan-400/40 shadow-inner transition"
+                  className="w-full rounded-xl bg-white border border-slate-300 pl-9 pr-8 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#005288] focus:ring-2 focus:ring-[#005288]/15 shadow-xs transition"
                 />
                 {filterQuery && (
                   <button
                     onClick={() => setFilterQuery("")}
-                    className="absolute inset-y-0 right-3.5 flex items-center text-cyan-200 hover:text-white text-xs font-bold"
+                    className="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-700 text-xs font-bold"
                   >
                     ✕
                   </button>
@@ -1255,20 +1262,21 @@ export default function HydroMeteorologicalTelemetryPage() {
             </div>
 
             {/* Quick District Horizontal Scroller */}
-            <div className="mt-5 flex items-center gap-2.5 overflow-x-auto pb-2.5 scrollbar-thin scrollbar-thumb-cyan-600/50">
+            <div className="mt-5 flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-300">
               {filteredDistricts.map((district) => {
                 const isSelected = selectedDistrict.id === district.id;
                 return (
                   <button
                     key={district.id}
                     onClick={() => setSelectedDistrict(district)}
-                    className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer border flex items-center gap-2 shadow-xs ${isSelected
-                      ? "bg-gradient-to-r from-cyan-400 to-teal-300 text-slate-950 border-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.45)] font-black scale-105"
-                      : "bg-white/10 text-cyan-100 border-white/15 hover:bg-white/20 hover:border-white/30 hover:text-white backdrop-blur-md"
-                      }`}
+                    className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer border flex items-center gap-1.5 shadow-2xs ${
+                      isSelected
+                        ? "bg-[#005288] text-white border-[#005288] shadow-sm font-extrabold"
+                        : "bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900"
+                    }`}
                   >
                     <span>{district.name}</span>
-                    <span className={`text-[10px] ${isSelected ? "text-slate-900 font-bold" : "text-cyan-300/80"}`}>
+                    <span className={`text-[10px] ${isSelected ? "text-blue-100" : "text-slate-400"}`}>
                       ({district.nameSi})
                     </span>
                     {district.isFloodZone && <span title="Flood Basin">🌊</span>}
