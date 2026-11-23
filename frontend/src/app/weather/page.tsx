@@ -1225,8 +1225,19 @@ export default function HydroMeteorologicalTelemetryPage() {
 
               {/* District Search Input within Hero */}
               <div className="relative w-full sm:w-80">
-                <span className="absolute inset-y-0 left-3.5 flex items-center text-slate-400 pointer-events-none text-xs">
-                  🔍
+                <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-black">
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    className="h-4 w-4 text-black"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
                 </span>
                 <input
                   type="text"
@@ -1308,16 +1319,16 @@ export default function HydroMeteorologicalTelemetryPage() {
                       )}
                     </p>
 
-                    <div className="mt-4 bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-50/60 p-3 sm:p-3.5 rounded-2xl border border-amber-200/90 flex items-start gap-3 shadow-xs hover:border-amber-300 transition">
-                      <div className="h-8 w-8 rounded-xl bg-amber-100/90 border border-amber-200 flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="mt-3 bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-50/60 py-2 px-3 sm:py-2.5 sm:px-3.5 rounded-xl border border-amber-200/90 flex items-start gap-2.5 shadow-xs hover:border-amber-300 transition">
+                      <div className="h-8 w-8 rounded-lg bg-amber-100/90 border border-amber-200 flex items-center justify-center shrink-0 shadow-2xs">
                         <img
                           src="/icons/disaster-risk-alert.svg"
                           alt="Disaster Risk Signature"
-                          className="h-5 w-5 shrink-0 object-contain"
+                          className="h-4.5 w-4.5 shrink-0 object-contain"
                         />
                       </div>
-                      <div className="text-xs text-slate-800 leading-relaxed self-center">
-                        <strong className="text-amber-950 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                      <div className="text-sm text-slate-800 leading-relaxed self-center">
+                        <strong className="text-amber-950 font-bold uppercase tracking-wider text-xs mr-2">
                           Disaster Risk Signature:
                         </strong>
                         <span className="font-semibold text-slate-700">
