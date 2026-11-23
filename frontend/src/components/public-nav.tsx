@@ -7,7 +7,7 @@ import { useGoogleCitizen } from "@/lib/google-auth";
 import ProfileDropdown from "@/components/profile-dropdown";
 
 interface PublicNavProps {
-  activePage?: "home" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts" | "volunteer";
+  activePage?: "home" | "weather" | "inquiries" | "campaigns" | "agencies" | "news" | "about" | "contacts" | "volunteer";
 }
 
 export default function PublicNav({ activePage = "home" }: PublicNavProps) {
@@ -29,6 +29,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
   const navLinks = [
     { href: "/", label: "Home", key: "home" },
+    { href: "/weather", label: "Live Telemetry & Radar", key: "weather" },
     { href: "/inquiries", label: "Inquiries", key: "inquiries" },
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },

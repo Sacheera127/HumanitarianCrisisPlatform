@@ -31,19 +31,20 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Citizen Portal",
     items: [
-      { href: "/portal", label: "Citizen Inquiry Desk", icon: "📋", roles: ["citizen"] },
+      { href: "/portal", label: "Citizen Inquiry Desk", icon: "📋", roles: ["citizen", "coordinator", "admin"] },
+      { href: "/weather", label: "Hydro-Meteorological Telemetry", icon: "🌊", roles: ["citizen", "coordinator", "admin", "logistics_manager", "shelter_admin", "volunteer", "donor", "case_manager", "volunteer_coordinator", "partner_officer"] },
     ],
   },
   {
     title: "Volunteer Portal",
     items: [
-      { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer"] },
+      { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer", "coordinator", "admin"] },
     ],
   },
   {
     title: "Donor Portal",
     items: [
-      { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor"] },
+      { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor", "coordinator", "admin"] },
     ],
   },
   {

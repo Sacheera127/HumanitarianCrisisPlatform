@@ -37,6 +37,7 @@ export default function PublicFooter() {
             <h5 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-3">System Navigation</h5>
             <ul className="space-y-2 text-xs text-slate-600">
               <li><Link href="/" className="hover:text-slate-900 transition">Home</Link></li>
+              <li><Link href="/weather" className="hover:text-slate-900 transition font-medium text-blue-700">Hydro-Meteorological Telemetry & Radar</Link></li>
               <li><Link href="/inquiries" className="hover:text-slate-900 transition">Emergency Inquiries</Link></li>
               <li><Link href="/campaigns" className="hover:text-slate-900 transition">Donation Campaigns</Link></li>
               <li><Link href="/agencies" className="hover:text-slate-900 transition">Agencies & Districts</Link></li>
