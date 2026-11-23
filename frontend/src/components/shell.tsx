@@ -33,6 +33,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Portals & Public",
     items: [
       { href: "/portal", label: "Citizen Inquiry Desk", icon: "📋", roles: ["citizen", "coordinator", "admin"] },
+      { href: "/weather", label: "Hydro-Meteorological Telemetry", icon: "🌊", roles: ["citizen", "coordinator", "admin", "logistics_manager", "shelter_admin", "volunteer", "donor", "case_manager", "volunteer_coordinator", "partner_officer"] },
       { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer", "coordinator", "admin"] },
       { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor", "coordinator", "admin"] },
     ],
