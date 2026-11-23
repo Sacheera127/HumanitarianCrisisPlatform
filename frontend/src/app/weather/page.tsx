@@ -1144,25 +1144,10 @@ export default function HydroMeteorologicalTelemetryPage() {
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <div
-                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide mb-3 uppercase"
-                  style={{ background: "rgba(0, 82, 136, 0.12)", color: "#005288" }}
-                >
-                  <span className="text-xs">⚙️</span>
-                  <span>Dual Telemetry Engine: Weather Radar + Live Hydrological Gauges</span>
-                </div>
                 <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-                  Hydro-Meteorological Telemetry & <br />
-                  <span style={{ color: "#005288" }}>Flood Radar</span>
+                  Islandwide Live Weather <br className="hidden sm:inline" />
+                  <span style={{ color: "#005288" }}>and Alerts</span>
                 </h1>
-                <p className="mt-3 text-base text-slate-600 max-w-3xl leading-relaxed">
-                  Real-time multi-hazard telemetry integrating Open-Meteo precipitation Doppler, live river water levels (Kelani, Kalu, Gin, Nilwala), and coastal wave surge advisories for Sri Lanka.
-                </p>
-                <div className="mt-2.5 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1 font-medium">
-                  <span>ශ්‍රී ලංකා කාලගුණ විද්‍යාත්මක සහ ගංගා මට්ටම් සජීවී නිරීක්ෂණ පද්ධතිය</span>
-                  <span>•</span>
-                  <span>நீரியல் மற்றும் வானிலை நேரடி அவதானிப்பு கட்டமைப்பு</span>
-                </div>
               </div>
 
               {/* Action Buttons: Geolocation & SOS matching Home & Nav button styles */}
