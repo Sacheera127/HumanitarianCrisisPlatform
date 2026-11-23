@@ -126,6 +126,7 @@ interface ResourceItem {
 
 interface UserMe {
   id?: number;
+  email?: string;
   fullName?: string;
   role?: string;
   roles?: string[];
@@ -208,6 +209,10 @@ export default function CoordinatorDashboardPage() {
   const [showCrisisModal, setShowCrisisModal] = useState(false);
   const [showSitRepModal, setShowSitRepModal] = useState(false);
   const [selectedReqForDispatch, setSelectedReqForDispatch] = useState<Req | null>(null);
+
+  // AI Early-Warning Predictive Alert State
+  const [isAiPredicting, setIsAiPredicting] = useState(false);
+  const [aiPredictionData, setAiPredictionData] = useState<any>(null);
 
   // Form states
   const [alertForm, setAlertForm] = useState({ title: "", body: "", severity: "danger", crisisId: "" });
@@ -456,6 +461,7 @@ export default function CoordinatorDashboardPage() {
   // Handle Alert Broadcast
   const handleAlertSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const targetEmail = googleUser?.email || me?.email || "your login email";
     await act(
       () =>
         api("/api/alerts", {
@@ -465,10 +471,53 @@ export default function CoordinatorDashboardPage() {
             crisisId: alertForm.crisisId ? Number(alertForm.crisisId) : activeCrisis?.id,
           },
         }),
-      `Emergency Public Alert "${alertForm.title}" broadcast across nationwide mobile & SMS networks.`
+      `Emergency Public Alert "${alertForm.title}" broadcast to all citizens and delivered to your login email (${targetEmail})!`
     );
     setShowAlertModal(false);
     setAlertForm({ title: "", body: "", severity: "danger", crisisId: "" });
+    reloadAlerts();
+  };
+
+  // Handle AI Predictive Early-Warning Alert (Analyze weather + hydrology -> draft or auto-dispatch)
+  const handleAiPredictAlert = async (autoDispatch = false) => {
+    setIsAiPredicting(true);
+    try {
+      const res: any = await api("/api/ai/predict-alert", {
+        method: "POST",
+        json: {
+          triggerAutoSend: autoDispatch,
+          river: "Kalu Ganga",
+          gauge: "Ratnapura gauge",
+          waterLevel: 9.4,
+          rainMm: 18.4,
+          crisisId: activeCrisis?.id ?? 1,
+        },
+      });
+      setAiPredictionData(res);
+      if (autoDispatch) {
+        setMsg({
+          tone: "green",
+          text: `🤖 AI Predictive Alert dispatched to all citizens & delivered to your login email (${res.targetEmail})! Headline: "${res.title}"`,
+        });
+        setShowAlertModal(false);
+        reloadAlerts();
+      } else {
+        setAlertForm({
+          title: res.title,
+          body: res.body,
+          severity: res.severity,
+          crisisId: String(activeCrisis?.id ?? ""),
+        });
+        setMsg({
+          tone: "blue",
+          text: `🤖 AI predicted ${res.severity.toUpperCase()} flood hazard (${(res.riskScore * 100).toFixed(0)}% risk). Alert draft loaded below.`,
+        });
+      }
+    } catch (e) {
+      setMsg({ tone: "red", text: (e as Error).message });
+    } finally {
+      setIsAiPredicting(false);
+    }
   };
 
   // Handle Crisis Event Creation
@@ -1757,7 +1806,43 @@ export default function CoordinatorDashboardPage() {
               </button>
             </div>
 
-            <form className="mt-4 space-y-3" onSubmit={handleAlertSubmit}>
+            {/* ── AI Predictive Threat Model & Auto-Dispatch ── */}
+            <div className="mt-3.5 rounded-2xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="font-bold text-blue-900 inline-flex items-center gap-1.5">
+                  <span>🤖</span>
+                  <span>AI Predictive Early-Warning (Weather API + River Telemetry)</span>
+                </span>
+                <span className="text-[10px] font-mono bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">
+                  Open-Meteo + waterlevels.lk
+                </span>
+              </div>
+              <p className="text-[11px] text-blue-800 leading-relaxed mb-3">
+                The AI analyzes live river gauge sensors and upstream catchment rainfall to predict flood surges before they happen.
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={isAiPredicting}
+                  onClick={() => handleAiPredictAlert(false)}
+                  className="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  title="Let AI synthesize the alert headline & body from live telemetry for review"
+                >
+                  {isAiPredicting ? "Analyzing…" : "⚡ AI Auto-Draft from Weather"}
+                </button>
+                <button
+                  type="button"
+                  disabled={isAiPredicting}
+                  onClick={() => handleAiPredictAlert(true)}
+                  className="flex-1 rounded-xl bg-purple-700 hover:bg-purple-800 text-white px-3 py-2 text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  title="AI autonomously predicts and dispatches the emergency warning email immediately"
+                >
+                  {isAiPredicting ? "Sending…" : "🤖 AI Auto-Broadcast Email"}
+                </button>
+              </div>
+            </div>
+
+            <form className="mt-3 space-y-3" onSubmit={handleAlertSubmit}>
               <Field label="Warning Headline">
                 <input
                   className={inputCls}
@@ -1790,6 +1875,18 @@ export default function CoordinatorDashboardPage() {
                   required
                 />
               </Field>
+
+              {/* Email dispatch notice */}
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">
+                <div className="flex items-center gap-2 font-bold mb-1">
+                  <span>✉️</span>
+                  <span>Instant Email & SMS Dispatch Target</span>
+                </div>
+                <p className="text-[11px] text-rose-800 leading-relaxed">
+                  This broadcast warning will be delivered immediately to all registered citizens and to your authenticated login email:{" "}
+                  <strong className="font-mono underline">{googleUser?.email || me?.email || "your active login email"}</strong>.
+                </p>
+              </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button

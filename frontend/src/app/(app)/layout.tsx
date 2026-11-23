@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import AppShell from "@/components/shell";
 import { ensureSeededIfLocal, resolveSession } from "@/lib/session";
@@ -10,15 +9,15 @@ export default async function AuthedLayout({ children }: { children: ReactNode }
   await ensureSeededIfLocal();
   let user = await resolveSession();
   if (!user) {
-    // In dev / preview fallback: default to Emergency Coordinator on-duty session
+    // Default safe citizen session if not authenticated on server
     user = {
-      id: 2,
-      email: "coordinatorcrisisl@gmail.com",
-      fullName: "Chamath Jayasekara",
-      role: "coordinator",
-      organisationId: 1,
+      id: 0,
+      email: "citizen@sl-dms.gov.lk",
+      fullName: "Citizen Responder",
+      role: "citizen",
+      organisationId: null,
       preferredLanguage: "en",
-      roles: ["Emergency Coordinator", "Shelter Admin"],
+      roles: ["citizen"],
     };
   }
   return <AppShell user={user}>{children}</AppShell>;

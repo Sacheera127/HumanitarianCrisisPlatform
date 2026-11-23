@@ -8,39 +8,48 @@ import { Badge } from "./ui";
 import { getGoogleCitizenUser } from "@/lib/google-auth";
 
 type NavItem = { href: string; label: string; icon: string; roles: string[] };
-const STAFF = ["coordinator", "case_manager", "admin", "logistics_manager", "shelter_admin", "volunteer_coordinator", "partner_officer"];
 const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Operations Desk",
     items: [
-      { href: "/dashboard", label: "Command Centre", icon: "🎯", roles: STAFF },
-      { href: "/dashboard/coordinator", label: "Emergency Coordinator", icon: "⚡", roles: ["coordinator", "admin", "case_manager"] },
-      { href: "/dashboard/ai", label: "AI Governance", icon: "🧠", roles: ["coordinator", "case_manager", "admin"] },
-      { href: "/dashboard/map", label: "Weather & Radar Map", icon: "🗺️", roles: STAFF },
-      { href: "/dashboard/analytics", label: "Analytics & Trends", icon: "📈", roles: STAFF },
+      { href: "/dashboard", label: "Command Centre", icon: "🎯", roles: ["coordinator", "admin"] },
+      { href: "/dashboard/coordinator", label: "Emergency Coordinator", icon: "⚡", roles: ["coordinator", "admin"] },
+      { href: "/dashboard/ai", label: "AI Governance", icon: "🧠", roles: ["coordinator", "admin"] },
+      { href: "/dashboard/map", label: "Weather & Radar Map", icon: "🗺️", roles: ["coordinator", "admin", "logistics_manager", "shelter_admin", "volunteer_coordinator", "case_manager", "partner_officer", "volunteer", "citizen"] },
+      { href: "/dashboard/analytics", label: "Analytics & Trends", icon: "📈", roles: ["coordinator", "admin", "case_manager"] },
     ],
   },
   {
     title: "Field & Resource Logistics",
     items: [
-      { href: "/dashboard/resources", label: "Resources & Warehouses", icon: "📦", roles: ["logistics_manager", "coordinator", "admin", "partner_officer", "case_manager"] },
-      { href: "/dashboard/shelters", label: "Approved Shelters", icon: "🏠", roles: ["shelter_admin", "coordinator", "admin", "case_manager"] },
-      { href: "/dashboard/volunteers", label: "Volunteer Responders", icon: "🧑‍🚒", roles: ["volunteer_coordinator", "coordinator", "admin", "case_manager"] },
-      { href: "/dashboard/donations", label: "Donation Tracking", icon: "💳", roles: ["coordinator", "admin", "logistics_manager", "partner_officer"] },
+      { href: "/dashboard/resources", label: "Resources & Warehouses", icon: "📦", roles: ["logistics_manager", "admin"] },
+      { href: "/dashboard/shelters", label: "Approved Shelters", icon: "🏠", roles: ["shelter_admin", "admin"] },
+      { href: "/dashboard/volunteers", label: "Volunteer Responders", icon: "🧑‍🚒", roles: ["volunteer_coordinator", "admin"] },
+      { href: "/dashboard/donations", label: "Donation Tracking", icon: "💳", roles: ["donor", "logistics_manager", "admin"] },
     ],
   },
   {
-    title: "Portals & Public",
+    title: "Citizen Portal",
     items: [
       { href: "/portal", label: "Citizen Inquiry Desk", icon: "📋", roles: ["citizen", "coordinator", "admin"] },
       { href: "/weather", label: "Hydro-Meteorological Telemetry", icon: "🌊", roles: ["citizen", "coordinator", "admin", "logistics_manager", "shelter_admin", "volunteer", "donor", "case_manager", "volunteer_coordinator", "partner_officer"] },
+    ],
+  },
+  {
+    title: "Volunteer Portal",
+    items: [
       { href: "/volunteer", label: "Volunteer Hub & Tasks", icon: "🤝", roles: ["volunteer", "coordinator", "admin"] },
+    ],
+  },
+  {
+    title: "Donor Portal",
+    items: [
       { href: "/donor", label: "Donor Dashboard", icon: "💛", roles: ["donor", "coordinator", "admin"] },
     ],
   },
   {
     title: "Administration",
-    items: [{ href: "/dashboard/admin", label: "System Administration", icon: "⚙️", roles: ["admin", "coordinator"] }],
+    items: [{ href: "/dashboard/admin", label: "System Administration", icon: "⚙️", roles: ["admin"] }],
   },
 ];
 
@@ -85,70 +94,60 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
   const [googlePicture, setGooglePicture] = useState<string | null>(null);
   const [googleRoleLabel, setGoogleRoleLabel] = useState<string | null>(null);
   const isCoordinatorUser =
-    (user.email && (user.email.toLowerCase().includes("coordinator") || user.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
-    (user.fullName && user.fullName.toLowerCase().includes("coordinator")) ||
-    path.startsWith("/dashboard/coordinator");
+    (user.email && (user.email.toLowerCase().includes("coordinator") || user.email.toLowerCase().includes("admin") || user.email.toLowerCase().includes("madha") || user.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
+    (user.fullName && user.fullName.toLowerCase().includes("coordinator"));
 
-  const [effectiveRole, setEffectiveRole] = useState<Role>(() => {
-    if (typeof window !== "undefined") {
-      const g = getGoogleCitizenUser();
-      if (g) {
-        const normEmail = (g.email || "").toLowerCase().trim();
-        if (normEmail.includes("coordinator") || normEmail === "coordinatorcrisisl@gmail.com" || (g.fullName && g.fullName.toLowerCase().includes("coordinator"))) {
-          return "coordinator";
-        }
-        if (g.role) return normalizeRole(g.role);
-      }
+  // Strictly resolve role from authenticated user credentials (never from URL path)
+  const resolveRole = (r?: string | null, email?: string | null): Role => {
+    const normEmail = (email || "").toLowerCase().trim();
+    if (normEmail === "admincrisissl@gmail.com") return "admin";
+    if (
+      normEmail === "coordinatorcrisisl@gmail.com" ||
+      normEmail === "coordinatorcrisissl@gmail.com" ||
+      normEmail === "chamathgayanasara1234@gmail.com"
+    ) {
+      return "coordinator";
     }
-    if (isCoordinatorUser) return "coordinator";
-    return normalizeRole(user.role);
+    if (normEmail === "logisticscrisissl@gmail.com") return "logistics_manager";
+    if (normEmail === "adminshelter@gmail.com") return "shelter_admin";
+    if (normEmail === "volunteerscrisis@gmail.com") return "volunteer_coordinator";
+    if (normEmail === "casemanagercrisis@gmail.com") return "case_manager";
+    if (normEmail === "volunteercrisissl@gmail.com") return "volunteer";
+    if (normEmail === "donorcrisis@gmail.com") return "donor";
+    if (normEmail === "sacheeranimesh@gmail.com") return "citizen";
+    return normalizeRole(r);
+  };
+
+  // Initialize state strictly based on props so SSR matches client initial render exactly
+  const [effectiveRole, setEffectiveRole] = useState<Role>(() => {
+    return resolveRole(user.role, user.email);
   });
 
-  // Load Google profile picture + role from localStorage on client
+  // Load Google profile picture + role from localStorage on client after mount
   useEffect(() => {
     const googleUser = getGoogleCitizenUser();
     if (googleUser?.picture) setGooglePicture(googleUser.picture);
 
-    const isCoord =
-      (googleUser?.email && (googleUser.email.toLowerCase().includes("coordinator") || googleUser.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
-      (googleUser?.fullName && googleUser.fullName.toLowerCase().includes("coordinator")) ||
-      (user.email && (user.email.toLowerCase().includes("coordinator") || user.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
-      (user.fullName && user.fullName.toLowerCase().includes("coordinator")) ||
-      path.startsWith("/dashboard/coordinator");
+    const email = googleUser?.email || user.email;
+    const roleStr = googleUser?.role || user.role;
+    const resolved = resolveRole(roleStr, email);
 
-    if (isCoord) {
-      setEffectiveRole("coordinator");
-      setGoogleRoleLabel("Emergency Coordinator");
-    } else if (googleUser?.role) {
-      const norm = normalizeRole(googleUser.role);
-      setEffectiveRole(norm);
-      setGoogleRoleLabel(ROLE_LABEL[norm] ?? googleUser.role);
-    }
+    setEffectiveRole(resolved);
+    setGoogleRoleLabel(ROLE_LABEL[resolved] ?? roleStr);
 
     // Listen for auth changes (e.g. after Google sign-in or role switch)
     function handleAuthChange() {
       const updated = getGoogleCitizenUser();
       setGooglePicture(updated?.picture ?? null);
-      const isCoordUpdate =
-        (updated?.email && (updated.email.toLowerCase().includes("coordinator") || updated.email.toLowerCase() === "coordinatorcrisisl@gmail.com")) ||
-        (updated?.fullName && updated.fullName.toLowerCase().includes("coordinator")) ||
-        path.startsWith("/dashboard/coordinator");
-
-      if (isCoordUpdate) {
-        setEffectiveRole("coordinator");
-        setGoogleRoleLabel("Emergency Coordinator");
-      } else if (updated?.role) {
-        const norm = normalizeRole(updated.role);
-        setEffectiveRole(norm);
-        setGoogleRoleLabel(ROLE_LABEL[norm] ?? updated.role);
-      } else {
-        setEffectiveRole(normalizeRole(user.role));
-        setGoogleRoleLabel(null);
-      }
+      const uEmail = updated?.email || user.email;
+      const uRole = updated?.role || user.role;
+      const uResolved = resolveRole(uRole, uEmail);
+      setEffectiveRole(uResolved);
+      setGoogleRoleLabel(ROLE_LABEL[uResolved] ?? uRole);
     }
     window.addEventListener("sl-dms-auth-change", handleAuthChange);
     return () => window.removeEventListener("sl-dms-auth-change", handleAuthChange);
-  }, [user.role, user.email, user.fullName, path]);
+  }, [user.role, user.email]);
 
   const groups = GROUPS.map((g) => ({
     ...g,
@@ -237,13 +236,13 @@ export default function AppShell({ user, children }: { user: SessionUser; childr
             <span>Citizen Emergency Desk</span>
           </span>
           <span className="text-[10px] uppercase tracking-wider text-[#005288] font-black group-hover:translate-x-0.5 transition-transform">
-            →
+            {effectiveRole === "citizen" ? "Active" : "Switch →"}
           </span>
         </Link>
       </div>
 
       {/* ── Dashboard Navigation Links ── */}
-      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2" aria-label="Main navigation">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2" aria-label="Main navigation" suppressHydrationWarning>
         {groups.map((g) => (
           <div key={g.title}>
             <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">

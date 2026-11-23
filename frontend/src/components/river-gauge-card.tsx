@@ -23,6 +23,10 @@ export interface RiverGaugeCardProps {
   thresholds?: RiverGaugeThresholds;
   trendData?: number[];
   className?: string;
+  rateOfChange?: string;
+  basinRainfall?: number;
+  isLiveUpdating?: boolean;
+  onClick?: () => void;
 }
 
 const STATUS_CONFIG: Record<
@@ -122,6 +126,10 @@ export function RiverGaugeCard({
   lastUpdated,
   thresholds,
   className = "",
+  rateOfChange,
+  basinRainfall,
+  isLiveUpdating,
+  onClick,
 }: RiverGaugeCardProps) {
   const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.normal;
   const maxThreshold = thresholds?.max || (thresholds?.major ? thresholds.major * 1.15 : 10);
@@ -130,8 +138,18 @@ export function RiverGaugeCard({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white ring-1 ${cfg.accentRing} p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.08)] ${className}`}
+      onClick={onClick}
+      className={`group relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white ring-1 ${
+        cfg.accentRing
+      } p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.08)] ${
+        onClick ? "cursor-pointer" : ""
+      } ${className}`}
     >
+      {/* ── Live telemetry pulse glow strip ── */}
+      {isLiveUpdating && (
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent animate-pulse" />
+      )}
+
       {/* ── Row 1: River identity & status badge ── */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
@@ -167,13 +185,23 @@ export function RiverGaugeCard({
       <div className="mt-4 flex items-end justify-between gap-2">
         <div>
           <div className="flex items-baseline gap-1">
-            <span className="text-[42px] leading-none font-black tracking-tighter text-slate-900 tabular-nums">
+            <span className={`text-[42px] leading-none font-black tracking-tighter text-slate-900 tabular-nums transition-colors duration-300 ${
+              isLiveUpdating ? (trend === "rising" ? "text-rose-600" : trend === "falling" ? "text-emerald-600" : "text-blue-600") : ""
+            }`}>
               {currentLevel.toFixed(1)}
             </span>
             <span className="text-base font-bold text-slate-300 -translate-y-0.5">
               {unit}
             </span>
           </div>
+
+          {/* Catchment Basin Rainfall Indicator */}
+          {basinRainfall != null && basinRainfall > 0 && (
+            <div className="mt-1 flex items-center gap-1 text-[10px] font-bold text-slate-500">
+              <span className="text-blue-500">🌧️</span>
+              <span>Catchment: <strong>{basinRainfall.toFixed(1)} mm</strong></span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col items-end gap-1.5 pb-1">
@@ -187,10 +215,15 @@ export function RiverGaugeCard({
                 : "bg-slate-100 text-slate-500"
             }`}
           >
-            {trend === "rising" && <span className="text-[10px]">▲</span>}
+            {trend === "rising" && <span className="text-[10px] animate-bounce">▲</span>}
             {trend === "falling" && <span className="text-[10px]">▼</span>}
             {trend === "steady" && <span className="text-[10px]">●</span>}
             <span className="capitalize">{trend}</span>
+            {rateOfChange && (
+              <span className="text-[10px] font-mono opacity-80 border-l border-current/20 pl-1 ml-0.5">
+                {rateOfChange}
+              </span>
+            )}
           </span>
 
           {/* Risk delta chip */}
@@ -259,8 +292,11 @@ export function RiverGaugeCard({
           {lastUpdated.toUpperCase().startsWith("UPDATED") ? lastUpdated : `Updated ${lastUpdated}`}
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-1 w-1 rounded-full bg-emerald-500" />
-          <span>live</span>
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span className="font-bold text-emerald-600 uppercase">live</span>
         </span>
       </div>
     </article>

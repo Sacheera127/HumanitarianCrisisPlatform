@@ -244,34 +244,83 @@ export default function CitizenTopNav({
                   <span className="text-[10px] text-blue-700 font-black">Active</span>
                 </Link>
 
-                {/* 2. Emergency Coordinator Command Center */}
-                <Link
-                  href="/dashboard/coordinator"
-                  className="flex items-center justify-between rounded-xl px-3 py-2 bg-blue-100/70 text-[#005288] font-bold border border-blue-300 hover:bg-blue-200/80 transition"
-                  onClick={() => setShowUserMenu(false)}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <span>⚡</span>
-                    <span>Emergency Coordinator</span>
-                  </span>
-                  <IconExternalLink className="h-3.5 w-3.5 text-[#005288]" />
-                </Link>
+                {/* 2. Emergency Coordinator (Switch back to Operations) */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("coordinator") && !citizenUser.role.toLowerCase().includes("volunteer")) && (
+                  <Link
+                    href="/dashboard/coordinator"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 bg-blue-100/70 text-[#005288] font-bold border border-blue-300 hover:bg-blue-200/80 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>⚡</span>
+                      <span>Emergency Coordinator Desk</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-[#005288]" />
+                  </Link>
+                )}
 
-                {/* 3. Shelter Operations Dashboard */}
-                <Link
-                  href="/dashboard/shelters"
-                  className="flex items-center justify-between rounded-xl px-3 py-2 text-slate-700 font-bold hover:bg-slate-100 transition"
-                  onClick={() => setShowUserMenu(false)}
-                >
-                  <span className="flex items-center gap-1.5">
-                    <span>🏠</span>
-                    <span>Shelter Operations</span>
-                  </span>
-                  <IconExternalLink className="h-3.5 w-3.5 text-slate-400" />
-                </Link>
+                {/* 3. Volunteer Coordinator (Switch back to Roster) */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("volunteer") && citizenUser.role.toLowerCase().includes("coordinator")) && (
+                  <Link
+                    href="/dashboard/volunteers"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 bg-indigo-50 text-indigo-900 font-bold border border-indigo-200 hover:bg-indigo-100 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>🧑‍🚒</span>
+                      <span>Volunteer Coordinator Desk</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-indigo-700" />
+                  </Link>
+                )}
 
-                {/* 2. Volunteer Dashboard (Appears right under Citizen Dashboard when promoted) */}
-                {isVolunteerApproved && (
+                {/* 4. Shelter Operations (Switch back to Shelters) */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("shelter")) && (
+                  <Link
+                    href="/dashboard/shelters"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 text-slate-700 font-bold hover:bg-slate-100 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>🏠</span>
+                      <span>Shelter Operations</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                  </Link>
+                )}
+
+                {/* 5. Logistics Manager (Switch back to Resources) */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("logistics")) && (
+                  <Link
+                    href="/dashboard/resources"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 text-purple-900 font-bold bg-purple-50 hover:bg-purple-100 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>📦</span>
+                      <span>Resources & Warehouses</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-purple-700" />
+                  </Link>
+                )}
+
+                {/* 6. System Admin (Switch back to Admin) */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("admin") && !citizenUser.role.toLowerCase().includes("shelter")) && (
+                  <Link
+                    href="/dashboard/admin"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 text-rose-900 font-bold bg-rose-50 hover:bg-rose-100 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>⚙️</span>
+                      <span>System Administration</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-rose-700" />
+                  </Link>
+                )}
+
+                {/* 7. Volunteer Dashboard */}
+                {(isVolunteerApproved || Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("volunteer") && !citizenUser.role.toLowerCase().includes("coordinator"))) && (
                   <Link
                     href="/volunteer"
                     className="flex items-center justify-between rounded-xl px-3 py-2 bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 hover:bg-emerald-100 transition animate-fade-in"
@@ -282,6 +331,21 @@ export default function CitizenTopNav({
                       <span>Volunteer Dashboard</span>
                     </span>
                     <IconExternalLink className="h-3.5 w-3.5 text-emerald-600" />
+                  </Link>
+                )}
+
+                {/* 8. Donor Dashboard */}
+                {Boolean(citizenUser?.role && citizenUser.role.toLowerCase().includes("donor")) && (
+                  <Link
+                    href="/donor"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 bg-amber-50 text-amber-900 font-bold border border-amber-200/80 hover:bg-amber-100 transition"
+                    onClick={() => setShowUserMenu(false)}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <span>💛</span>
+                      <span>Donor Dashboard</span>
+                    </span>
+                    <IconExternalLink className="h-3.5 w-3.5 text-amber-600" />
                   </Link>
                 )}
 

@@ -129,6 +129,28 @@ public static class DbSeeder
                 IF COL_LENGTH('VolunteerProfiles', 'CreatedAt') IS NULL
                     ALTER TABLE VolunteerProfiles ADD CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE();
             END
+
+            -- Ensure test & development accounts have their single designated roles
+            UPDATE Users SET Role = 'Emergency Coordinator' WHERE (Email LIKE '%coord%' OR Email LIKE '%madha%') AND Role = 'Affected Person';
+            IF OBJECT_ID('UserRoles', 'U') IS NOT NULL
+            BEGIN
+                -- Clean up any dual-role bleeding where coordinators were given System Admin
+                DELETE ur FROM UserRoles ur
+                JOIN Users u ON u.Id = ur.UserId
+                WHERE (u.Email LIKE '%coord%' OR u.Email LIKE '%madha%') AND ur.Role = 'System Admin';
+
+                INSERT INTO UserRoles (UserId, Role)
+                SELECT u.Id, 'Emergency Coordinator'
+                FROM Users u
+                WHERE (u.Email LIKE '%coord%' OR u.Email LIKE '%madha%')
+                  AND NOT EXISTS (SELECT 1 FROM UserRoles ur WHERE ur.UserId = u.Id AND ur.Role = 'Emergency Coordinator');
+
+                INSERT INTO UserRoles (UserId, Role)
+                SELECT u.Id, 'System Admin'
+                FROM Users u
+                WHERE u.Email LIKE '%admin%'
+                  AND NOT EXISTS (SELECT 1 FROM UserRoles ur WHERE ur.UserId = u.Id AND ur.Role = 'System Admin');
+            END
         ");
     }
 
