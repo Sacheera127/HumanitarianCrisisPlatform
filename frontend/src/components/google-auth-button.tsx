@@ -8,6 +8,7 @@ import {
   authenticateGoogleUser,
   getDashboardForUserRoles,
 } from "@/lib/google-auth";
+import LoginLocationModal, { LoginLocation } from "@/components/login-location-modal";
 
 const DEFAULT_GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
@@ -35,6 +36,11 @@ export default function GoogleAuthButton({
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const [showManualInput, setShowManualInput] = useState(false);
+
+  // ── Login-location modal state ──────────────────────────────────────────
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const pendingRedirectRef = useRef<string | null>(null);
+  const pendingUserRef = useRef<GoogleCitizenUser | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -118,10 +124,23 @@ export default function GoogleAuthButton({
         ? "/dashboard/coordinator"
         : (redirectTo || authResult.targetUrl || getDashboardForUserRoles(authResult.user.roles, cleanEmail));
 
-      window.location.href = target;
+      // ── Show the login-location modal before redirecting ──────────────
+      pendingRedirectRef.current = target;
+      pendingUserRef.current = authResult.user;
+      setBusy(false);
+      setShowLocationModal(true);
     } catch (err) {
       setError((err as Error).message || "Failed to authenticate with backend server.");
       setBusy(false);
+    }
+  }
+
+  /** Called when the user dismisses (or auto-dismisses) the location modal */
+  function handleLocationDone(_location: LoginLocation | null) {
+    setShowLocationModal(false);
+    const target = pendingRedirectRef.current;
+    if (target) {
+      window.location.href = target;
     }
   }
 
@@ -191,6 +210,15 @@ export default function GoogleAuthButton({
   return (
     <div className="w-full">
       <div ref={googleBtnContainerRef} className="hidden" />
+
+      {/* ── Login Location Modal (shown immediately after successful auth) ── */}
+      {showLocationModal && pendingUserRef.current && (
+        <LoginLocationModal
+          userName={pendingUserRef.current.fullName || pendingUserRef.current.email}
+          userPicture={pendingUserRef.current.picture}
+          onDone={handleLocationDone}
+        />
+      )}
 
       {/* ── Official Google Sign-In Button ── */}
       <button

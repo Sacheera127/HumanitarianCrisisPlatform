@@ -5,6 +5,7 @@ import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { api, fmtAgo, fmtDate, useApi } from "@/lib/api-client";
 import { useGoogleCitizen } from "@/lib/google-auth";
+import { useLoginLocation, buildUserLocationMarker } from "@/lib/use-login-location";
 import { Alert, Badge, Button, Empty, Field, inputCls, priorityLabel, statusTone } from "@/components/ui";
 import {
   IconAlertTriangle,
@@ -194,6 +195,7 @@ export default function CoordinatorDashboardPage() {
   const { data: resources, reload: reloadResources } = useApi<ResourceItem[]>("/api/resources");
   const { data: me } = useApi<UserMe>("/api/auth/me");
   const { user: googleUser } = useGoogleCitizen();
+  const loginLocation = useLoginLocation();
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<"triage" | "ai" | "shelters" | "logistics" | "volunteers" | "broadcasts" | "map">("triage");
@@ -1629,6 +1631,8 @@ export default function CoordinatorDashboardPage() {
                     label: `🏠 <b>${s.name}</b><br/>${s.address}<br/>${s.capacity - s.occupancy} beds free`,
                     color: "#059669",
                   })),
+                  // ── User's login location pin ───────────────────────────
+                  ...(loginLocation ? [buildUserLocationMarker(loginLocation, googleUser?.fullName)] : []),
                 ]}
                 height={480}
               />

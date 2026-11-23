@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
+import { useLoginLocation } from "@/lib/use-login-location";
 
 export interface ShelterMarker {
   id: number;
@@ -77,6 +78,9 @@ export default function WeatherCrisisMap({
   const [showVolunteers, setShowVolunteers] = useState(true);
   const [showHazards, setShowHazards] = useState(true);
   const [weather, setWeather] = useState<WeatherData | null>(null);
+
+  // ── Login location for enriched popup ──────────────────────────────────
+  const loginLocation = useLoginLocation();
 
   // Fetch live weather data from Open-Meteo for user coords
   useEffect(() => {
@@ -311,14 +315,17 @@ export default function WeatherCrisisMap({
 
     L.marker([userLocation.lat, userLocation.lng], { icon: userIcon, zIndexOffset: 1000 })
       .bindPopup(`
-        <div style="font-family:inherit; min-width:180px; padding:2px;">
-          <div style="display:inline-block; background:#ccfbf1; color:#00223b; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:9999px; text-transform:uppercase;">
-            Your Live Position
+        <div style="font-family:inherit; min-width:200px; padding:2px;">
+          <div style="display:inline-block; background:#d1fae5; color:#065f46; font-size:10px; font-weight:bold; padding:2px 8px; border-radius:9999px; text-transform:uppercase; margin-bottom:4px;">
+            ✓ Your Login Location
           </div>
-          <h4 style="margin:6px 0 2px; font-weight:bold; font-size:13px; color:#0f172a;">Detected GPS Location</h4>
+          <h4 style="margin:4px 0 2px; font-weight:bold; font-size:13px; color:#0f172a;">
+            ${loginLocation?.address || "Detected GPS Location"}
+          </h4>
           <p style="margin:0; font-size:11px; color:#64748b; font-family:monospace;">
             ${userLocation.lat.toFixed(5)}°N, ${userLocation.lng.toFixed(5)}°E
           </p>
+          ${loginLocation?.capturedAt ? `<p style="margin:4px 0 0; font-size:10px; color:#94a3b8;">Signed in at ${new Date(loginLocation.capturedAt).toLocaleTimeString()}</p>` : ""}
           <p style="margin:4px 0 0; font-size:11px; color:#475569;">
             Distances to nearby shelters and volunteers are calculated from here.
           </p>
