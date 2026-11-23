@@ -1144,7 +1144,7 @@ export default function HydroMeteorologicalTelemetryPage() {
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
                   Islandwide Live Weather <br className="hidden sm:inline" />
                   <span style={{ color: "#005288" }}>and Alerts</span>
                 </h1>
@@ -1167,7 +1167,7 @@ export default function HydroMeteorologicalTelemetryPage() {
                   href="/portal"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm hover:shadow transition duration-150 active:scale-95"
                 >
-                  <span className="text-sm">🚨</span> Report Emergency / Flood
+                  <span className="text-sm">🚨</span> Report Emergency
                 </Link>
               </div>
             </div>
