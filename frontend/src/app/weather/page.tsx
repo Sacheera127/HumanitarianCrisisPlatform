@@ -1144,7 +1144,7 @@ export default function HydroMeteorologicalTelemetryPage() {
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
                   Islandwide Live Weather <br className="hidden sm:inline" />
                   <span style={{ color: "#005288" }}>and Alerts</span>
                 </h1>
@@ -1167,7 +1167,7 @@ export default function HydroMeteorologicalTelemetryPage() {
                   href="/portal"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm hover:shadow transition duration-150 active:scale-95"
                 >
-                  <span className="text-sm">🚨</span> Report Emergency / Flood
+                  <span className="text-sm">🚨</span> Report Emergency
                 </Link>
               </div>
             </div>
@@ -1308,10 +1308,21 @@ export default function HydroMeteorologicalTelemetryPage() {
                       )}
                     </p>
 
-                    <div className="mt-3.5 bg-gradient-to-r from-slate-50 via-blue-50/40 to-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex items-start gap-2.5 shadow-2xs">
-                      <span className="text-lg">🛡️</span>
-                      <div className="text-xs text-slate-700">
-                        <strong className="text-slate-900">Disaster Risk Signature:</strong> {selectedDistrict.hazardNote}
+                    <div className="mt-4 bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-50/60 p-3 sm:p-3.5 rounded-2xl border border-amber-200/90 flex items-start gap-3 shadow-xs hover:border-amber-300 transition">
+                      <div className="h-8 w-8 rounded-xl bg-amber-100/90 border border-amber-200 flex items-center justify-center shrink-0 shadow-2xs">
+                        <img
+                          src="/icons/disaster-risk-alert.svg"
+                          alt="Disaster Risk Signature"
+                          className="h-5 w-5 shrink-0 object-contain"
+                        />
+                      </div>
+                      <div className="text-xs text-slate-800 leading-relaxed self-center">
+                        <strong className="text-amber-950 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                          Disaster Risk Signature:
+                        </strong>
+                        <span className="font-semibold text-slate-700">
+                          {selectedDistrict.hazardNote}
+                        </span>
                       </div>
                     </div>
                   </div>
