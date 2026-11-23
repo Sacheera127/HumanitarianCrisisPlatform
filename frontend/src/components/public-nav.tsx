@@ -29,7 +29,7 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
 
   const navLinks = [
     { href: "/", label: "Home", key: "home" },
-    { href: "/weather", label: "Live Telemetry & Radar", key: "weather" },
+    { href: "/weather", label: "Live Alerts & Weather", key: "weather" },
     { href: "/inquiries", label: "Inquiries", key: "inquiries" },
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },
