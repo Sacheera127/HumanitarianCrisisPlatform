@@ -111,21 +111,6 @@ function CitizenDashboardContent() {
     setMounted(true);
   }, []);
 
-  // Automatic coordinator routing: if coordinator account lands on /portal, navigate to Emergency Incident Coordination Center
-  useEffect(() => {
-    if (!mounted || !citizenUser) return;
-    const email = citizenUser.email?.toLowerCase().trim();
-    const isCoord =
-      email === "coordinatorcrisisl@gmail.com" ||
-      email === "coordinatorcrisissl@gmail.com" ||
-      email === "chamathgayanasara1234@gmail.com" ||
-      citizenUser.role === "Emergency Coordinator";
-
-    if (isCoord && searchParams.get("view") !== "citizen" && !searchParams.get("tab")) {
-      window.location.href = "/dashboard/coordinator";
-    }
-  }, [mounted, citizenUser, searchParams]);
-
   const [activeTab, setActiveTab] = useState<"inquiries" | "new" | "map" | "shelters" | "volunteers">(
     (initialTab as "inquiries" | "new" | "map" | "shelters" | "volunteers") || "inquiries"
   );

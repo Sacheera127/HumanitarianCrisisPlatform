@@ -26,10 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossOrigin="" />
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
-        {/* Strip browser-extension injected attributes like bis_skin_checked to prevent hydration mismatches */}
-        <Script
-          id="strip-ext-attrs"
-          strategy="afterInteractive"
+        {/* Strip browser-extension injected attributes like bis_skin_checked before React hydration to prevent mismatches */}
+        <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {

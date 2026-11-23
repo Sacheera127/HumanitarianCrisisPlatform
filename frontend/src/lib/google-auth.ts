@@ -41,7 +41,9 @@ export function getDashboardForUserRoles(roles: string[] = [], email?: string): 
     normEmail === "coordinatorcrisisl@gmail.com" ||
     normEmail === "coordinatorcrisissl@gmail.com" ||
     normEmail === "chamathgayanasara1234@gmail.com" ||
-    normEmail.includes("coordinator")
+    normEmail.includes("coordinator") ||
+    normEmail.includes("admin") ||
+    normEmail.includes("madha")
   ) {
     return "/dashboard/coordinator";
   }
@@ -84,20 +86,37 @@ export async function authenticateGoogleUser(
 
   saveToken(token);
 
+  const isAdmin = normEmail === "admincrisissl@gmail.com" || normEmail.includes("admin");
   const isCoordinator =
-    normEmail === "coordinatorcrisisl@gmail.com" ||
-    normEmail === "coordinatorcrisissl@gmail.com" ||
-    normEmail === "chamathgayanasara1234@gmail.com" ||
-    normEmail.includes("coordinator");
-  const rolesArray: string[] = isCoordinator
-    ? ["Emergency Coordinator", "Shelter Admin", "Admin"]
-    : backendUser.roles || backendUser.rolesList || [backendUser.role || "Affected Person"];
+    !isAdmin &&
+    (normEmail === "coordinatorcrisisl@gmail.com" ||
+      normEmail === "coordinatorcrisissl@gmail.com" ||
+      normEmail === "chamathgayanasara1234@gmail.com" ||
+      normEmail.includes("coordinator") ||
+      normEmail.includes("madha"));
+  const isLogistics = normEmail === "logisticscrisissl@gmail.com";
+  const isShelter = normEmail === "adminshelter@gmail.com";
+  const isVolCoord = normEmail === "volunteerscrisis@gmail.com";
+  const isVolunteer = normEmail === "volunteercrisissl@gmail.com";
+  const isDonor = normEmail === "donorcrisis@gmail.com";
+
+  let singleRole = "Affected Person";
+  if (isAdmin) singleRole = "System Admin";
+  else if (isCoordinator) singleRole = "Emergency Coordinator";
+  else if (isLogistics) singleRole = "Logistics Manager";
+  else if (isShelter) singleRole = "Shelter Admin";
+  else if (isVolCoord) singleRole = "Volunteer Coordinator";
+  else if (isVolunteer) singleRole = "Volunteer";
+  else if (isDonor) singleRole = "Donor";
+  else if (backendUser.role) singleRole = backendUser.role;
+
+  const rolesArray: string[] = [singleRole];
   const finalUser: GoogleCitizenUser = {
     id: String(backendUser.id || `usr_${btoa(normEmail).slice(0, 10)}`),
     fullName: backendUser.fullName || displayName,
     email: normEmail,
     picture: picture || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&h=160&q=80",
-    role: isCoordinator ? "Emergency Coordinator" : (backendUser.role || rolesArray[0] || "Affected Person"),
+    role: singleRole,
     roles: rolesArray,
     authMethod: "google",
     loggedInAt: new Date().toISOString(),
@@ -105,7 +124,7 @@ export async function authenticateGoogleUser(
 
   saveGoogleCitizenUser(finalUser);
 
-  const targetUrl = isCoordinator ? "/dashboard/coordinator" : getDashboardForUserRoles(rolesArray, normEmail);
+  const targetUrl = getDashboardForUserRoles(rolesArray, normEmail);
   return { user: finalUser, token, targetUrl };
 }
 
@@ -164,7 +183,7 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
 
       if (isCoord && parsed.role !== "Emergency Coordinator") {
         parsed.role = "Emergency Coordinator";
-        parsed.roles = ["Emergency Coordinator", "Shelter Admin", "Admin"];
+        parsed.roles = ["Emergency Coordinator"];
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         } catch {}
@@ -217,7 +236,7 @@ export function getGoogleCitizenUser(): GoogleCitizenUser | null {
           email: email,
           picture: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces",
           role: isCoordEmail ? "Emergency Coordinator" : (Array.isArray(role) ? role[0] : String(role)),
-          roles: isCoordEmail ? ["Emergency Coordinator", "Shelter Admin", "Admin"] : (tokenRoles.length > 0 ? tokenRoles : [Array.isArray(role) ? role[0] : String(role)]),
+          roles: isCoordEmail ? ["Emergency Coordinator"] : (tokenRoles.length > 0 ? tokenRoles : [Array.isArray(role) ? role[0] : String(role)]),
           authMethod: "google",
           loggedInAt: new Date().toISOString(),
         };

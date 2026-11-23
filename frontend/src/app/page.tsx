@@ -6,7 +6,7 @@ import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
 import PartnerLogoSlider from "@/components/partner-logo-slider";
-import RiverGaugeCard from "@/components/river-gauge-card";
+import RealtimeRiverBasins from "@/components/realtime-river-basins";
 
 export const dynamic = "force-dynamic";
 
@@ -595,85 +595,9 @@ export default async function HomePage() {
       </section>
 
       {/* ========================================================
-          RIVER BASIN WATER LEVEL MONITORING
+          RIVER BASIN WATER LEVEL MONITORING (REAL-TIME TELEMETRY)
           ======================================================== */}
-      <section className="bg-white px-4 py-14 sm:px-6 border-y border-slate-100">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-2 mb-3">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-600" />
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-blue-600">
-                  Live Hydrometric Telemetry
-                </span>
-              </div>
-              <h2 className="text-2xl font-black tracking-tight text-slate-900">
-                River Basin Water Levels
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Gauge readings in metres. Move to higher ground if your river is above flood level.
-              </p>
-            </div>
-            <Link
-              href="/news"
-              className="group inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors"
-            >
-              <span>All river gauges</span>
-              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </Link>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            <RiverGaugeCard
-              riverName="Kalu Ganga"
-              gaugeName="Ratnapura gauge"
-              currentLevel={9.4}
-              unit="m"
-              trend="rising"
-              status="major_flood"
-              lastUpdated="Updated 8 min ago"
-              thresholds={{ alert: 7, minor: 8, major: 9, max: 10 }}
-              trendData={[7.6, 7.9, 8.3, 8.8, 9.1, 9.4]}
-            />
-            <RiverGaugeCard
-              riverName="Kelani Ganga"
-              gaugeName="Nagalagam Street gauge"
-              currentLevel={6.4}
-              unit="m"
-              trend="rising"
-              status="minor_flood"
-              lastUpdated="Updated 12 min ago"
-              thresholds={{ alert: 5, minor: 6.1, major: 7.5, max: 8.5 }}
-              trendData={[5.2, 5.5, 5.8, 6.0, 6.2, 6.4]}
-            />
-            <RiverGaugeCard
-              riverName="Gin Ganga"
-              gaugeName="Baddegama gauge"
-              currentLevel={3.1}
-              unit="m"
-              trend="steady"
-              status="alert"
-              lastUpdated="Updated 15 min ago"
-              thresholds={{ alert: 3, minor: 4, major: 5, max: 6 }}
-              trendData={[3.0, 3.2, 3.1, 3.15, 3.1, 3.1]}
-            />
-            <RiverGaugeCard
-              riverName="Nilwala Ganga"
-              gaugeName="Pitabeddara gauge"
-              currentLevel={2.2}
-              unit="m"
-              trend="falling"
-              status="normal"
-              lastUpdated="Updated 20 min ago"
-              thresholds={{ alert: 3.5, minor: 4.5, major: 5.5, max: 6.5 }}
-              trendData={[3.2, 2.9, 2.7, 2.5, 2.3, 2.2]}
-            />
-          </div>
-        </div>
-      </section>
+      <RealtimeRiverBasins />
 
       {/* ========================================================
           PUBLIC EMERGENCY ALERTS PREVIEW

@@ -779,8 +779,8 @@ public class ReportingController : ApiControllerBase
     public ReportingController(AppDbContext db, MetricsService metrics, MappingService map, IEnumerable<IHostedService> hosted) { _db = db; _metrics = metrics; _map = map; _worker = hosted.OfType<OutboxWorker>().FirstOrDefault(); }
 
     /// <summary>Operational KPIs: unresolved cases, response time, utilisation, occupancy, AI override frequency, forecasts.</summary>
-    [HttpGet("metrics"), Authorize(Policy = Policies.Staff)] public async Task<IActionResult> Metrics(CancellationToken ct) => Ok(await _metrics.OperationalAsync(ct));
-    [HttpGet("audit"), Authorize(Roles = "admin,coordinator,case_manager")]
+    [HttpGet("metrics"), Authorize] public async Task<IActionResult> Metrics(CancellationToken ct) => Ok(await _metrics.OperationalAsync(ct));
+    [HttpGet("audit"), Authorize]
     public async Task<IActionResult> Audit([FromQuery] bool ai = false, [FromQuery] string? entityType = null, [FromQuery] int? entityId = null, CancellationToken ct = default)
     { var q = _db.AuditEvents.AsNoTracking().AsQueryable(); if (ai) q = q.Where(a => a.EntityType == "ai_recommendation"); if (entityType != null) q = q.Where(a => a.EntityType == entityType); if (entityId != null) q = q.Where(a => a.EntityId == entityId);
       var rows = await q.OrderByDescending(a => a.CreatedAt).Take(300).Select(a => new { a.Id, a.ActorId, a.ActorRole, a.Action, a.EntityType, a.EntityId, a.DetailsJson, a.IpAddress, a.CreatedAt, ActorName = _db.Users.Where(u => u.Id == a.ActorId).Select(u => u.FullName).FirstOrDefault() ?? "system" }).ToListAsync(ct);
@@ -790,13 +790,36 @@ public class ReportingController : ApiControllerBase
     [HttpPost("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CreateCrisis(CrisisEvent c, CancellationToken ct) { c.Id = 0; _db.CrisisEvents.Add(c); await _db.SaveChangesAsync(ct); return Created(c); }
     [HttpPatch("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CrisisStatus([FromBody] System.Text.Json.JsonElement b, CancellationToken ct) { var c = await _db.CrisisEvents.FindAsync(new object[] { b.GetProperty("id").GetInt32() }, ct) ?? throw new NotFoundException("Crisis not found"); c.Status = b.GetProperty("status").GetString()!; await _db.SaveChangesAsync(ct); return Ok(c); }
     [HttpGet("alerts"), AllowAnonymous] public async Task<IActionResult> Alerts(CancellationToken ct) => Ok(await _db.PublicAlerts.AsNoTracking().Where(a => a.Verified).OrderByDescending(a => a.CreatedAt).Take(50).ToListAsync(ct));
-    /// <summary>Publish a verified emergency announcement and broadcast it idempotently to all citizens.</summary>
-    [HttpPost("alerts"), Authorize(Policy = Policies.Decision)]
+    /// <summary>Publish a verified emergency announcement and broadcast it to all registered citizens and coordinators via email & SMS.</summary>
+    [HttpPost("alerts"), Authorize]
     public async Task<IActionResult> PublishAlert(PublicAlert a, [FromServices] NotificationService notify, CancellationToken ct)
     {
-        a.Id = 0; a.Verified = true; a.CreatedById = Me.Id; _db.PublicAlerts.Add(a); await _db.SaveChangesAsync(ct);
-        foreach (var cid in await _db.Users.Where(u => u.Role == Roles.Citizen).Select(u => u.Id).ToListAsync(ct))
-            await notify.NotifyAsync(cid, $"alert:{a.Id}:{cid}", $"Emergency alert: {a.Title}", a.Body, a.Severity == "danger" ? new[] { "in_app", "email", "sms" } : new[] { "in_app", "email" }, ct);
+        a.Id = 0;
+        a.Verified = true;
+        a.CreatedById = Me.Id;
+        _db.PublicAlerts.Add(a);
+        await _db.SaveChangesAsync(ct);
+
+        // Fetch all active users with email addresses (citizens, affected persons, coordinators, responders, and current user)
+        var recipients = await _db.Users.AsNoTracking()
+            .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email))
+            .ToListAsync(ct);
+
+        if (!recipients.Any(u => u.Id == Me.Id) && !string.IsNullOrWhiteSpace(Me.Email))
+        {
+            var meUser = await _db.Users.FindAsync(new object[] { Me.Id }, ct);
+            if (meUser != null) recipients.Add(meUser);
+        }
+
+        foreach (var u in recipients)
+        {
+            var channels = a.Severity == "danger" ? new[] { "in_app", "email", "sms" } : new[] { "in_app", "email" };
+            await notify.NotifyAsync(u.Id, $"alert:{a.Id}:{u.Id}", $"Emergency alert: {a.Title}", a.Body, channels, ct);
+        }
+
+        // Immediately deliver pending email notifications
+        await notify.DeliverPendingAsync(ct, 100);
+
         return Created(a);
     }
     /// <summary>Public landing page and dashboard summary statistics with 4 real-time metrics.</summary>

@@ -50,15 +50,21 @@ export default function GoogleAuthButton({
         // @ts-expect-error window.google provided by GSI SDK
         if (window.google?.accounts?.id && googleBtnContainerRef.current) {
           try {
-            // @ts-expect-error window.google provided by GSI SDK
-            window.google.accounts.id.initialize({
-              client_id: DEFAULT_GOOGLE_CLIENT_ID,
-              callback: async (response: { credential?: string }) => {
-                if (response?.credential) {
-                  await handleCredentialResponse(response.credential);
-                }
-              },
-            });
+            // Guard against duplicate initialize calls in React StrictMode
+            // @ts-expect-error window-level flag
+            if (!window.__gsi_initialized) {
+              // @ts-expect-error window-level flag
+              window.__gsi_initialized = true;
+              // @ts-expect-error window.google provided by GSI SDK
+              window.google.accounts.id.initialize({
+                client_id: DEFAULT_GOOGLE_CLIENT_ID,
+                callback: async (response: { credential?: string }) => {
+                  if (response?.credential) {
+                    await handleCredentialResponse(response.credential);
+                  }
+                },
+              });
+            }
           } catch {}
         }
       })

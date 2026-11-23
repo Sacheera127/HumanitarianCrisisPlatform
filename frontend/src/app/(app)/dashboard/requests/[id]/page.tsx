@@ -16,7 +16,25 @@ interface Detail {
   resourceAllocations: { id: number; resourceName: string; quantity: number; unit: string; status: string }[];
   shelterAllocations: { id: number; shelterName: string; people: number; status: string }[];
 }
-interface Matches { resourceMatch: { value: { best: ResMatch | null; alternatives: ResMatch[]; shortage: boolean; neededQty: number }; confidence: number; rationale: string }; shelterMatch: { value: { best: ShMatch | null; alternatives: ShMatch[]; people: number }; confidence: number; rationale: string } }
+interface Matches {
+  resourceMatch: {
+    value?: { best: ResMatch | null; alternatives: ResMatch[]; shortage: boolean; neededQty: number };
+    best?: ResMatch | null;
+    alternatives?: ResMatch[];
+    shortage?: boolean;
+    neededQty?: number;
+    confidence: number;
+    rationale: string;
+  };
+  shelterMatch: {
+    value?: { best: ShMatch | null; alternatives: ShMatch[]; people?: number };
+    best?: ShMatch | null;
+    alternatives?: ShMatch[];
+    people?: number;
+    confidence: number;
+    rationale: string;
+  };
+}
 interface ResMatch { resourceId: number; name: string; warehouse: string; distanceKm: number; etaMinutes: number; available: number; unit: string; suggestedQuantity: number; canFulfil: boolean; score: number; factors: { name: string; weight: number; contribution: number; note?: string }[] }
 interface ShMatch { shelterId: number; name: string; distanceKm: number; free: number; capacity: number; fits: boolean; accessOk: boolean; medOk: boolean; score: number; factors: { name: string; weight: number; contribution: number; note?: string }[] }
 
@@ -25,6 +43,7 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
   const { data, error, reload } = useApi<Detail>(`/api/requests/${id}`);
   const { data: me } = useApi<{ role: string; organisationId: number | null }>("/api/auth/me");
   const [matches, setMatches] = useState<Matches | null>(null);
+  const [matchingLoading, setMatchingLoading] = useState(false);
   const [msg, setMsg] = useState<{ tone: "red" | "green" | "amber" | "blue"; text: string } | null>(null);
   const [note, setNote] = useState("");
   const [modScore, setModScore] = useState("");
@@ -52,7 +71,20 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
     }
   }
   const decide = (rec: Rec, decision: string, finalValue?: Record<string, unknown>) => run(() => api(`/api/ai/recommendations/${rec.id}/decide`, { method: "POST", json: { decision, note, finalValue } }), `Recommendation ${decision}. Audit record created.`);
-  const loadMatches = async () => { setMatches(null); setMatches(await api<Matches>(`/api/requests/${id}/matches${qty ? `?qty=${qty}` : ""}`)); };
+  const loadMatches = async () => {
+    setMatchingLoading(true);
+    setMsg(null);
+    try {
+      const matchResult = await api<Matches>(`/api/requests/${id}/matches${qty ? `?qty=${qty}` : ""}`);
+      setMatches(matchResult);
+      setMsg({ tone: "blue", text: "AI matching completed. Ranked resources and shelters are displayed below." });
+    } catch (e) {
+      const errorMsg = (e as Error).message || "AI matching request failed";
+      setMsg({ tone: "red", text: `AI matching error: ${errorMsg}` });
+    } finally {
+      setMatchingLoading(false);
+    }
+  };
 
   if (error) return <Alert>{error}</Alert>;
   if (!data) return <p className="text-sm text-slate-500">Loading…</p>;
@@ -135,35 +167,146 @@ export default function RequestDetailPage({ params }: { params: Promise<{ id: st
             </div>
           </Card>
 
-          <Card accent="blue" title="📦 Resource & shelter matching (multi-constraint)" actions={<div className="flex items-center gap-2"><input className={`${inputCls} w-28`} type="number" min={1} placeholder={`qty (${r.peopleAffected})`} value={qty} onChange={(e) => setQty(e.target.value)} /><Button variant="secondary" size="sm" onClick={loadMatches}>Run AI matching</Button></div>}>
-            {!matches ? <p className="text-sm text-slate-500">Run matching to rank inventory and shelters by category fit, distance/ETA, coverage, expiry, scarcity, accessibility and medical suitability.</p> : (
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <h3 className="text-sm font-semibold">Resources {matches.resourceMatch.value.shortage && <Badge tone="red">shortage</Badge>}</h3>
-                  <p className="text-xs text-slate-600">{matches.resourceMatch.rationale}</p>
-                  {[matches.resourceMatch.value.best, ...matches.resourceMatch.value.alternatives].filter(Boolean).map((m, i) => m && (
-                    <div key={m.resourceId} className={`mt-2 rounded-lg border p-3 ${i === 0 ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"}`}>
-                      <div className="flex items-center justify-between"><p className="text-sm font-medium">{m.name} <span className="text-xs text-slate-500">· {m.warehouse}</span></p><Badge tone={m.canFulfil ? "green" : "amber"}>score {m.score}</Badge></div>
-                      <p className="text-xs text-slate-600">{m.available} {m.unit} available · {m.distanceKm} km · ETA ~{m.etaMinutes} min · suggest {m.suggestedQuantity}</p>
-                      <Factors factors={m.factors} />
-                      {canLogistics && !closed && <div className="mt-2 flex gap-2"><Button size="sm" onClick={() => run(() => api(`/api/resources/${m.resourceId}/allocate`, { method: "POST", json: { quantity: Number(qty) || matches.resourceMatch.value.neededQty, requestId: r.id, note: "Allocated from AI match" } }), `Allocated ${m.name}. Requester notified.`)}>Allocate {qty || matches.resourceMatch.value.neededQty}</Button>{!m.canFulfil && <Button size="sm" variant="secondary" onClick={() => run(() => api(`/api/resources/${m.resourceId}/allocate`, { method: "POST", json: { quantity: Number(qty) || matches.resourceMatch.value.neededQty, requestId: r.id, allowPartial: true, note: "Partial allocation accepted by logistics" } }), `Partial allocation of ${m.name} recorded.`)}>Allocate partial ({m.available})</Button>}</div>}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold">Shelters</h3>
-                  <p className="text-xs text-slate-600">{matches.shelterMatch.rationale}</p>
-                  {[matches.shelterMatch.value.best, ...matches.shelterMatch.value.alternatives].filter(Boolean).map((m, i) => m && (
-                    <div key={m.shelterId} className={`mt-2 rounded-lg border p-3 ${i === 0 ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"}`}>
-                      <div className="flex items-center justify-between"><p className="text-sm font-medium">{m.name}</p><Badge tone={m.fits ? "green" : "red"}>score {m.score}</Badge></div>
-                      <p className="text-xs text-slate-600">{m.free}/{m.capacity} free · {m.distanceKm} km · access {m.accessOk ? "✓" : "✗"} · medical {m.medOk ? "✓" : "✗"}</p>
-                      <Factors factors={m.factors} />
-                      {canShelter && !closed && <Button size="sm" className="mt-2" disabled={!m.fits} onClick={() => run(() => api(`/api/shelters/${m.shelterId}/allocate`, { method: "POST", json: { people: r.peopleAffected, requestId: r.id } }), `Allocated ${r.peopleAffected} place(s) at ${m.name}. Requester notified.`)}>Allocate {r.peopleAffected} place(s)</Button>}
-                    </div>
-                  ))}
-                </div>
+          <Card
+            accent="blue"
+            title="📦 Resource & shelter matching (multi-constraint)"
+            actions={
+              <div className="flex items-center gap-2">
+                <input
+                  className={`${inputCls} w-28`}
+                  type="number"
+                  min={1}
+                  placeholder={`qty (${r.peopleAffected})`}
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                />
+                <Button variant="secondary" size="sm" disabled={matchingLoading} onClick={loadMatches}>
+                  {matchingLoading ? "Running AI matching…" : "Run AI matching"}
+                </Button>
               </div>
-            )}
+            }
+          >
+            {!matches ? (
+              <p className="text-sm text-slate-500">
+                Run matching to rank inventory and shelters by category fit, distance/ETA, coverage, expiry, scarcity, accessibility and medical suitability.
+              </p>
+            ) : (() => {
+              const resObj = matches.resourceMatch?.value ?? matches.resourceMatch;
+              const resBest = resObj?.best ?? null;
+              const resAlts = Array.isArray(resObj?.alternatives) ? resObj.alternatives : [];
+              const resShortage = Boolean(resObj?.shortage);
+              const neededCount = resObj?.neededQty ?? r.peopleAffected;
+              const allResources = [resBest, ...resAlts].filter((m): m is ResMatch => Boolean(m));
+
+              const shObj = matches.shelterMatch?.value ?? matches.shelterMatch;
+              const shBest = shObj?.best ?? null;
+              const shAlts = Array.isArray(shObj?.alternatives) ? shObj.alternatives : [];
+              const allShelters = [shBest, ...shAlts].filter((m): m is ShMatch => Boolean(m));
+
+              return (
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <h3 className="text-sm font-semibold flex items-center gap-2">
+                      Resources {resShortage && <Badge tone="red">shortage</Badge>}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1">{matches.resourceMatch?.rationale || "AI Resource Analysis"}</p>
+                    {allResources.length === 0 ? (
+                      <p className="mt-2 text-xs italic text-slate-500">No matching resources currently available in inventory.</p>
+                    ) : (
+                      allResources.map((m, i) => (
+                        <div key={m.resourceId} className={`mt-2 rounded-lg border p-3 ${i === 0 ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"}`}>
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-medium">{m.name} <span className="text-xs text-slate-500">· {m.warehouse}</span></p>
+                            <Badge tone={m.canFulfil ? "green" : "amber"}>score {m.score}</Badge>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-0.5">
+                            {m.available} {m.unit} available · {m.distanceKm} km · ETA ~{m.etaMinutes} min · suggest {m.suggestedQuantity}
+                          </p>
+                          {m.factors && <Factors factors={m.factors} />}
+                          {canLogistics && !closed && (
+                            <div className="mt-2 flex gap-2">
+                              <Button
+                                size="sm"
+                                onClick={() =>
+                                  run(
+                                    () =>
+                                      api(`/api/resources/${m.resourceId}/allocate`, {
+                                        method: "POST",
+                                        json: { quantity: Number(qty) || neededCount, requestId: r.id, note: "Allocated from AI match" },
+                                      }),
+                                    `Allocated ${m.name}. Requester notified.`
+                                  )
+                                }
+                              >
+                                Allocate {qty || neededCount}
+                              </Button>
+                              {!m.canFulfil && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() =>
+                                    run(
+                                      () =>
+                                        api(`/api/resources/${m.resourceId}/allocate`, {
+                                          method: "POST",
+                                          json: { quantity: Number(qty) || neededCount, requestId: r.id, allowPartial: true, note: "Partial allocation accepted by logistics" },
+                                        }),
+                                      `Partial allocation of ${m.name} recorded.`
+                                    )
+                                  }
+                                >
+                                  Allocate partial ({m.available})
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold">Shelters</h3>
+                    <p className="text-xs text-slate-600 mt-1">{matches.shelterMatch?.rationale || "AI Shelter Analysis"}</p>
+                    {allShelters.length === 0 ? (
+                      <p className="mt-2 text-xs italic text-slate-500">No open shelters currently available.</p>
+                    ) : (
+                      allShelters.map((m, i) => (
+                        <div key={m.shelterId} className={`mt-2 rounded-lg border p-3 ${i === 0 ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200"}`}>
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-medium">{m.name}</p>
+                            <Badge tone={m.fits ? "green" : "red"}>score {m.score}</Badge>
+                          </div>
+                          <p className="text-xs text-slate-600 mt-0.5">
+                            {m.free}/{m.capacity} free · {m.distanceKm} km · access {m.accessOk ? "✓" : "✗"} · medical {m.medOk ? "✓" : "✗"}
+                          </p>
+                          {m.factors && <Factors factors={m.factors} />}
+                          {canShelter && !closed && (
+                            <Button
+                              size="sm"
+                              className="mt-2"
+                              disabled={!m.fits}
+                              onClick={() =>
+                                run(
+                                  () =>
+                                    api(`/api/shelters/${m.shelterId}/allocate`, {
+                                      method: "POST",
+                                      json: { people: r.peopleAffected, requestId: r.id },
+                                    }),
+                                  `Allocated ${r.peopleAffected} place(s) at ${m.name}. Requester notified.`
+                                )
+                              }
+                            >
+                              Allocate {r.peopleAffected} place(s)
+                            </Button>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </Card>
         </div>
 

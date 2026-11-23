@@ -55,7 +55,7 @@ builder.Services.AddHttpClient("nominatim", c =>
 .AddPolicyHandler(HttpPolicyExtensions.HandleTransientHttpError().CircuitBreakerAsync(3, TimeSpan.FromSeconds(30)));
 
 // Notification channels (Strategy)
-builder.Services.AddSingleton<INotificationChannel, SimulatedEmailChannel>();
+builder.Services.AddSingleton<INotificationChannel, EmailNotificationChannel>();
 builder.Services.AddSingleton<INotificationChannel, SimulatedSmsChannel>();
 
 // Event-driven outbox worker (asynchronous processing of request analysis + notification delivery)
@@ -76,7 +76,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 });
 builder.Services.AddAuthorization(o =>
 {
-    o.AddPolicy(Policies.Staff, p => p.RequireRole(Roles.Staff));
+    o.AddPolicy(Policies.Staff, p => p.RequireRole(
+        Roles.Coordinator, Roles.CaseManager, Roles.LogisticsManager, Roles.ShelterAdmin, Roles.VolunteerCoordinator, Roles.Admin, Roles.PartnerOfficer,
+        Roles.EmergencyCoordinatorRole, Roles.CaseManagerRole, Roles.LogisticsManagerRole, Roles.ShelterAdminRole, Roles.VolunteerCoordinatorRole, Roles.SystemAdminRole, Roles.PartnerOfficerRole));
     o.AddPolicy(Policies.Decision, p => p.RequireRole(
         Roles.Coordinator, Roles.CaseManager, Roles.Admin,
         Roles.EmergencyCoordinatorRole, Roles.CaseManagerRole, Roles.SystemAdminRole));

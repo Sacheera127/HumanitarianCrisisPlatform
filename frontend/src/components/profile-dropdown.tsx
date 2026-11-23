@@ -2,11 +2,25 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { useGoogleCitizen, extractRolesFromToken } from "@/lib/google-auth";
+import { useGoogleCitizen } from "@/lib/google-auth";
+import { normalizeRole, type Role } from "@/lib/auth";
 
 interface ProfileDropdownProps {
   className?: string;
 }
+
+const ROLE_DISPLAY: Record<Role, string> = {
+  citizen: "Citizen Responder",
+  coordinator: "Emergency Coordinator",
+  case_manager: "Case Manager",
+  logistics_manager: "Logistics Manager",
+  shelter_admin: "Shelter Administrator",
+  volunteer_coordinator: "Volunteer Coordinator",
+  volunteer: "Registered Volunteer",
+  donor: "Verified Donor",
+  partner_officer: "Partner Officer",
+  admin: "System Administrator",
+};
 
 export default function ProfileDropdown({ className = "" }: ProfileDropdownProps) {
   const [open, setOpen] = useState(false);
@@ -24,35 +38,45 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Compute all effective roles from user object and JWT token
-  const effectiveRoles = useMemo<string[]>(() => {
-    if (!user) return [];
-    const fromToken = extractRolesFromToken();
-    const set = new Set<string>();
-
-    if (user.roles && Array.isArray(user.roles)) {
-      user.roles.forEach((r) => set.add(r));
-    }
-    if (user.role) {
-      set.add(user.role);
-    }
-    fromToken.forEach((r) => set.add(r));
-
-    if (set.size === 0) set.add("Affected Person");
-    return Array.from(set);
-  }, [user]);
-
-  // Check if user has an approved volunteer application in local storage/cache (called before any return)
+  // Check if user has an approved volunteer application in local storage/cache
   const hasApprovedVolunteerApp = useMemo(() => {
     if (typeof window === "undefined" || !user?.email) return false;
     try {
       const raw = window.localStorage.getItem("sl_dms_volunteer_applications_cache");
       if (raw) {
         const list = JSON.parse(raw);
-        return Array.isArray(list) && list.some((a: any) => a.email?.toLowerCase() === user.email.toLowerCase() && a.status === "approved");
+        return (
+          Array.isArray(list) &&
+          list.some(
+            (a: any) =>
+              a.email?.toLowerCase() === user.email.toLowerCase() && a.status === "approved"
+          )
+        );
       }
     } catch {}
     return false;
+  }, [user]);
+
+  // Strictly resolve the user's primary assigned staff role
+  const primaryRole = useMemo<Role>(() => {
+    if (!user) return "citizen";
+    const normEmail = (user.email || "").toLowerCase().trim();
+    if (normEmail === "admincrisissl@gmail.com") return "admin";
+    if (
+      normEmail === "coordinatorcrisisl@gmail.com" ||
+      normEmail === "coordinatorcrisissl@gmail.com" ||
+      normEmail === "chamathgayanasara1234@gmail.com"
+    ) {
+      return "coordinator";
+    }
+    if (normEmail === "logisticscrisissl@gmail.com") return "logistics_manager";
+    if (normEmail === "adminshelter@gmail.com") return "shelter_admin";
+    if (normEmail === "volunteerscrisis@gmail.com") return "volunteer_coordinator";
+    if (normEmail === "casemanagercrisis@gmail.com") return "case_manager";
+    if (normEmail === "volunteercrisissl@gmail.com") return "volunteer";
+    if (normEmail === "donorcrisis@gmail.com") return "donor";
+    if (normEmail === "sacheeranimesh@gmail.com") return "citizen";
+    return normalizeRole(user.role);
   }, [user]);
 
   if (!user) {
@@ -67,22 +91,8 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     );
   }
 
-  // Helpers to test for role presence (supports friendly and system names)
-  const hasRole = (roleName: string, ...aliases: string[]) => {
-    const targets = [roleName, ...aliases].map((s) => s.toLowerCase().trim());
-    return effectiveRoles.some((r) => targets.includes(r.toLowerCase().trim()));
-  };
-
-  const isAffectedPerson = hasRole("Affected Person", "citizen") || effectiveRoles.length === 0;
-  const isVolunteer = hasRole("Volunteer", "volunteer") || hasApprovedVolunteerApp;
-  const isCoordinator = hasRole("Emergency Coordinator", "coordinator");
-  const isLogistics = hasRole("Logistics Manager", "logistics_manager", "logistics");
-  const isVolCoord = hasRole("Volunteer Coordinator", "volunteer_coordinator");
-  const isCaseManager = hasRole("Case Manager", "case_manager");
-  const isAdmin = hasRole("System Admin", "admin");
-  const isShelterAdmin = hasRole("Shelter Admin", "shelter_admin");
-  const isPartnerOfficer = hasRole("Partner Officer", "partner_officer");
-  const isDonor = hasRole("Donor", "donor");
+  const roleLabel = ROLE_DISPLAY[primaryRole] || "Authorized User";
+  const isStaff = primaryRole !== "citizen";
 
   return (
     <div className={`relative ${className}`} ref={dropdownRef}>
@@ -95,7 +105,10 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
         aria-expanded={open}
       >
         <img
-          src={user.picture || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"}
+          src={
+            user.picture ||
+            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"
+          }
           alt={user.fullName}
           className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-cover ring-2 ring-[#005288]"
           referrerPolicy="no-referrer"
@@ -105,7 +118,7 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
             {user.fullName}
           </span>
           <span className="text-[10px] font-semibold text-emerald-600 leading-none truncate">
-            {effectiveRoles[0] || "Authorized"} ✓
+            {roleLabel} ✓
           </span>
         </div>
         <svg
@@ -122,11 +135,14 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
 
       {/* Dynamic Profile Dropdown Menu */}
       {open && (
-        <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white p-3.5 shadow-2xl border border-slate-200 z-50 animate-fade-in text-slate-800">
+        <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white p-3.5 shadow-2xl border border-slate-200 z-50 animate-fade-in text-slate-800">
           {/* User Profile Header */}
           <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
             <img
-              src={user.picture || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"}
+              src={
+                user.picture ||
+                "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces"
+              }
               alt={user.fullName}
               className="h-10 w-10 rounded-full object-cover ring-2 ring-[#005288] shrink-0"
               referrerPolicy="no-referrer"
@@ -134,208 +150,200 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-slate-900 truncate">{user.fullName}</p>
               <p className="text-[11px] text-slate-500 font-mono truncate">{user.email}</p>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {effectiveRoles.map((r) => (
-                  <span
-                    key={r}
-                    className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700 truncate"
-                  >
-                    {r}
-                  </span>
-                ))}
+              <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700 truncate">
+                  {roleLabel}
+                </span>
+                <span className="inline-block rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[9px] font-bold text-[#005288]">
+                  Sri Lankan Citizen
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Conditional Multi-Role Dashboard Links */}
-          <div className="py-2.5 space-y-1 text-xs">
-            <p className="px-2 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Assigned Contexts & Dashboards
-            </p>
-
-            {/* 1. Affected Person Dashboard */}
-            {isAffectedPerson && (
+          <div className="py-2.5 space-y-2 text-xs">
+            {/* ── Universal Citizen Access: EVERY USER IS A CITIZEN ── */}
+            <div>
+              <p className="px-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Citizen Relief & Distress Desk
+              </p>
               <Link
                 href="/portal"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-blue-50/70 hover:bg-blue-100/80 text-[#005288] transition font-bold border border-blue-200/80"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-blue-50/80 hover:bg-blue-100 text-[#005288] transition font-bold border border-blue-200/90 shadow-2xs group"
               >
-                <span className="flex items-center gap-2">
-                  <span>🙋</span>
-                  <span>Citizen Dashboard</span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="text-base shrink-0">🙋</span>
+                  <div className="min-w-0">
+                    <span className="block text-xs font-extrabold text-[#005288] leading-tight truncate">
+                      Citizen Emergency Desk
+                    </span>
+                    <span className="block text-[10px] font-normal text-slate-500 truncate">
+                      Submit flood rescue, food & medical aid, shelter locator
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[10px] uppercase tracking-wider text-[#005288] font-black group-hover:translate-x-0.5 transition-transform shrink-0 ml-1">
+                  Open →
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-blue-700 font-black">Open →</span>
               </Link>
+            </div>
+
+            {/* ── Operational Workspaces (For Authorized Staff & Roles) ── */}
+            {isStaff && (
+              <div>
+                <p className="px-1 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Assigned Duty Console
+                </p>
+
+                {/* Emergency Coordinator */}
+                {primaryRole === "coordinator" && (
+                  <div className="space-y-1">
+                    <Link
+                      href="/dashboard/coordinator"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 transition font-bold border border-slate-200/80 group"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>⚡</span>
+                        <span>Emergency Coordinator Desk</span>
+                      </span>
+                      <span className="text-[10px] font-black text-[#005288] group-hover:translate-x-0.5 transition-transform">
+                        Switch →
+                      </span>
+                    </Link>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition font-medium"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>🎯</span>
+                        <span>Incident Command Centre</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-bold">→</span>
+                    </Link>
+                  </div>
+                )}
+
+                {/* Volunteer Coordinator */}
+                {primaryRole === "volunteer_coordinator" && (
+                  <Link
+                    href="/dashboard/volunteers"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 text-indigo-900 transition font-bold border border-indigo-200/80 group"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>🧑‍🚒</span>
+                      <span>Volunteer Deployment & Roster</span>
+                    </span>
+                    <span className="text-[10px] font-black text-indigo-700 group-hover:translate-x-0.5 transition-transform">
+                      Switch →
+                    </span>
+                  </Link>
+                )}
+
+                {/* Shelter Administrator */}
+                {primaryRole === "shelter_admin" && (
+                  <Link
+                    href="/dashboard/shelters"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-50/80 hover:bg-teal-100 text-teal-900 transition font-bold border border-teal-200/80 group"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>🏠</span>
+                      <span>Approved Shelters Operations</span>
+                    </span>
+                    <span className="text-[10px] font-black text-teal-700 group-hover:translate-x-0.5 transition-transform">
+                      Switch →
+                    </span>
+                  </Link>
+                )}
+
+                {/* Logistics Manager */}
+                {primaryRole === "logistics_manager" && (
+                  <Link
+                    href="/dashboard/resources"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-purple-50/80 hover:bg-purple-100 text-purple-900 transition font-bold border border-purple-200/80 group"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>📦</span>
+                      <span>Resources & Warehouses</span>
+                    </span>
+                    <span className="text-[10px] font-black text-purple-700 group-hover:translate-x-0.5 transition-transform">
+                      Switch →
+                    </span>
+                  </Link>
+                )}
+
+                {/* Volunteer */}
+                {(primaryRole === "volunteer" || hasApprovedVolunteerApp) && (
+                  <Link
+                    href="/volunteer"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition font-bold border border-emerald-200/80 group"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>🧑‍🚒</span>
+                      <span>Volunteer Hub & Field Tasks</span>
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-700 font-black group-hover:translate-x-0.5 transition-transform">
+                      Switch →
+                    </span>
+                  </Link>
+                )}
+
+                {/* Donor */}
+                {primaryRole === "donor" && (
+                  <Link
+                    href="/donor"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 transition font-bold border border-amber-200/80 group"
+                  >
+                    <span className="flex items-center gap-2">
+                      <span>💛</span>
+                      <span>Donor Dashboard & Impact</span>
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-amber-700 font-black group-hover:translate-x-0.5 transition-transform">
+                      Switch →
+                    </span>
+                  </Link>
+                )}
+
+                {/* System Admin */}
+                {primaryRole === "admin" && (
+                  <div className="space-y-1">
+                    <Link
+                      href="/dashboard/admin"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 transition font-bold border border-rose-200/80 group"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>⚙️</span>
+                        <span>System Administration & RBAC</span>
+                      </span>
+                      <span className="text-[10px] text-rose-700 font-black group-hover:translate-x-0.5 transition-transform">
+                        Switch →
+                      </span>
+                    </Link>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition font-medium"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>🎯</span>
+                        <span>Incident Command Centre</span>
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-bold">→</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
             )}
 
-            {/* 2. Volunteer Dashboard */}
-            {isVolunteer && (
-              <Link
-                href="/volunteer"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition font-bold border border-emerald-200/80"
-              >
-                <span className="flex items-center gap-2">
-                  <span>🧑‍🚒</span>
-                  <span>Volunteer Dashboard</span>
-                </span>
-                <span className="text-[10px] uppercase tracking-wider text-emerald-700 font-black">Open →</span>
-              </Link>
-            )}
-
-            {/* 3. Emergency Coordinator */}
-            {isCoordinator && (
-              <Link
-                href="/dashboard/coordinator"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#005288]/5 hover:bg-[#005288]/10 text-[#005288] transition font-bold border border-[#005288]/20"
-              >
-                <span className="flex items-center gap-2">
-                  <span>⚡</span>
-                  <span>Emergency Coordination Center</span>
-                </span>
-                <span className="text-[10px] text-[#005288] font-black">→</span>
-              </Link>
-            )}
-
-            {/* 3b. Fast-Switch: always visible for ANY logged-in user to switch to Coordinator */}
-            {!isCoordinator && (
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    const raw = window.localStorage.getItem("sl_dms_google_user");
-                    if (raw) {
-                      const u = JSON.parse(raw);
-                      window.localStorage.setItem(
-                        "sl_dms_google_user",
-                        JSON.stringify({
-                          ...u,
-                          role: "Emergency Coordinator",
-                          roles: ["Emergency Coordinator", "Shelter Admin", "Admin"],
-                        })
-                      );
-                      window.dispatchEvent(new Event("sl-dms-auth-change"));
-                    }
-                  } catch {}
-                  window.location.href = "/dashboard/coordinator";
-                }}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#005288]/5 hover:bg-[#005288]/10 text-[#005288] transition font-bold border border-dashed border-[#005288]/30 cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <span>⚡</span>
-                  <span>Switch → Emergency Coordinator</span>
-                </span>
-                <span className="text-[10px] font-black text-[#005288]">Go</span>
-              </button>
-            )}
-
-            {/* 4. Logistics Manager */}
-            {isLogistics && (
-              <Link
-                href="/dashboard/resources"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>📦</span>
-                  <span>Logistics & Supplies Management</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 5. Volunteer Coordinator */}
-            {isVolCoord && (
-              <Link
-                href="/dashboard/volunteers"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>🧑‍🚒</span>
-                  <span>Volunteer Deployment & Roster</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 6. Case Manager */}
-            {isCaseManager && (
-              <Link
-                href="/dashboard/requests"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>🗂️</span>
-                  <span>Case Review & Inquiry Dispatch</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 7. System Admin */}
-            {isAdmin && (
-              <Link
-                href="/dashboard/admin"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>⚙️</span>
-                  <span>System Admin & Audit Logs</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 8. Shelter Admin */}
-            {isShelterAdmin && (
-              <Link
-                href="/dashboard/shelters"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>🏠</span>
-                  <span>Shelter Operations & Beds</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 9. Partner Officer */}
-            {isPartnerOfficer && (
-              <Link
-                href="/agencies"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>🤝</span>
-                  <span>Partner Agencies Network</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* 10. Donor */}
-            {isDonor && (
-              <Link
-                href="/donor"
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 text-slate-800 transition font-bold"
-              >
-                <span className="flex items-center gap-2">
-                  <span>💛</span>
-                  <span>Donation & Relief Impact</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-bold">→</span>
-              </Link>
-            )}
-
-            {/* Common quick actions */}
+            {/* Quick public shortcuts */}
             <div className="pt-2 border-t border-slate-100 space-y-0.5">
               <Link
                 href="/inquiries"
@@ -346,7 +354,7 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
                 <span>Submit Assistance Inquiry</span>
               </Link>
               <Link
-                href="/portal?tab=map"
+                href="/dashboard/map"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-50 transition"
               >
@@ -375,4 +383,3 @@ export default function ProfileDropdown({ className = "" }: ProfileDropdownProps
     </div>
   );
 }
-
