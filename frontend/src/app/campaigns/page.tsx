@@ -237,26 +237,48 @@ export default async function CampaignsPage() {
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                 We believe in radical transparency. Every donation is linked to procurement receipts and verified by local Divisional Secretariats.
               </p>
-              <div className="mt-5 space-y-3 text-xs sm:text-sm text-slate-700">
-                <div className="flex gap-3">
-                  <span className="text-xl">🍚</span>
+              <div className="mt-6 space-y-4 text-xs sm:text-sm text-slate-700">
+                <div className="flex items-start gap-3.5">
+                  <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-200/90 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-amber-700" aria-hidden="true">
+                      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                      <path d="m3.3 7 8.7 5 8.7-5" />
+                      <path d="M12 22V12" />
+                    </svg>
+                  </div>
                   <div>
-                    <h5 className="font-bold text-slate-900">Dry Rations & Nutrition</h5>
-                    <p className="text-slate-600">Rice, dhal, milk powder, canned fish, and bottled potable water for displaced families.</p>
+                    <h5 className="font-bold text-slate-900 text-sm">Dry Rations & Nutrition</h5>
+                    <p className="text-slate-600 text-xs sm:text-sm mt-0.5 leading-relaxed">Rice, dhal, milk powder, canned fish, and bottled potable water for displaced families.</p>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  <span className="text-xl">🚑</span>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="h-10 w-10 rounded-xl bg-rose-50 border border-rose-200/90 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-rose-600" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="6" rx="3" />
+                      <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                      <path d="M12 10v6" />
+                      <path d="M9 13h6" />
+                    </svg>
+                  </div>
                   <div>
-                    <h5 className="font-bold text-slate-900">Emergency Medical Consumables</h5>
-                    <p className="text-slate-600">Bandages, sterile saline, IV fluids, and pediatric medication for 1990 ambulance field teams.</p>
+                    <h5 className="font-bold text-slate-900 text-sm">Emergency Medical Consumables</h5>
+                    <p className="text-slate-600 text-xs sm:text-sm mt-0.5 leading-relaxed">Bandages, sterile saline, IV fluids, and pediatric medication for 1990 ambulance field teams.</p>
                   </div>
                 </div>
-                <div className="flex gap-3">
-                  <span className="text-xl">⛺</span>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200/90 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-blue-600" aria-hidden="true">
+                      <path d="M19 21 12 4 5 21" />
+                      <path d="M12 4v17" />
+                      <path d="m2 21 3-7" />
+                      <path d="m22 21-3-7" />
+                    </svg>
+                  </div>
                   <div>
-                    <h5 className="font-bold text-slate-900">Shelter Care & Bedding</h5>
-                    <p className="text-slate-600">Mattresses, clean blankets, emergency lamps, and sanitation supplies for community centres.</p>
+                    <h5 className="font-bold text-slate-900 text-sm">Shelter Care & Bedding</h5>
+                    <p className="text-slate-600 text-xs sm:text-sm mt-0.5 leading-relaxed">Mattresses, clean blankets, emergency lamps, and sanitation supplies for community centres.</p>
                   </div>
                 </div>
               </div>
