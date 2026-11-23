@@ -1308,10 +1308,21 @@ export default function HydroMeteorologicalTelemetryPage() {
                       )}
                     </p>
 
-                    <div className="mt-3.5 bg-gradient-to-r from-slate-50 via-blue-50/40 to-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex items-start gap-2.5 shadow-2xs">
-                      <span className="text-lg">🛡️</span>
-                      <div className="text-xs text-slate-700">
-                        <strong className="text-slate-900">Disaster Risk Signature:</strong> {selectedDistrict.hazardNote}
+                    <div className="mt-4 bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-amber-50/60 p-3 sm:p-3.5 rounded-2xl border border-amber-200/90 flex items-start gap-3 shadow-xs hover:border-amber-300 transition">
+                      <div className="h-8 w-8 rounded-xl bg-amber-100/90 border border-amber-200 flex items-center justify-center shrink-0 shadow-2xs">
+                        <img
+                          src="/icons/disaster-risk-alert.svg"
+                          alt="Disaster Risk Signature"
+                          className="h-5 w-5 shrink-0 object-contain"
+                        />
+                      </div>
+                      <div className="text-xs text-slate-800 leading-relaxed self-center">
+                        <strong className="text-amber-950 font-bold uppercase tracking-wider text-[11px] mr-1.5">
+                          Disaster Risk Signature:
+                        </strong>
+                        <span className="font-semibold text-slate-700">
+                          {selectedDistrict.hazardNote}
+                        </span>
                       </div>
                     </div>
                   </div>
