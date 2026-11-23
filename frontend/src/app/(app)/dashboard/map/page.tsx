@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { api, useApi } from "@/lib/api-client";
+import { useLoginLocation, buildUserLocationMarker } from "@/lib/use-login-location";
 import { Button, Field, inputCls } from "@/components/ui";
 import {
   IconAlertTriangle,
@@ -75,6 +76,9 @@ export default function MapPage() {
   const { data: shelters, reload: reloadShelters } = useApi<Shelter[]>("/api/shelters");
   const { data: res, reload: reloadRes } = useApi<Res[]>("/api/resources");
 
+  // ── User login location marker ──────────────────────────────────────────
+  const loginLocation = useLoginLocation();
+
   const [layers, setLayers] = useState({
     requests: true,
     shelters: true,
@@ -94,6 +98,14 @@ export default function MapPage() {
   const [selectedDistrict, setSelectedDistrict] = useState<string>("");
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number }>({ lat: 6.68, lng: 80.15 });
   const [mapZoom, setMapZoom] = useState(8);
+
+  // Auto-center on user's login location when it first becomes available
+  useEffect(() => {
+    if (loginLocation) {
+      setMapCenter({ lat: loginLocation.lat, lng: loginLocation.lng });
+      setMapZoom(13);
+    }
+  }, [loginLocation?.lat, loginLocation?.lng]);
 
   // Live Clock & Date matching other command dashboards
   const [currentTime, setCurrentTime] = useState("");
@@ -168,6 +180,8 @@ export default function MapPage() {
           },
         ]
       : []),
+    // ── User's login location (emerald pin, always on top) ──────────────
+    ...(loginLocation ? [buildUserLocationMarker(loginLocation)] : []),
   ];
 
   const circles = [
@@ -468,6 +482,12 @@ export default function MapPage() {
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400 border border-rose-600" />
             <span>Flood Hazard Perimeter</span>
           </span>
+          {loginLocation && (
+            <span className="flex items-center gap-1 font-bold text-emerald-700">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200" />
+              <span>📍 Your Login Location</span>
+            </span>
+          )}
         </div>
       </div>
 
