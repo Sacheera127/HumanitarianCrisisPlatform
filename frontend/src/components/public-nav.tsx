@@ -34,7 +34,6 @@ export default function PublicNav({ activePage = "home" }: PublicNavProps) {
     { href: "/campaigns", label: "Campaigns", key: "campaigns" },
     { href: "/agencies", label: "Agencies", key: "agencies" },
     { href: "/news", label: "News", key: "news" },
-    { href: "/contacts", label: "Contacts", key: "contacts" },
   ];
 
   return (
