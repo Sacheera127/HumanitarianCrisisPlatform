@@ -275,10 +275,10 @@ const CORE_SERVICES: {
   },
   {
     icon: "phone",
-    title: "Emergency Contacts",
+    title: "Emergency Agencies & Desks",
     badge: "Direct Hotlines",
-    text: "A directory of 24/7 emergency hotlines, hospital ambulance hubs, and Divisional Secretariat disaster desks.",
-    href: "/contacts",
+    text: "A directory of 24/7 emergency hotlines, hospital ambulance hubs, and specialized disaster desks.",
+    href: "/agencies",
     cta: "Open Directory",
     tile: "from-violet-500 to-purple-600 shadow-violet-500/30",
     badgeClass: "bg-violet-50 text-violet-700 border-violet-200",
@@ -358,7 +358,7 @@ export default async function HomePage() {
                 {/* Row 2: Call 119 / 1990 spanning the full combined width of the buttons above */}
                 <div>
                   <Link
-                    href="/contacts"
+                    href="/agencies"
                     className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-3.5 text-center text-sm font-bold text-white transition shadow-md hover:shadow-lg active:scale-[0.98]"
                   >
                     <span>📞 Call 119 / 1990</span>

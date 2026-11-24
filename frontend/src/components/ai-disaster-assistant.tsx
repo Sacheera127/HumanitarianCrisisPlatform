@@ -509,7 +509,6 @@ export default function AiDisasterAssistant() {
         text: "Our platform connects directly with Sri Lanka's official response agencies across all 25 districts: Sri Lanka Police (119), 1990 Suwa Seriya Ambulance, the Disaster Management Centre (117), Tri-Forces Rescue Teams, and the Sri Lanka Red Cross Society (1989).",
         actionLinks: [
           { label: "🛡️ View Agencies & Partners Directory", href: "/agencies", primary: true },
-          { label: "📞 View Emergency Contacts Directory", href: "/contacts" }
         ]
       };
     }
@@ -525,7 +524,7 @@ export default function AiDisasterAssistant() {
           { label: "🚨 Call 119 Police", href: "tel:119", phone: true },
           { label: "🚑 Call 1990 Ambulance", href: "tel:1990", phone: true },
           { label: "📞 Call 117 DMC Helpline", href: "tel:117", phone: true },
-          { label: "📖 Full Contacts Page", href: "/contacts" }
+          { label: "🛡️ View Agencies & Desks", href: "/agencies" }
         ]
       };
     }
@@ -549,7 +548,7 @@ export default function AiDisasterAssistant() {
         id: `ai-${Date.now()}`,
         sender: "ai",
         time: nowTime,
-        text: "Here is your quick navigation guide to our disaster management network:\n1. Home (/) — Overview, live situation cards, field gallery\n2. Inquiries (/inquiries) — Submit rescue and urgent aid inquiries\n3. Campaigns (/campaigns) — Live filling meter donation funds\n4. Agencies (/agencies) — 119, 1990, Tri-forces & district networks\n5. News (/news) — Disaster highlights & live situation bulletins\n6. Contacts (/contacts) — Full 24/7 national emergency hotlines",
+        text: "Here is your quick navigation guide to our disaster management network:\n1. Home (/) — Overview, live situation cards, field gallery\n2. Inquiries (/inquiries) — Submit rescue and urgent aid inquiries\n3. Campaigns (/campaigns) — Live filling meter donation funds\n4. Agencies (/agencies) — 119, 1990, Tri-forces, utility desks & district networks\n5. News (/news) — Disaster highlights & live situation bulletins",
         actionLinks: [
           { label: "🏠 Go to Home", href: "/" },
           { label: "🆘 Inquiries", href: "/inquiries" },

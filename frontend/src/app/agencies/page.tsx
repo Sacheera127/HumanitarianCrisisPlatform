@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
+import SpecializedDesks from "./specialized-desks";
 
 export const metadata = {
   title: "Agencies & Field Partners | Sri Lanka Disaster Management",
@@ -355,6 +356,9 @@ export default function AgenciesPage() {
             </div>
           ))}
         </div>
+
+        {/* Specialized Technical & Utility Disaster Desks */}
+        <SpecializedDesks />
 
         {/* Provincial Coverage */}
         <div className="mt-14 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">

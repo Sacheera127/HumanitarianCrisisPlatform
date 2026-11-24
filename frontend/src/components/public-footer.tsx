@@ -40,9 +40,8 @@ export default function PublicFooter() {
               <li><Link href="/weather" className="hover:text-slate-900 transition font-medium text-blue-700">Hydro-Meteorological Telemetry & Radar</Link></li>
               <li><Link href="/inquiries" className="hover:text-slate-900 transition">Emergency Inquiries</Link></li>
               <li><Link href="/campaigns" className="hover:text-slate-900 transition">Donation Campaigns</Link></li>
-              <li><Link href="/agencies" className="hover:text-slate-900 transition">Agencies & Districts</Link></li>
+              <li><Link href="/agencies" className="hover:text-slate-900 transition">Agencies & Emergency Desks</Link></li>
               <li><Link href="/news" className="hover:text-slate-900 transition">Disaster News & Archive</Link></li>
-              <li><Link href="/contacts" className="hover:text-slate-900 transition">Emergency Contacts Directory</Link></li>
             </ul>
           </div>
 
