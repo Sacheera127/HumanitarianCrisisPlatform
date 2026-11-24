@@ -62,11 +62,15 @@ interface Crisis {
 
 interface PublicAlertItem {
   id: number;
+  crisisId?: number;
   title: string;
   body: string;
   severity: string;
   verified: boolean;
   createdAt: string;
+  senderName?: string;
+  channel?: string;
+  target?: string;
 }
 
 interface Shelter {
@@ -191,7 +195,7 @@ export default function CoordinatorDashboardPage() {
   const { data: metrics, reload: reloadMetrics } = useApi<Metrics>("/api/metrics");
   const { data: reqs, reload: reloadReqs, loading: loadingReqs } = useApi<Req[]>("/api/requests");
   const { data: crises, reload: reloadCrises } = useApi<Crisis[]>("/api/crises");
-  const { data: alerts, reload: reloadAlerts } = useApi<PublicAlertItem[]>("/api/alerts");
+  const { data: sentAlerts, reload: reloadSentAlerts } = useApi<PublicAlertItem[]>("/api/alerts/history");
   const { data: shelters, reload: reloadShelters } = useApi<Shelter[]>("/api/shelters");
   const { data: resources, reload: reloadResources } = useApi<ResourceItem[]>("/api/resources");
   const { data: me } = useApi<UserMe>("/api/auth/me");
@@ -199,7 +203,7 @@ export default function CoordinatorDashboardPage() {
   const loginLocation = useLoginLocation();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"triage" | "ai" | "shelters" | "logistics" | "volunteers" | "broadcasts" | "map">("triage");
+  const [activeTab, setActiveTab] = useState<"triage" | "ai" | "shelters" | "logistics" | "sent_alerts" | "volunteers" | "map">("triage");
 
   // Notifications / Alert Message
   const [msg, setMsg] = useState<{ text: string; tone: "blue" | "green" | "red" | "yellow" } | null>(null);
@@ -344,7 +348,7 @@ export default function CoordinatorDashboardPage() {
     reloadMetrics();
     reloadReqs();
     reloadCrises();
-    reloadAlerts();
+    reloadSentAlerts();
     reloadShelters();
     reloadResources();
   };
@@ -462,20 +466,49 @@ export default function CoordinatorDashboardPage() {
   const handleAlertSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const targetEmail = googleUser?.email || me?.email || "your login email";
-    await act(
-      () =>
-        api("/api/alerts", {
-          method: "POST",
-          json: {
-            ...alertForm,
-            crisisId: alertForm.crisisId ? Number(alertForm.crisisId) : activeCrisis?.id,
-          },
-        }),
-      `Emergency Public Alert "${alertForm.title}" broadcast to all citizens and delivered to your login email (${targetEmail})!`
-    );
-    setShowAlertModal(false);
-    setAlertForm({ title: "", body: "", severity: "danger", crisisId: "" });
-    reloadAlerts();
+    try {
+      const res: any = await api("/api/alerts", {
+        method: "POST",
+        json: {
+          ...alertForm,
+          crisisId: alertForm.crisisId ? Number(alertForm.crisisId) : activeCrisis?.id,
+        },
+      });
+
+      if (res?.deliveryStatus?.includes("SMTP_NOT_CONFIGURED")) {
+        setMsg({
+          text: `⚠️ Notice: Live Gmail delivery requires setting your 16-character Google App Password in backend/appsettings.json.`,
+          tone: "yellow",
+        });
+      } else if (res?.deliveryStatus?.includes("SMTP_AUTH_FAILED")) {
+        setMsg({
+          text: `⚠️ Gmail SMTP authentication failed. Check your Google App Password in backend/appsettings.json.`,
+          tone: "red",
+        });
+      } else {
+        setMsg({
+          text: `✉️ Emergency warning "${alertForm.title}" dispatched via Gmail to ${res?.sentCount ?? 0} registered user inboxes (including ${targetEmail})! (Dispatched strictly via email — not posted as a public bulletin).`,
+          tone: "green",
+        });
+      }
+      setShowAlertModal(false);
+      setAlertForm({ title: "", body: "", severity: "danger", crisisId: "" });
+      reloadSentAlerts();
+    } catch (err) {
+      setMsg({ text: (err as Error).message, tone: "red" });
+    }
+  };
+
+  // Delete a sent alert entry from coordinator log
+  const handleDeleteAlert = async (id: number) => {
+    if (!confirm("Are you sure you want to remove this sent alert entry from the coordinator log?")) return;
+    try {
+      await api(`/api/alerts/${id}`, { method: "DELETE" });
+      setMsg({ text: "Alert log entry removed.", tone: "blue" });
+      reloadSentAlerts();
+    } catch (err) {
+      setMsg({ text: (err as Error).message, tone: "red" });
+    }
   };
 
   // Handle AI Predictive Early-Warning Alert (Analyze weather + hydrology -> draft or auto-dispatch)
@@ -495,12 +528,24 @@ export default function CoordinatorDashboardPage() {
       });
       setAiPredictionData(res);
       if (autoDispatch) {
-        setMsg({
-          tone: "green",
-          text: `🤖 AI Predictive Alert dispatched to all citizens & delivered to your login email (${res.targetEmail})! Headline: "${res.title}"`,
-        });
+        if (res?.deliveryStatus?.includes("SMTP_NOT_CONFIGURED")) {
+          setMsg({
+            tone: "yellow",
+            text: `⚠️ Notice: Live Gmail dispatch requires setting your 16-character Google App Password in backend/appsettings.json.`,
+          });
+        } else if (res?.deliveryStatus?.includes("SMTP_AUTH_FAILED")) {
+          setMsg({
+            tone: "red",
+            text: `⚠️ Gmail SMTP authentication failed. Check your Google App Password in backend/appsettings.json.`,
+          });
+        } else {
+          setMsg({
+            tone: "green",
+            text: `🤖 AI Predictive Alert dispatched directly via Gmail to all registered users (including ${res.targetEmail || googleUser?.email || me?.email})! Headline: "${res.title}"`,
+          });
+        }
         setShowAlertModal(false);
-        reloadAlerts();
+        reloadSentAlerts();
       } else {
         setAlertForm({
           title: res.title,
@@ -545,26 +590,27 @@ export default function CoordinatorDashboardPage() {
       {/* ── 1. Top Incident Command Header (FEMA Navy Blue Branding) ── */}
       <div className="relative overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs">
         {/* Navy Blue Decorative Top Accent Line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-700 via-[#005288] to-emerald-500" />
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-700 via-[#005288] to-emerald-500" />
 
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-          {/* Left: Official SL-DMS Logo + Title */}
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="relative shrink-0 h-[64px] w-[64px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-md bg-white flex items-center justify-center">
+        {/* 1A. Top Row: Logo, Title, Badges & System Telemetry */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Logo & Headline */}
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="relative shrink-0 h-13 w-13 rounded-2xl overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center p-1">
               <img
                 src="/images/sl-dms-logo.jpg"
                 alt="SL-DMS Sri Lanka Logo"
-                className="h-full w-full object-contain scale-[1.3] transition-transform"
+                className="h-full w-full object-contain"
               />
               <span className="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
             </div>
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A] whitespace-nowrap">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#0F172A]">
                   Emergency Incident Coordination Center
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/90 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                   Live Coordination Active
                 </span>
@@ -572,30 +618,81 @@ export default function CoordinatorDashboardPage() {
                   Role: Emergency Coordinator
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-[#64748B] leading-relaxed max-w-2xl">
+              <p className="mt-1 text-xs sm:text-sm text-[#64748B]">
                 Unified Multi-Agency Command (ICS Level 4) · Sri Lanka Disaster Management Centre (DMC) · Incident Command System
               </p>
             </div>
           </div>
 
-          {/* Right: Live Clock & Coordinator Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2 xl:justify-end shrink-0">
-            {/* Live Clock Pill */}
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2 text-xs text-slate-700 shadow-2xs">
-              <IconClock className="h-4 w-4 text-[#005288]" />
+          {/* Right: Clock & Auto-refresh status */}
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-center shrink-0">
+            {/* Live Clock */}
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-xs text-slate-700 shadow-2xs">
+              <IconClock className="h-3.5 w-3.5 text-[#005288]" />
               <span className="font-bold text-slate-800">{currentDate}</span>
-              <span className="font-mono text-slate-500 font-semibold">• {currentTime}</span>
+              <span className="font-mono text-slate-500">• {currentTime}</span>
             </div>
 
-            {/* Broadcast Alert Button */}
+            {/* Auto-Refresh Toggle Pill */}
+            <button
+              type="button"
+              onClick={() => setAutoRefresh(!autoRefresh)}
+              className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer shadow-2xs ${
+                autoRefresh
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+              }`}
+              title={autoRefresh ? "Auto-refreshing every 25s. Click to pause." : "Auto-refresh paused. Click to resume."}
+            >
+              <span className={`h-2 w-2 rounded-full ${autoRefresh ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}`} />
+              <span className="font-mono">{autoRefresh ? `Auto (${countdown}s)` : "Paused"}</span>
+            </button>
+
+            {/* Live Refresh */}
+            <button
+              type="button"
+              onClick={reloadAll}
+              disabled={loadingReqs}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer disabled:opacity-50 shadow-2xs"
+              title="Refresh all command telemetry"
+            >
+              <IconRefresh className={`h-3.5 w-3.5 ${loadingReqs ? "animate-spin text-[#005288]" : ""}`} />
+            </button>
+          </div>
+        </div>
+
+        {/* 1B. Bottom Row: Command Action Buttons Strip */}
+        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Broadcast Email Alert Button */}
             <button
               type="button"
               onClick={() => setShowAlertModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold shadow-xs transition cursor-pointer"
-              title="Broadcast nationwide emergency alert to citizens"
+              title="Broadcast emergency alert email to all registered citizens via Gmail"
             >
-              <span>📢</span>
-              <span>Broadcast Alert</span>
+              <span>✉️</span>
+              <span>Broadcast Email Alert</span>
+            </button>
+
+            {/* Sent Alerts Log Shortcut Button */}
+            <button
+              type="button"
+              onClick={() => setActiveTab("sent_alerts")}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition cursor-pointer shadow-2xs ${
+                activeTab === "sent_alerts"
+                  ? "border-[#005288] bg-blue-50 text-[#005288]"
+                  : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+              }`}
+              title="View all emergency alerts dispatched by the system"
+            >
+              <span>📜</span>
+              <span>Sent Alerts Log</span>
+              {sentAlerts && sentAlerts.length > 0 && (
+                <span className="rounded-full bg-rose-100 text-rose-800 px-1.5 py-0.2 text-[10px] font-black">
+                  {sentAlerts.length}
+                </span>
+              )}
             </button>
 
             {/* Declare Crisis Button */}
@@ -619,32 +716,10 @@ export default function CoordinatorDashboardPage() {
               <span>📄</span>
               <span>SitRep</span>
             </button>
+          </div>
 
-            {/* Auto-Refresh Toggle Pill */}
-            <button
-              type="button"
-              onClick={() => setAutoRefresh(!autoRefresh)}
-              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer shadow-2xs ${
-                autoRefresh
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-              }`}
-              title={autoRefresh ? "Auto-refreshing every 25s. Click to pause." : "Auto-refresh paused. Click to resume."}
-            >
-              <span className={`h-2 w-2 rounded-full ${autoRefresh ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}`} />
-              <span className="hidden sm:inline">{autoRefresh ? `Auto (${countdown}s)` : "Paused"}</span>
-            </button>
-
-            {/* Live Refresh */}
-            <button
-              type="button"
-              onClick={reloadAll}
-              disabled={loadingReqs}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition cursor-pointer disabled:opacity-50 shadow-2xs"
-              title="Refresh all command telemetry"
-            >
-              <IconRefresh className={`h-4 w-4 ${loadingReqs ? "animate-spin text-[#005288]" : ""}`} />
-            </button>
+          <div className="text-[11px] font-medium text-slate-400 hidden md:block">
+            Incident Command Protocol ICS-4 · National Operational Readiness
           </div>
         </div>
       </div>
@@ -838,8 +913,8 @@ export default function CoordinatorDashboardPage() {
         </div>
       </div>
 
-      {/* ── 3. Four Vital Operational Command Metric Cards (Interactive Fast Switch) ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* ── 3. Three Core Operational Command Metric Cards ── */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Card 1: Critical Rescue Triage */}
         <div
           onClick={() => {
@@ -927,31 +1002,6 @@ export default function CoordinatorDashboardPage() {
             </span>
           </div>
         </div>
-
-        {/* Card 4: Emergency Alerts Broadcasted */}
-        <div
-          onClick={() => setActiveTab("broadcasts")}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs border-l-4 border-l-amber-500 hover:shadow-md hover:border-amber-300 hover:scale-[1.01] transition-all cursor-pointer group"
-          title="Click to view Public Warning Broadcasts"
-        >
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Active Public Bulletins</p>
-              <h3 className="mt-2 text-3xl font-black tracking-tight text-amber-600 tabular-nums">
-                {alerts?.length ?? 3}
-              </h3>
-            </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 group-hover:scale-110 transition-transform">
-              <IconRadio className="h-5 w-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center justify-between text-xs border-t border-slate-100 pt-3">
-            <span className="text-slate-500">Early warnings broadcast</span>
-            <span className="text-[11px] font-bold text-amber-700 group-hover:underline">
-              View Bulletins →
-            </span>
-          </div>
-        </div>
       </div>
 
       {/* ── 3b. Coordinator Quick Navigation Shortcuts ── */}
@@ -985,7 +1035,7 @@ export default function CoordinatorDashboardPage() {
             { id: "ai", label: "🧠 AI Decision", badge: m.ai.pending },
             { id: "shelters", label: "🏠 Shelters", badge: shelters?.length },
             { id: "logistics", label: "📦 Resources", badge: (resources ?? []).filter(r => r.quantityAvailable <= r.reorderThreshold).length || undefined },
-            { id: "broadcasts", label: "📢 Bulletins", badge: alerts?.length },
+            { id: "sent_alerts", label: "✉️ Sent Alerts Log", badge: sentAlerts?.length },
             { id: "map", label: "🗺️ GIS Map" },
           ].map((tab) => {
             const active = activeTab === (tab.id as typeof activeTab);
@@ -1581,51 +1631,111 @@ export default function CoordinatorDashboardPage() {
           </div>
         )}
 
-        {/* ── TAB 5: EMERGENCY BULLETINS & PUBLIC ANNOUNCEMENTS ── */}
-        {activeTab === "broadcasts" && (
+        {/* ── TAB: SYSTEM SENT ALERTS & EMERGENCY WARNINGS LOG (COORDINATOR AUDIT) ── */}
+        {activeTab === "sent_alerts" && (
           <div className="mt-5 space-y-4 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-900 to-[#005288] text-white p-4 sm:p-5 rounded-2xl shadow-sm">
               <div>
-                <h3 className="font-bold text-sm text-slate-900">National Emergency Alert Circulars</h3>
-                <p className="text-xs text-slate-500">Official bulletins sent to registered citizens via mobile SMS, in-app push notifications, and media feeds.</p>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-base">✉️</span>
+                  <h3 className="font-bold text-sm sm:text-base text-white">System Dispatched Emergency Warnings Log</h3>
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/40">
+                    Coordinator Audit View
+                  </span>
+                </div>
+                <p className="text-xs text-slate-300">
+                  Audit history of emergency alerts dispatched by the system directly via Gmail to registered citizens, responders, and commanders.
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAlertModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 text-xs font-bold transition shadow-xs cursor-pointer shrink-0"
-              >
-                <span>+ Issue Emergency Warning</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => reloadSentAlerts()}
+                  className="rounded-xl bg-white/10 hover:bg-white/20 text-white px-3 py-2 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border border-white/10"
+                  title="Refresh sent alerts list"
+                >
+                  <IconRefresh className="h-3.5 w-3.5" />
+                  <span>Refresh</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAlertModal(true)}
+                  className="rounded-xl bg-rose-600 hover:bg-rose-500 text-white px-3.5 py-2 text-xs font-bold transition shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>+ Issue Warning Email</span>
+                </button>
+              </div>
             </div>
 
-            {/* Alerts List */}
+            {/* Sent Alerts List */}
             <div className="space-y-3">
-              {alerts && alerts.length > 0 ? (
-                alerts.map((a) => (
-                  <div key={a.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
-                          a.severity === "danger"
-                            ? "bg-rose-100 text-rose-800 border border-rose-200"
-                            : a.severity === "warning"
-                            ? "bg-amber-100 text-amber-800 border border-amber-200"
-                            : "bg-blue-100 text-blue-800 border border-blue-200"
-                        }`}>
-                          {a.severity.toUpperCase()}
+              {sentAlerts && sentAlerts.length > 0 ? (
+                sentAlerts.map((a) => (
+                  <div
+                    key={a.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition space-y-3"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                            a.severity === "danger"
+                              ? "bg-rose-100 text-rose-800 border border-rose-200"
+                              : a.severity === "warning"
+                              ? "bg-amber-100 text-amber-800 border border-amber-200"
+                              : "bg-blue-100 text-blue-800 border border-blue-200"
+                          }`}
+                        >
+                          {a.severity?.toUpperCase() ?? "INFO"}
                         </span>
                         <h4 className="font-bold text-sm text-slate-900">{a.title}</h4>
                       </div>
-                      <p className="text-xs text-slate-600">{a.body}</p>
-                      <p className="text-[10px] text-slate-400">Broadcast {fmtAgo(a.createdAt)} • Verified by DMC Operations</p>
+                      <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                        <span className="font-medium">📅 {fmtAgo(a.createdAt)}</span>
+                        <span className="text-slate-300">•</span>
+                        <span className="font-mono text-slate-400">
+                          {new Date(a.createdAt).toLocaleString(undefined, {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAlert(a.id)}
+                          className="text-slate-400 hover:text-rose-600 p-1 transition cursor-pointer"
+                          title="Remove entry from coordinator log"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl shrink-0">
-                      ✓ Active Broadcast
-                    </span>
+
+                    <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 border border-slate-100 p-3 rounded-xl whitespace-pre-line font-sans">
+                      {a.body}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                          <span>👤 Dispatched By:</span>
+                          <span className="text-slate-900">{a.senderName || "Emergency Coordinator"}</span>
+                        </span>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500">
+                          🎯 Target: All Registered Inboxes
+                        </span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                        <span>✓</span>
+                        <span>Delivered via Gmail SMTP (Not on Public Bulletin)</span>
+                      </span>
+                    </div>
                   </div>
                 ))
               ) : (
-                <Empty>No active emergency broadcasts at this time.</Empty>
+                <Empty>
+                  No emergency alerts have been dispatched by the system yet. Click &quot;+ Issue Warning Email&quot; to broadcast an alert.
+                </Empty>
               )}
             </div>
           </div>
@@ -1794,8 +1904,8 @@ export default function CoordinatorDashboardPage() {
           <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl border border-slate-100">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">Broadcast Public Emergency Warning</h3>
-                <p className="text-xs text-slate-500">Dispatches real-time alerts to registered citizens across mobile & SMS</p>
+                <h3 className="text-base font-bold text-[#0F172A]">Broadcast Emergency Warning Email</h3>
+                <p className="text-xs text-slate-500">Dispatches real-time emergency warning emails to all registered users via Gmail (no public bulletin)</p>
               </div>
               <button
                 type="button"
@@ -1876,18 +1986,6 @@ export default function CoordinatorDashboardPage() {
                 />
               </Field>
 
-              {/* Email dispatch notice */}
-              <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-900">
-                <div className="flex items-center gap-2 font-bold mb-1">
-                  <span>✉️</span>
-                  <span>Instant Email & SMS Dispatch Target</span>
-                </div>
-                <p className="text-[11px] text-rose-800 leading-relaxed">
-                  This broadcast warning will be delivered immediately to all registered citizens and to your authenticated login email:{" "}
-                  <strong className="font-mono underline">{googleUser?.email || me?.email || "your active login email"}</strong>.
-                </p>
-              </div>
-
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -1900,7 +1998,7 @@ export default function CoordinatorDashboardPage() {
                   type="submit"
                   className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 text-xs font-bold shadow-xs transition cursor-pointer"
                 >
-                  📢 Issue Warning Now
+                  ✉️ Dispatch Email Warning Now
                 </button>
               </div>
             </form>

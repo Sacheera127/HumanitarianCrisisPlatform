@@ -14,6 +14,7 @@ using Polly;
 using Polly.Extensions.Http;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.UseUrls("http://localhost:5000");
 
 // ---------------------------------------------------------------- Persistence (SQL Server)
 builder.Services.AddDbContext<AppDbContext>(o =>
@@ -124,8 +125,15 @@ var app = builder.Build();
 // ---------------------------------------------------------------- Seed
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DbSeeder.SeedAsync(db);
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await DbSeeder.SeedAsync(db);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"[NOTICE] Database seeder connection warning: {ex.Message}. Starting web server anyway.");
+    }
 }
 
 app.UseMiddleware<CrisisPlatform.Api.Api.ErrorHandlingMiddleware>();

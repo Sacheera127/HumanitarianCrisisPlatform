@@ -27,13 +27,21 @@ export class ApiError extends Error {
 export async function api<T = unknown>(path: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const { json, ...rest } = init ?? {};
   const token = API_MODE ? getToken() : null;
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: { ...(json !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-    credentials: "same-origin",
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: { ...(json !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch (err) {
+    if ((err as Error)?.message?.includes("Failed to fetch") || (err as Error)?.name === "TypeError") {
+      throw new Error(`Cannot connect to backend API server at ${API_BASE}. Please ensure your backend is running ('dotnet run').`);
+    }
+    throw err;
+  }
   const body = await res.json().catch(() => ({}));
   if (res.status === 401 && API_MODE && typeof window !== "undefined" && !path.startsWith("/api/auth/")) {
     const isCitizenOrPublic =

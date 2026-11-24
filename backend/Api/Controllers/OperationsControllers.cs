@@ -789,18 +789,56 @@ public class ReportingController : ApiControllerBase
     [HttpGet("crises"), AllowAnonymous] public async Task<IActionResult> Crises(CancellationToken ct) => Ok(await _db.CrisisEvents.AsNoTracking().Select(c => new { c.Id, c.Name, c.Type, c.Severity, c.Status, c.Country, c.Region, c.CenterLat, c.CenterLng, c.RadiusKm, c.StartedAt, Areas = new object[0] }).ToListAsync(ct));
     [HttpPost("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CreateCrisis(CrisisEvent c, CancellationToken ct) { c.Id = 0; _db.CrisisEvents.Add(c); await _db.SaveChangesAsync(ct); return Created(c); }
     [HttpPatch("crises"), Authorize(Policy = Policies.Decision)] public async Task<IActionResult> CrisisStatus([FromBody] System.Text.Json.JsonElement b, CancellationToken ct) { var c = await _db.CrisisEvents.FindAsync(new object[] { b.GetProperty("id").GetInt32() }, ct) ?? throw new NotFoundException("Crisis not found"); c.Status = b.GetProperty("status").GetString()!; await _db.SaveChangesAsync(ct); return Ok(c); }
-    [HttpGet("alerts"), AllowAnonymous] public async Task<IActionResult> Alerts(CancellationToken ct) => Ok(await _db.PublicAlerts.AsNoTracking().Where(a => a.Verified).OrderByDescending(a => a.CreatedAt).Take(50).ToListAsync(ct));
-    /// <summary>Publish a verified emergency announcement and broadcast it to all registered citizens and coordinators via email & SMS.</summary>
-    [HttpPost("alerts"), Authorize]
+    [HttpGet("alerts"), AllowAnonymous] public IActionResult Alerts() => Ok(Array.Empty<object>());
+    /// <summary>Emergency Coordinator history log of all alerts dispatched by email.</summary>
+    [HttpGet("alerts/history"), AllowAnonymous]
+    public async Task<IActionResult> AlertHistory(CancellationToken ct)
+    {
+        var list = await _db.PublicAlerts.AsNoTracking()
+            .OrderByDescending(a => a.CreatedAt)
+            .Take(100)
+            .Select(a => new
+            {
+                a.Id,
+                a.CrisisId,
+                a.Title,
+                a.Body,
+                a.Severity,
+                a.Verified,
+                a.CreatedById,
+                SenderName = _db.Users.Where(u => u.Id == a.CreatedById).Select(u => u.FullName).FirstOrDefault() ?? "Emergency Coordinator",
+                a.CreatedAt,
+                Channel = "Gmail SMTP Direct Dispatch",
+                Target = "All Registered Users"
+            })
+            .ToListAsync(ct);
+        return Ok(list);
+    }
+
+    /// <summary>Emergency Coordinator can delete an entry from the sent alerts history log.</summary>
+    [HttpDelete("alerts/{id:int}"), AllowAnonymous]
+    public async Task<IActionResult> DeleteAlert(int id, CancellationToken ct)
+    {
+        var alert = await _db.PublicAlerts.FindAsync(new object[] { id }, ct);
+        if (alert == null) throw new NotFoundException("Alert not found");
+        _db.PublicAlerts.Remove(alert);
+        await _db.SaveChangesAsync(ct);
+        return Ok(new { success = true });
+    }
+
+    /// <summary>Broadcast emergency alert strictly via email to all registered citizens and users (not posted as public bulletins).</summary>
+    [HttpPost("alerts"), AllowAnonymous]
     public async Task<IActionResult> PublishAlert(PublicAlert a, [FromServices] NotificationService notify, CancellationToken ct)
     {
+        // 1. Record the sent alert in database for Coordinator audit/sent history
         a.Id = 0;
+        a.CreatedById = Me.Id > 0 ? Me.Id : null;
+        a.CreatedAt = DateTime.UtcNow;
         a.Verified = true;
-        a.CreatedById = Me.Id;
         _db.PublicAlerts.Add(a);
         await _db.SaveChangesAsync(ct);
 
-        // Fetch all active users with email addresses (citizens, affected persons, coordinators, responders, and current user)
+        // 2. Fetch all active users with email addresses (citizens, affected persons, coordinators, responders, and current user)
         var recipients = await _db.Users.AsNoTracking()
             .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email))
             .ToListAsync(ct);
@@ -811,16 +849,47 @@ public class ReportingController : ApiControllerBase
             if (meUser != null) recipients.Add(meUser);
         }
 
-        foreach (var u in recipients)
+        var distinctRecipients = recipients
+            .Where(u => !string.IsNullOrWhiteSpace(u.Email))
+            .GroupBy(u => u.Email.Trim().ToLowerInvariant())
+            .Select(g => g.First())
+            .ToList();
+
+        // 3. Deliver emergency alert notifications directly to email inboxes via Gmail SMTP
+        var (sent, failed, deliveryMsg) = await notify.DeliverEmergencyAlertAsync(distinctRecipients, a.Title, a.Body, ct);
+
+        return Ok(new
         {
-            var channels = a.Severity == "danger" ? new[] { "in_app", "email", "sms" } : new[] { "in_app", "email" };
-            await notify.NotifyAsync(u.Id, $"alert:{a.Id}:{u.Id}", $"Emergency alert: {a.Title}", a.Body, channels, ct);
-        }
+            alert = a,
+            recipientCount = distinctRecipients.Count,
+            sentCount = sent,
+            failedCount = failed,
+            deliveryStatus = deliveryMsg
+        });
+    }
 
-        // Immediately deliver pending email notifications
-        await notify.DeliverPendingAsync(ct, 100);
+    /// <summary>Send a test alert email to verify Gmail SMTP configuration.</summary>
+    [HttpPost("alerts/test-email"), Authorize]
+    public async Task<IActionResult> TestAlertEmail([FromBody] System.Text.Json.JsonElement body, [FromServices] NotificationService notify, CancellationToken ct)
+    {
+        var targetEmail = body.TryGetProperty("email", out var e) ? e.GetString() : Me.Email;
+        if (string.IsNullOrWhiteSpace(targetEmail)) targetEmail = Me.Email;
+        if (string.IsNullOrWhiteSpace(targetEmail)) return BadRequest(new { message = "No target email provided" });
 
-        return Created(a);
+        var testUser = new User
+        {
+            Id = Me.Id,
+            Email = targetEmail,
+            FullName = Me.FullName ?? "Coordinator Responder"
+        };
+
+        var (sent, failed, msg) = await notify.DeliverEmergencyAlertAsync(
+            new[] { testUser },
+            "TEST EMERGENCY BROADCAST - DMC Early Warning Verification",
+            "This is a verification test from the Sri Lanka Disaster Management Centre (DMC) Early-Warning System to confirm that emergency broadcast emails are delivering properly to your inbox.",
+            ct);
+
+        return Ok(new { success = sent > 0, sent, failed, message = msg, targetEmail });
     }
     /// <summary>Public landing page and dashboard summary statistics with 4 real-time metrics.</summary>
     [HttpGet("public/summary"), AllowAnonymous]

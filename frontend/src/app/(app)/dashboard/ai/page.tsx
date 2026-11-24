@@ -354,10 +354,22 @@ export default function AiGovernancePage() {
       });
       setPredAlertResult(res);
       if (autoDispatch) {
-        setMsg({
-          tone: "green",
-          text: `🤖 AI Predictive Alert dispatched to ${res.dispatchedCount} users including your login email (${res.targetEmail})!`,
-        });
+        if (res?.deliveryStatus?.includes("SMTP_NOT_CONFIGURED")) {
+          setMsg({
+            tone: "yellow" as any,
+            text: `🤖 AI Predictive Alert published! ⚠️ Live Gmail dispatch requires setting your 16-character Google App Password in backend/appsettings.json.`,
+          });
+        } else if (res?.deliveryStatus?.includes("SMTP_AUTH_FAILED")) {
+          setMsg({
+            tone: "red",
+            text: `🤖 AI Predictive Alert published! ⚠️ Gmail SMTP authentication failed. Check your Google App Password in backend/appsettings.json.`,
+          });
+        } else {
+          setMsg({
+            tone: "green",
+            text: `🤖 AI Predictive Alert dispatched to ${res.dispatchedCount} users including your login email (${res.targetEmail})!`,
+          });
+        }
         reload();
       } else {
         setMsg({
