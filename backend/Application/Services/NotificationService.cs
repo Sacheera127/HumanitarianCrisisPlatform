@@ -23,34 +23,26 @@ public class EmailNotificationChannel : INotificationChannel
         _log = log;
     }
 
-    public async Task SendAsync(User to, string title, string body, CancellationToken ct)
+    public string? GetSmtpUser() =>
+        _config["Smtp:UserName"] ??
+        Environment.GetEnvironmentVariable("SMTP_USERNAME") ??
+        Environment.GetEnvironmentVariable("SMTP_USER") ??
+        Environment.GetEnvironmentVariable("GMAIL_USER");
+
+    public string? GetSmtpPass()
     {
-        if (string.IsNullOrWhiteSpace(to.Email)) return;
+        var p = _config["Smtp:Password"] ??
+                Environment.GetEnvironmentVariable("SMTP_PASSWORD") ??
+                Environment.GetEnvironmentVariable("SMTP_PASS") ??
+                Environment.GetEnvironmentVariable("GMAIL_APP_PASSWORD");
+        return p?.Replace(" ", "").Trim();
+    }
 
-        var host = _config["Smtp:Host"];
-        var user = _config["Smtp:UserName"];
-        var pass = _config["Smtp:Password"];
-        var from = _config["Smtp:FromEmail"] ?? "alerts@dmc.gov.lk";
-        var fromName = _config["Smtp:FromName"] ?? "Sri Lanka Disaster Management Centre";
+    public bool IsConfigured => !string.IsNullOrWhiteSpace(GetSmtpUser()) && !string.IsNullOrWhiteSpace(GetSmtpPass());
 
-        if (!string.IsNullOrWhiteSpace(host) && !string.IsNullOrWhiteSpace(user) && !string.IsNullOrWhiteSpace(pass))
-        {
-            try
-            {
-                var port = int.TryParse(_config["Smtp:Port"], out var p) ? p : 587;
-                var enableSsl = !bool.TryParse(_config["Smtp:EnableSsl"], out var s) || s;
-
-                using var client = new SmtpClient(host, port)
-                {
-                    Credentials = new NetworkCredential(user, pass),
-                    EnableSsl = enableSsl
-                };
-
-                using var msg = new MailMessage
-                {
-                    From = new MailAddress(from, fromName),
-                    Subject = $"[DMC EMERGENCY ALERT] {title}",
-                    Body = $@"
+    public static string GenerateHtmlEmail(string title, string body, User to)
+    {
+        return $@"
 <!DOCTYPE html>
 <html>
 <body style='font-family: Arial, sans-serif; background-color: #f8fafc; padding: 24px; margin: 0;'>
@@ -69,7 +61,7 @@ public class EmailNotificationChannel : INotificationChannel
         <span style='font-size: 13px; color: #881337;'>If in low-lying river basins, move immediately to declared high-ground evacuation shelters. Monitor emergency broadcast channels.</span>
       </div>
       <div style='font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 16px;'>
-        This emergency broadcast was dispatched to your authenticated login account: <strong>{to.Email}</strong> ({to.FullName}).
+        This emergency broadcast was dispatched to your authenticated account: <strong>{to.Email}</strong> ({to.FullName ?? "Registered User"}).
       </div>
     </div>
     <div style='background: #f8fafc; padding: 14px 24px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0;'>
@@ -77,22 +69,62 @@ public class EmailNotificationChannel : INotificationChannel
     </div>
   </div>
 </body>
-</html>",
+</html>";
+    }
+
+    public async Task SendAsync(User to, string title, string body, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(to.Email)) return;
+
+        var host = _config["Smtp:Host"] ?? Environment.GetEnvironmentVariable("SMTP_HOST") ?? "smtp.gmail.com";
+        var user = GetSmtpUser();
+        var pass = GetSmtpPass();
+        var configuredFrom = _config["Smtp:FromEmail"] ?? Environment.GetEnvironmentVariable("SMTP_FROM");
+        var fromName = _config["Smtp:FromName"] ?? "Sri Lanka Disaster Management Centre (DMC Alert)";
+
+        if (!string.IsNullOrWhiteSpace(host) && !string.IsNullOrWhiteSpace(user) && !string.IsNullOrWhiteSpace(pass))
+        {
+            try
+            {
+                var port = int.TryParse(_config["Smtp:Port"], out var p) ? p : 587;
+                var enableSsl = !bool.TryParse(_config["Smtp:EnableSsl"], out var s) || s;
+
+                // For Gmail SMTP, envelope sender must be the authenticated user unless a verified alias is used
+                var effectiveFrom = (!string.IsNullOrWhiteSpace(configuredFrom) && configuredFrom.Contains("@") && !configuredFrom.EndsWith("@dmc.gov.lk", StringComparison.OrdinalIgnoreCase))
+                    ? configuredFrom
+                    : user;
+
+                using var client = new SmtpClient(host, port)
+                {
+                    Credentials = new NetworkCredential(user, pass),
+                    EnableSsl = enableSsl,
+                    Timeout = 15000
+                };
+
+                using var msg = new MailMessage
+                {
+                    From = new MailAddress(effectiveFrom, fromName),
+                    Subject = $"[DMC EMERGENCY ALERT] {title}",
+                    Body = GenerateHtmlEmail(title, body, to),
                     IsBodyHtml = true
                 };
-                msg.To.Add(new MailAddress(to.Email, to.FullName ?? "Citizen Responder"));
+                msg.To.Add(new MailAddress(to.Email.Trim(), to.FullName ?? "Citizen Responder"));
 
                 await client.SendMailAsync(msg, ct);
-                _log.LogInformation("✓ Real emergency alert email dispatched to {Email} ({Title})", to.Email, title);
+                _log.LogInformation("✓ Real emergency alert email dispatched to {Email} ({Title}) via {Host}", to.Email, title, host);
                 return;
             }
             catch (Exception ex)
             {
-                _log.LogError(ex, "Failed to send live email via SMTP to {Email}. Falling back to simulation delivery.", to.Email);
+                _log.LogError(ex, "Failed to send live email via SMTP to {Email}. Reason: {Msg}", to.Email, ex.Message);
+                throw;
             }
         }
-
-        _log.LogInformation("📢 [EMERGENCY EMAIL BROADCAST] -> Delivered to: {Email} ({Name}) | Subject: {Title} | Message: {Body}", to.Email, to.FullName, title, body);
+        else
+        {
+            _log.LogWarning("⚠️ SMTP credentials not configured (Host: {Host}, User: {User}). Live email to {Email} skipped.", host, user, to.Email);
+            _log.LogInformation("📢 [SIMULATED EMERGENCY BROADCAST] -> Delivered to: {Email} ({Name}) | Subject: {Title} | Message: {Body}", to.Email, to.FullName, title, body);
+        }
     }
 }
 
@@ -101,8 +133,127 @@ public class SimulatedSmsChannel : INotificationChannel { public string Channel 
 
 public class NotificationService
 {
-    private readonly IUnitOfWork _uow; private readonly IAiEngine _ai; private readonly IEnumerable<INotificationChannel> _channels; private readonly AuditService _audit;
-    public NotificationService(IUnitOfWork uow, IAiEngine ai, IEnumerable<INotificationChannel> channels, AuditService audit) { _uow = uow; _ai = ai; _channels = channels; _audit = audit; }
+    private readonly IUnitOfWork _uow;
+    private readonly IAiEngine _ai;
+    private readonly IEnumerable<INotificationChannel> _channels;
+    private readonly AuditService _audit;
+    private readonly IConfiguration _config;
+    private readonly ILogger<NotificationService> _log;
+
+    public NotificationService(
+        IUnitOfWork uow,
+        IAiEngine ai,
+        IEnumerable<INotificationChannel> channels,
+        AuditService audit,
+        IConfiguration config,
+        ILogger<NotificationService> log)
+    {
+        _uow = uow;
+        _ai = ai;
+        _channels = channels;
+        _audit = audit;
+        _config = config;
+        _log = log;
+    }
+
+    /// <summary>Deliver emergency alert email broadcast directly to all recipients with detailed status feedback.</summary>
+    public async Task<(int sent, int failed, string message)> DeliverEmergencyAlertAsync(
+        IEnumerable<User> recipients,
+        string title,
+        string body,
+        CancellationToken ct)
+    {
+        var emailChan = _channels.OfType<EmailNotificationChannel>().FirstOrDefault();
+        var host = _config["Smtp:Host"] ?? "smtp.gmail.com";
+        var user = emailChan?.GetSmtpUser();
+        var pass = emailChan?.GetSmtpPass();
+        var fromName = _config["Smtp:FromName"] ?? "Sri Lanka Disaster Management Centre (DMC Alert)";
+        var configuredFrom = _config["Smtp:FromEmail"];
+
+        var activeRecipients = recipients
+            .Where(u => !string.IsNullOrWhiteSpace(u.Email))
+            .GroupBy(u => u.Email.Trim().ToLowerInvariant())
+            .Select(g => g.First())
+            .ToList();
+
+        if (activeRecipients.Count == 0)
+        {
+            return (0, 0, "No recipients with active email addresses found in the system.");
+        }
+
+        if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass))
+        {
+            _log.LogWarning("SMTP credentials missing: Smtp:UserName or Smtp:Password not configured in appsettings.json.");
+            return (0, 0, $"SMTP_NOT_CONFIGURED: Gmail SMTP credentials (Smtp:UserName & 16-character Google App Password) are not configured in backend/appsettings.json. Real emails could not be sent to {activeRecipients.Count} users.");
+        }
+
+        var port = int.TryParse(_config["Smtp:Port"], out var p) ? p : 587;
+        var enableSsl = !bool.TryParse(_config["Smtp:EnableSsl"], out var s) || s;
+        var effectiveFrom = (!string.IsNullOrWhiteSpace(configuredFrom) && configuredFrom.Contains("@") && !configuredFrom.EndsWith("@dmc.gov.lk", StringComparison.OrdinalIgnoreCase))
+            ? configuredFrom
+            : user;
+
+        int sent = 0;
+        int failed = 0;
+        string? lastError = null;
+
+        try
+        {
+            using var client = new SmtpClient(host, port)
+            {
+                Credentials = new NetworkCredential(user, pass),
+                EnableSsl = enableSsl,
+                Timeout = 20000
+            };
+
+            foreach (var to in activeRecipients)
+            {
+                try
+                {
+                    using var msg = new MailMessage
+                    {
+                        From = new MailAddress(effectiveFrom, fromName),
+                        Subject = $"[DMC EMERGENCY ALERT] {title}",
+                        Body = EmailNotificationChannel.GenerateHtmlEmail(title, body, to),
+                        IsBodyHtml = true
+                    };
+                    msg.To.Add(new MailAddress(to.Email.Trim(), to.FullName ?? "Citizen Responder"));
+
+                    await client.SendMailAsync(msg, ct);
+                    sent++;
+                    _log.LogInformation("✓ Emergency alert dispatched to {Email} ({Title})", to.Email, title);
+                }
+                catch (Exception ex)
+                {
+                    failed++;
+                    lastError = ex.Message;
+                    _log.LogError(ex, "Failed to deliver alert email to {Email}", to.Email);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.LogError(ex, "SMTP connection or authentication failed for host {Host}", host);
+            if (ex.Message.Contains("535") || ex.Message.Contains("Authentication") || ex.Message.Contains("BadCredentials"))
+            {
+                return (sent, activeRecipients.Count - sent, $"SMTP_AUTH_FAILED: Gmail SMTP authentication failed for account {user}. Please ensure a 16-character Google App Password is set in backend/appsettings.json.");
+            }
+            return (sent, activeRecipients.Count - sent, $"SMTP_ERROR: {ex.Message}");
+        }
+
+        if (sent > 0 && failed == 0)
+        {
+            return (sent, 0, $"SUCCESS: Emergency warning broadcast email delivered to all {sent} registered user(s) via Gmail SMTP!");
+        }
+        else if (sent > 0 && failed > 0)
+        {
+            return (sent, failed, $"PARTIAL_SUCCESS: Delivered to {sent} user(s), {failed} failed (Last error: {lastError}).");
+        }
+        else
+        {
+            return (0, failed, $"FAILED: Could not deliver emails to recipients (Last error: {lastError}).");
+        }
+    }
 
     /// <summary>Idempotent: (eventKey + channel) is unique, so re-processing the same event never creates a second notification.</summary>
     public async Task NotifyAsync(int userId, string eventKey, string title, string body, string[] channels, CancellationToken ct)

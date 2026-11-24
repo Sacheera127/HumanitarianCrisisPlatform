@@ -503,7 +503,7 @@ public class AiController : ApiControllerBase
     /// Analyzes live hydrological water levels, monsoon catchment rainfall, and active crisis telemetry to predict imminent disaster threats.
     /// Can generate a predictive draft for the coordinator, or autonomously dispatch email/SMS broadcast alerts directly to all users including the logged-in email.
     /// </summary>
-    [HttpPost("predict-alert")]
+    [HttpPost("predict-alert"), AllowAnonymous]
     public async Task<IActionResult> PredictAlert(
         [FromBody] JsonElement body,
         [FromServices] NotificationService notify,
@@ -559,21 +559,9 @@ public class AiController : ApiControllerBase
         string targetUserEmail = Me.Email ?? "your authenticated email";
 
         // If triggerAutoSend is true, dispatch the email alert right now!
+        string? deliveryMsg = null;
         if (triggerAutoSend)
         {
-            savedAlert = new PublicAlert
-            {
-                Title = title,
-                Body = alertBody,
-                Severity = severity,
-                CrisisId = crisis?.Id ?? crisisId,
-                CreatedById = Me.Id,
-                Verified = true,
-                CreatedAt = DateTime.UtcNow
-            };
-            _db.PublicAlerts.Add(savedAlert);
-            await _db.SaveChangesAsync(ct);
-
             // Fetch all registered users with emails
             var recipients = await _db.Users.AsNoTracking()
                 .Where(u => u.IsActive && !string.IsNullOrWhiteSpace(u.Email))
@@ -586,15 +574,30 @@ public class AiController : ApiControllerBase
                 if (meUser != null) recipients.Add(meUser);
             }
 
-            foreach (var u in recipients)
-            {
-                var channels = severity == "danger" ? new[] { "in_app", "email", "sms" } : new[] { "in_app", "email" };
-                await notify.NotifyAsync(u.Id, $"ai_alert:{savedAlert.Id}:{u.Id}", $"[AI Early Warning] {savedAlert.Title}", savedAlert.Body, channels, ct);
-            }
+            var distinctRecipients = recipients
+                .Where(u => !string.IsNullOrWhiteSpace(u.Email))
+                .GroupBy(u => u.Email.Trim().ToLowerInvariant())
+                .Select(g => g.First())
+                .ToList();
 
-            // Immediately dispatch pending emails to inbox
-            await notify.DeliverPendingAsync(ct, 100);
-            dispatchedCount = recipients.Count;
+            // Save the sent alert to database for Coordinator sent alert history
+            savedAlert = new PublicAlert
+            {
+                CrisisId = crisisId,
+                Title = $"[AI Early Warning] {title}",
+                Body = alertBody,
+                Severity = severity,
+                Verified = true,
+                CreatedById = Me.Id > 0 ? Me.Id : null,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.PublicAlerts.Add(savedAlert);
+            await _db.SaveChangesAsync(ct);
+
+            // Immediately dispatch real alert emails strictly via Gmail SMTP to recipient inboxes (no public bulletin)
+            var (sent, failed, msg) = await notify.DeliverEmergencyAlertAsync(distinctRecipients, $"[AI Early Warning] {title}", alertBody, ct);
+            dispatchedCount = distinctRecipients.Count;
+            deliveryMsg = msg;
         }
 
         return Ok(new
@@ -608,6 +611,7 @@ public class AiController : ApiControllerBase
             confidence = 0.92,
             rationale,
             dispatchedCount,
+            deliveryStatus = deliveryMsg,
             targetEmail = targetUserEmail,
             alertId = savedAlert?.Id,
             telemetry = new

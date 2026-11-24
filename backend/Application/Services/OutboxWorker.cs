@@ -29,7 +29,7 @@ public class OutboxWorker : BackgroundService
         {
             try { var n = await ProcessBatchAsync(ct); if (n == 0) await Task.Delay(TimeSpan.FromSeconds(3), ct); }
             catch (OperationCanceledException) { }
-            catch (Exception e) { _log.LogError(e, "Outbox worker loop error"); await Task.Delay(TimeSpan.FromSeconds(5), ct); }
+            catch (Exception e) { try { _log.LogError(e, "Outbox worker loop error"); } catch {} await Task.Delay(TimeSpan.FromSeconds(5), ct); }
         }
     }
 
