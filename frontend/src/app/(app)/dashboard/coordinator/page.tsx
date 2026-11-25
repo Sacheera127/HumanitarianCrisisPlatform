@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { api, fmtAgo, fmtDate, useApi } from "@/lib/api-client";
@@ -201,6 +202,15 @@ export default function CoordinatorDashboardPage() {
   const { data: me } = useApi<UserMe>("/api/auth/me");
   const { user: googleUser } = useGoogleCitizen();
   const loginLocation = useLoginLocation();
+  const router = useRouter();
+
+  useEffect(() => {
+    const email = (googleUser?.email || me?.email || "").toLowerCase().trim();
+    const role = (googleUser?.role || me?.role || "").toLowerCase().trim();
+    if (email === "sacheeranimesh@gmail.com" || role === "affected person" || role === "citizen") {
+      router.replace("/portal");
+    }
+  }, [googleUser, me, router]);
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<"triage" | "ai" | "shelters" | "logistics" | "sent_alerts" | "volunteers" | "map">("triage");

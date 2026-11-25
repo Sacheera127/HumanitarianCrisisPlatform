@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { api, fmtAgo, useApi } from "@/lib/api-client";
 import { useGoogleCitizen } from "@/lib/google-auth";
@@ -53,6 +54,7 @@ interface Detail {
 interface UserMe {
   id?: number;
   fullName?: string;
+  email?: string;
   role?: string;
   roles?: string[];
 }
@@ -107,9 +109,21 @@ export default function SheltersPage() {
     return () => clearInterval(interval);
   }, []);
 
+  const router = useRouter();
+  const email = (googleUser?.email || me?.email || "").toLowerCase().trim();
+  const role = (googleUser?.role || me?.role || "").toLowerCase().trim();
+
+  useEffect(() => {
+    if (email === "sacheeranimesh@gmail.com" || role === "affected person" || role === "citizen") {
+      router.replace("/portal?tab=shelters");
+    }
+  }, [email, role, router]);
+
   // Determine permissions
   const canManage = useMemo(() => {
-    if (!me && !googleUser) return true;
+    if (email === "sacheeranimesh@gmail.com" || role === "affected person" || role === "citizen") {
+      return false;
+    }
     const userRoles = [
       me?.role?.toLowerCase() || "",
       ...(me?.roles?.map((r) => r.toLowerCase()) || []),
@@ -123,7 +137,7 @@ export default function SheltersPage() {
         r.includes("admin") ||
         r === "staff"
     );
-  }, [me, googleUser]);
+  }, [me, googleUser, email, role]);
 
   const [sel, setSel] = useState<number | null>(null);
   const { data: detail, reload: reloadD } = useApi<Detail>(

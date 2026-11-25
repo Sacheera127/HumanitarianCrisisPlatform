@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import { api, fmtAgo, useApi } from "@/lib/api-client";
+import { useGoogleCitizen } from "@/lib/google-auth";
 import { Badge, Empty, priorityLabel, statusTone } from "@/components/ui";
 import {
   IconAlertTriangle,
@@ -96,6 +98,28 @@ const FILTERS = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const { user: googleUser } = useGoogleCitizen();
+  const { data: me } = useApi<{ role: string; email?: string }>("/api/auth/me");
+
+  useEffect(() => {
+    const email = (googleUser?.email || me?.email || "").toLowerCase().trim();
+    const role = (googleUser?.role || me?.role || "").toLowerCase().trim();
+    if (email === "sacheeranimesh@gmail.com" || role === "affected person" || role === "citizen") {
+      router.replace("/portal");
+    } else if (email === "adminshelter@gmail.com" || (role.includes("shelter") && !role.includes("coordinator"))) {
+      router.replace("/dashboard/shelters");
+    } else if (email === "logisticscrisissl@gmail.com" || role.includes("logistic")) {
+      router.replace("/dashboard/resources");
+    } else if (email === "volunteerscrisis@gmail.com" || role.includes("volunteer coordinator")) {
+      router.replace("/dashboard/volunteers");
+    } else if (email === "casemanagercrisis@gmail.com" || role.includes("case manager")) {
+      router.replace("/dashboard/requests");
+    } else if (email === "admincrisissl@gmail.com") {
+      router.replace("/dashboard/admin");
+    }
+  }, [googleUser, me, router]);
+
   const [filter, setFilter] = useState("open");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");

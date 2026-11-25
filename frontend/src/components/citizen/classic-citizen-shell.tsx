@@ -187,38 +187,8 @@ export default function ClassicCitizenShell({
               );
             })}
 
-            {/* Direct Switcher to Emergency Coordinator Command */}
-            <li className="pt-2 border-t border-slate-100">
-              <Link
-                href="/dashboard/coordinator"
-                className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] bg-blue-50 border border-blue-200 text-[#005288] font-extrabold shadow-2xs hover:bg-blue-100 transition"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#005288] text-white text-sm">
-                    ⚡
-                  </span>
-                  <span className="truncate">Emergency Coordinator</span>
-                </div>
-                <span className="text-[#005288]">→</span>
-              </Link>
-            </li>
-
-            {/* Direct Switcher to Shelter Operations */}
-            <li>
-              <Link
-                href="/dashboard/shelters"
-                className="group flex items-center justify-between rounded-xl px-3 py-2 text-[12px] bg-slate-50 border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="text-sm">🏠</span>
-                  <span className="truncate">Shelter Operations</span>
-                </div>
-                <span className="text-slate-400">→</span>
-              </Link>
-            </li>
-
             {citizenUser?.role === "volunteer" && (
-              <li className="pt-1">
+              <li className="pt-2 border-t border-slate-100">
                 <Link
                   href="/volunteer"
                   className="group flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold shadow-2xs hover:bg-emerald-100 transition"
@@ -367,16 +337,6 @@ export default function ClassicCitizenShell({
 
           {/* Right side header actions */}
           <div className="flex items-center gap-2.5 shrink-0">
-            {/* Quick Switch to Coordinator Command */}
-            <Link
-              href="/dashboard/coordinator"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#005288] hover:bg-[#003e66] px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition"
-            >
-              <span>⚡</span>
-              <span className="hidden sm:inline">Coordinator Command</span>
-              <span className="sm:hidden">Coordinator</span>
-            </Link>
-
             {/* Quick Back to Home Button on Header */}
             <Link
               href="/"

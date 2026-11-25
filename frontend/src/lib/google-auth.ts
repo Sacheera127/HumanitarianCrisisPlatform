@@ -25,38 +25,38 @@ export function getDashboardForUserRoles(roles: string[] = [], email?: string): 
   const normEmail = (email || "").toLowerCase().trim();
   const r = roles.map((x) => x.toLowerCase());
 
-  // 1. Dynamic role-based mapping (strictly respects admin role updates/promotions)
+  // 1. Exact email-to-dashboard mappings for pre-seeded accounts & team members
+  if (normEmail === "admincrisissl@gmail.com") return "/dashboard/admin";
+  if (normEmail === "adminshelter@gmail.com" || normEmail.includes("shelter")) return "/dashboard/shelters";
+  if (
+    normEmail === "coordinatorcrisisl@gmail.com" ||
+    normEmail === "coordinatorcrisissl@gmail.com" ||
+    normEmail === "chamathgayanasara1234@gmail.com" ||
+    (normEmail.includes("coordinator") && !normEmail.includes("volunteer")) ||
+    normEmail.includes("madha")
+  ) {
+    return "/dashboard/coordinator";
+  }
+  if (normEmail === "logisticscrisissl@gmail.com" || normEmail.includes("logistic")) return "/dashboard/resources";
+  if (normEmail === "volunteerscrisis@gmail.com") return "/dashboard/volunteers";
+  if (normEmail === "casemanagercrisis@gmail.com" || normEmail.includes("casemanager")) return "/dashboard/requests";
+  if (normEmail === "patnerofficer@gmail.com" || normEmail.includes("partner")) return "/agencies";
+  if (normEmail === "volunteercrisissl@gmail.com") return "/volunteer";
+  if (normEmail === "donorcrisis@gmail.com" || normEmail.includes("donor")) return "/donor";
+  if (normEmail === "sacheeranimesh@gmail.com") return "/portal";
+
+  // 2. Dynamic role-based mapping (respects admin promotions & assigned roles)
+  if (r.some((x) => x.includes("shelter admin") || x.includes("shelter"))) return "/dashboard/shelters";
   if (r.some((x) => x.includes("system admin") || x === "admin")) return "/dashboard/admin";
   if (r.some((x) => x.includes("coordinator") && !x.includes("volunteer"))) return "/dashboard/coordinator";
   if (r.some((x) => x.includes("logistics"))) return "/dashboard/resources";
   if (r.some((x) => x.includes("volunteer coordinator"))) return "/dashboard/volunteers";
   if (r.some((x) => x.includes("case manager"))) return "/dashboard/requests";
-  if (r.some((x) => x.includes("shelter admin") || x.includes("shelter"))) return "/dashboard/shelters";
   if (r.some((x) => x.includes("partner officer") || x.includes("partner"))) return "/agencies";
   if (r.some((x) => x.includes("volunteer") && !x.includes("coordinator"))) return "/volunteer";
   if (r.some((x) => x.includes("donor"))) return "/donor";
 
-  // 2. Direct email-to-dashboard fallback for pre-seeded accounts & team members
-  if (
-    normEmail === "coordinatorcrisisl@gmail.com" ||
-    normEmail === "coordinatorcrisissl@gmail.com" ||
-    normEmail === "chamathgayanasara1234@gmail.com" ||
-    normEmail.includes("coordinator") ||
-    normEmail.includes("admin") ||
-    normEmail.includes("madha")
-  ) {
-    return "/dashboard/coordinator";
-  }
-  if (normEmail === "logisticscrisissl@gmail.com") return "/dashboard/resources";
-  if (normEmail === "volunteerscrisis@gmail.com") return "/dashboard/volunteers";
-  if (normEmail === "casemanagercrisis@gmail.com") return "/dashboard/requests";
-  if (normEmail === "admincrisissl@gmail.com") return "/dashboard/admin";
-  if (normEmail === "adminshelter@gmail.com") return "/dashboard/shelters";
-  if (normEmail === "patnerofficer@gmail.com") return "/agencies";
-  if (normEmail === "volunteercrisissl@gmail.com") return "/volunteer";
-  if (normEmail === "donorcrisis@gmail.com") return "/donor";
-
-  // 3. Default destination for Affected Person / citizen (including sacheeranimesh@gmail.com and unassigned accounts)
+  // 3. Default destination for Affected Person / citizen
   return "/portal";
 }
 
@@ -86,28 +86,35 @@ export async function authenticateGoogleUser(
 
   saveToken(token);
 
-  const isAdmin = normEmail === "admincrisissl@gmail.com" || normEmail.includes("admin");
+  const isShelter = normEmail === "adminshelter@gmail.com" || normEmail.includes("shelter");
+  const isAdmin = !isShelter && (normEmail === "admincrisissl@gmail.com" || (normEmail.includes("admin") && !normEmail.includes("shelter")));
   const isCoordinator =
     !isAdmin &&
+    !isShelter &&
     (normEmail === "coordinatorcrisisl@gmail.com" ||
       normEmail === "coordinatorcrisissl@gmail.com" ||
       normEmail === "chamathgayanasara1234@gmail.com" ||
-      normEmail.includes("coordinator") ||
+      (normEmail.includes("coordinator") && !normEmail.includes("volunteer")) ||
       normEmail.includes("madha"));
-  const isLogistics = normEmail === "logisticscrisissl@gmail.com";
-  const isShelter = normEmail === "adminshelter@gmail.com";
+  const isLogistics = normEmail === "logisticscrisissl@gmail.com" || normEmail.includes("logistic");
   const isVolCoord = normEmail === "volunteerscrisis@gmail.com";
+  const isCaseMgr = normEmail === "casemanagercrisis@gmail.com" || normEmail.includes("casemanager");
+  const isPartner = normEmail === "patnerofficer@gmail.com" || normEmail.includes("partner");
   const isVolunteer = normEmail === "volunteercrisissl@gmail.com";
-  const isDonor = normEmail === "donorcrisis@gmail.com";
+  const isDonor = normEmail === "donorcrisis@gmail.com" || normEmail.includes("donor");
+  const isCitizen = normEmail === "sacheeranimesh@gmail.com";
 
   let singleRole = "Affected Person";
   if (isAdmin) singleRole = "System Admin";
+  else if (isShelter) singleRole = "Shelter Admin";
   else if (isCoordinator) singleRole = "Emergency Coordinator";
   else if (isLogistics) singleRole = "Logistics Manager";
-  else if (isShelter) singleRole = "Shelter Admin";
   else if (isVolCoord) singleRole = "Volunteer Coordinator";
+  else if (isCaseMgr) singleRole = "Case Manager";
+  else if (isPartner) singleRole = "Partner Officer";
   else if (isVolunteer) singleRole = "Volunteer";
   else if (isDonor) singleRole = "Donor";
+  else if (isCitizen) singleRole = "Affected Person";
   else if (backendUser.role) singleRole = backendUser.role;
 
   const rolesArray: string[] = [singleRole];
