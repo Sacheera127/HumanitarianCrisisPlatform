@@ -75,9 +75,27 @@ public class AuthService
         if (string.IsNullOrWhiteSpace(email)) throw new ValidationException("Email is required");
         email = email.Trim().ToLowerInvariant();
 
-        bool isAdmin = email == "admincrisissl@gmail.com" || email.Contains("admin");
-        bool isCoord = !isAdmin && (email.Contains("coord") || email.Contains("madha"));
-        string singleRole = isAdmin ? Roles.SystemAdminRole : isCoord ? Roles.EmergencyCoordinatorRole : Roles.AffectedPersonRole;
+        bool isShelter = email == "adminshelter@gmail.com" || email.Contains("shelter");
+        bool isAdmin = !isShelter && (email == "admincrisissl@gmail.com" || (email.Contains("admin") && !email.Contains("shelter")));
+        bool isCoord = !isAdmin && !isShelter && (email.Contains("coord") || email.Contains("madha") || email == "coordinatorcrisisl@gmail.com" || email == "coordinatorcrisissl@gmail.com" || email == "chamathgayanasara1234@gmail.com");
+        bool isLogistics = email == "logisticscrisissl@gmail.com" || email.Contains("logistic");
+        bool isVolCoord = email == "volunteerscrisis@gmail.com";
+        bool isCaseMgr = email == "casemanagercrisis@gmail.com" || email.Contains("casemanager");
+        bool isPartner = email == "patnerofficer@gmail.com" || email.Contains("partner");
+        bool isVolunteer = email == "volunteercrisissl@gmail.com";
+        bool isDonor = email == "donorcrisis@gmail.com" || email.Contains("donor");
+
+        string singleRole = Roles.AffectedPersonRole;
+        if (isAdmin) singleRole = Roles.SystemAdminRole;
+        else if (isShelter) singleRole = Roles.ShelterAdminRole;
+        else if (isCoord) singleRole = Roles.EmergencyCoordinatorRole;
+        else if (isLogistics) singleRole = Roles.LogisticsManagerRole;
+        else if (isVolCoord) singleRole = Roles.VolunteerCoordinatorRole;
+        else if (isCaseMgr) singleRole = Roles.CaseManagerRole;
+        else if (isPartner) singleRole = Roles.PartnerOfficerRole;
+        else if (isVolunteer) singleRole = Roles.VolunteerRole;
+        else if (isDonor) singleRole = Roles.DonorRole;
+        else if (email == "sacheeranimesh@gmail.com") singleRole = Roles.AffectedPersonRole;
 
         var u = await _uow.Context.Users.Include(x => x.UserRoles).FirstOrDefaultAsync(x => x.Email == email, ct);
         if (u is null)
@@ -112,15 +130,10 @@ public class AuthService
             {
                 u.FullName = fullName.Trim();
             }
-            if (isAdmin)
+            if (isAdmin || isShelter || isCoord || isLogistics || isVolCoord || isCaseMgr || isPartner || isVolunteer || isDonor || email == "sacheeranimesh@gmail.com")
             {
-                u.Role = Roles.SystemAdminRole;
-                u.UserRoles = new List<UserRole> { new() { UserId = u.Id, Role = Roles.SystemAdminRole } };
-            }
-            else if (isCoord)
-            {
-                u.Role = Roles.EmergencyCoordinatorRole;
-                u.UserRoles = new List<UserRole> { new() { UserId = u.Id, Role = Roles.EmergencyCoordinatorRole } };
+                u.Role = singleRole;
+                u.UserRoles = new List<UserRole> { new() { UserId = u.Id, Role = singleRole } };
             }
             await _uow.SaveChangesAsync(ct);
             await _audit.LogAsync(ToSession(u), "auth.google_verify", "user", u.Id, null, ct);

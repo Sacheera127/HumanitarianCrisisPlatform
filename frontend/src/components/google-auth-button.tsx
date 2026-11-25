@@ -121,14 +121,8 @@ export default function GoogleAuthButton({
       }
 
       // Rule 1: Automatic immediate redirection to assigned dashboard (e.g. on /login)
-      const isStaffOrCoord =
-        authResult.targetUrl === "/dashboard/coordinator" ||
-        authResult.user.role === "Emergency Coordinator" ||
-        (authResult.user.roles && authResult.user.roles.some((r) => r.toLowerCase().includes("coordinator")));
-
-      const target = isStaffOrCoord
-        ? "/dashboard/coordinator"
-        : (redirectTo || authResult.targetUrl || getDashboardForUserRoles(authResult.user.roles, cleanEmail));
+      const target =
+        redirectTo || authResult.targetUrl || getDashboardForUserRoles(authResult.user.roles, cleanEmail);
 
       // ── Show the login-location modal before redirecting ──────────────
       pendingRedirectRef.current = target;
