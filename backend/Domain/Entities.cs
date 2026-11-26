@@ -3,13 +3,14 @@ using System.Text.Json.Serialization;
 
 namespace CrisisPlatform.Api.Domain;
 
+// Core role definitions and normalization mapping for identity and access management.
 public static class Roles
 {
     public const string Citizen = "citizen", Coordinator = "coordinator", CaseManager = "case_manager", LogisticsManager = "logistics_manager",
         ShelterAdmin = "shelter_admin", VolunteerCoordinator = "volunteer_coordinator", Volunteer = "volunteer", Donor = "donor",
         PartnerOfficer = "partner_officer", Admin = "admin";
 
-    // Standard Friendly Role Names
+    // Standard human-readable role display names
     public const string AffectedPersonRole = "Affected Person";
     public const string EmergencyCoordinatorRole = "Emergency Coordinator";
     public const string LogisticsManagerRole = "Logistics Manager";
@@ -87,6 +88,7 @@ public class Organisation
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+// Represents an authenticated system actor, associated organization, and permission scopes.
 public class User
 {
     public int Id { get; set; }
@@ -129,6 +131,7 @@ public class User
     }
 }
 
+// Disaster incident entity capturing geographic perimeter, type, and operational severity.
 public class CrisisEvent
 {
     public int Id { get; set; }
@@ -147,6 +150,7 @@ public class CrisisEvent
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+// Inbound emergency assistance request detailing location and SLA targets.
 public class AssistanceRequest
 {
     public int Id { get; set; }
@@ -180,7 +184,7 @@ public class AssistanceRequest
     [MaxLength(1000)] public string? FeedbackComment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
-    [Timestamp] public byte[]? RowVersion { get; set; } // optimistic concurrency
+    [Timestamp] public byte[]? RowVersion { get; set; } // Concurrency token used for optimistic concurrency detection
     public List<RequestHistory> History { get; set; } = new();
     public List<AiRecommendation> Recommendations { get; set; } = new();
 }
@@ -197,12 +201,12 @@ public class RequestHistory
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>Stores the original AI output AND the human decision — the audit heart of human-in-the-loop governance.</summary>
+/// <summary>Audits machine-generated recommendations alongside verified human operator decisions.</summary>
 public class AiRecommendation
 {
     public int Id { get; set; }
     public int? RequestId { get; set; }
-    [MaxLength(40)] public string Type { get; set; } = "";          // classification | priority | duplicate | anomaly | resource_match | shelter_match | volunteer_match | summary
+    [MaxLength(40)] public string Type { get; set; } = "";          // Permitted values: classification | priority | duplicate | anomaly | resource_match | shelter_match | volunteer_match | summary
     [MaxLength(60)] public string Provider { get; set; } = "";
     public string RecommendationJson { get; set; } = "{}";
     public double Confidence { get; set; }
@@ -215,6 +219,7 @@ public class AiRecommendation
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+// Evacuation shelter profile managing maximum capacity, occupancy, and medical readiness.
 public class Shelter
 {
     public int Id { get; set; }
@@ -274,7 +279,7 @@ public class ResourceAllocation
     public int? RequestId { get; set; }
     public int? ShelterId { get; set; }
     public int Quantity { get; set; }
-    [MaxLength(20)] public string Status { get; set; } = "allocated"; // allocated | dispatched | delivered | cancelled
+    [MaxLength(20)] public string Status { get; set; } = "allocated"; // Permitted transitions: allocated | dispatched | delivered | cancelled
     public int? AllocatedById { get; set; }
     public int? AiRecommendationId { get; set; }
     [MaxLength(500)] public string? Note { get; set; }
@@ -333,7 +338,7 @@ public class VolunteerApplication
     public string Reason { get; set; } = "";
     [MaxLength(500)] public string Skills { get; set; } = "";
     [MaxLength(50)] public string Availability { get; set; } = "available";
-    [MaxLength(20)] public string Status { get; set; } = "pending"; // pending | approved | rejected
+    [MaxLength(20)] public string Status { get; set; } = "pending"; // Review status: pending | approved | rejected
     public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ReviewedAt { get; set; }
     [MaxLength(120)] public string? ReviewedBy { get; set; }
@@ -371,7 +376,7 @@ public class Donation
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>Idempotent notification: unique IdempotencyKey guarantees no duplicate delivery for the same event.</summary>
+/// <summary>Ensures idempotent message delivery by using a unique idempotency key to prevent duplication.</summary>
 public class Notification
 {
     public int Id { get; set; }
@@ -389,7 +394,7 @@ public class Notification
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>Transactional outbox — written in the same transaction as the domain change, processed asynchronously by OutboxWorker.</summary>
+/// <summary>Implements the transactional outbox pattern to guarantee reliable background processing by OutboxWorker.</summary>
 public class OutboxJob
 {
     public int Id { get; set; }
