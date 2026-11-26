@@ -150,7 +150,7 @@ public class CrisisEvent
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-// Inbound emergency assistance request detailing location, victim count, and SLA targets.
+// Inbound emergency assistance request detailing location and SLA targets.
 public class AssistanceRequest
 {
     public int Id { get; set; }
