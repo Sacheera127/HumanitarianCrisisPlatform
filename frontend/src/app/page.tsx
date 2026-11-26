@@ -6,7 +6,6 @@ import { resolveSession } from "@/lib/session";
 import PublicNav from "@/components/public-nav";
 import PublicFooter from "@/components/public-footer";
 import PartnerLogoSlider from "@/components/partner-logo-slider";
-import RealtimeRiverBasins from "@/components/realtime-river-basins";
 
 export const dynamic = "force-dynamic";
 
@@ -593,11 +592,6 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-
-      {/* ========================================================
-          RIVER BASIN WATER LEVEL MONITORING (REAL-TIME TELEMETRY)
-          ======================================================== */}
-      <RealtimeRiverBasins />
 
       {/* ========================================================
           PUBLIC EMERGENCY ALERTS PREVIEW
