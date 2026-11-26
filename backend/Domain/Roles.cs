@@ -1,5 +1,6 @@
 namespace CrisisManagement.Api.Domain;
 
+// Standard system user roles and authorization groupings.
 public static class Roles
 {
     public const string Citizen = "citizen";
@@ -18,6 +19,7 @@ public static class Roles
     public static readonly string[] Operations = { Coordinator, CaseManager, LogisticsManager, Admin };
 }
 
+// Lifecycle status constants for citizen assistance inquiries.
 public static class RequestStatus
 {
     public const string Submitted = "submitted";
@@ -31,6 +33,7 @@ public static class RequestStatus
     public const string Merged = "merged";
 }
 
+// Decision outcomes for AI triage review and oversight.
 public static class AiDecision
 {
     public const string Pending = "pending";
